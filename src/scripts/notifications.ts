@@ -49,6 +49,7 @@ class SiteNotifications extends HTMLElement {
 
         this.controller = new AbortController();
         const { signal } = this.controller;
+        const mobile = window.matchMedia("(max-width: 700px)");
 
         const position = () => {
             this.frame = 0;
@@ -63,6 +64,14 @@ class SiteNotifications extends HTMLElement {
 
             if (bubble.hidden) return;
 
+            // スマホのホームでは、吹き出しをヘッダーの2列目に配置する
+            if (mobile.matches && document.querySelector(".press")) {
+                bubble.style.removeProperty("left");
+                bubble.style.removeProperty("top");
+                bubble.style.removeProperty("visibility");
+                return;
+            }
+
             // ベル自体が画面外にある間は吹き出しも見せない
             const visible =
                 rect.width > 0 &&
@@ -75,19 +84,19 @@ class SiteNotifications extends HTMLElement {
 
             const width = bubble.getBoundingClientRect().width;
             const musicPanel =
-    document.querySelector<HTMLElement>("#music-details");
+                document.querySelector<HTMLElement>("#music-details");
 
-const desktopPanelOpen =
-    window.matchMedia("(min-width: 701px)").matches &&
-    musicPanel !== null &&
-    !musicPanel.hidden;
+            const desktopPanelOpen =
+                window.matchMedia("(min-width: 701px)").matches &&
+                musicPanel !== null &&
+                !musicPanel.hidden;
 
-const viewportWidth = desktopPanelOpen
-    ? Math.min(
-          document.documentElement.clientWidth,
-          musicPanel.getBoundingClientRect().left,
-      )
-    : document.documentElement.clientWidth;
+            const viewportWidth = desktopPanelOpen
+                ? Math.min(
+                    document.documentElement.clientWidth,
+                    musicPanel.getBoundingClientRect().left,
+                )
+                : document.documentElement.clientWidth;
 
             // ベルの中央を基準に配置し、画面端からはみ出さないようにする
             const center = rect.left + rect.width / 2;
@@ -123,7 +132,11 @@ const viewportWidth = desktopPanelOpen
                     ? "10件以上の新しいお知らせがあります"
                     : `${unreadCount}件の新しいお知らせがあります`;
 
-            bubble.textContent = message;
+            const countLabel = unreadCount >= 10 ? "10件以上" : `${unreadCount}件`;
+
+            bubble.textContent = mobile.matches
+                ? `新しいお知らせ：${countLabel}`
+                : message;
             bubble.hidden = unreadCount === 0 || !panel.hidden;
 
             button.setAttribute(
@@ -252,6 +265,7 @@ const viewportWidth = desktopPanelOpen
         });
         window.addEventListener("resize", schedule, { signal });
         window.addEventListener("pageshow", updateUnread, { signal });
+        mobile.addEventListener("change", updateUnread, { signal });
 
         this.observer = new MutationObserver(schedule);
 
