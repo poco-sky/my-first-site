@@ -284,12 +284,23 @@ button:focus-visible {
     justify-content: space-between
 }
 
-.footer-brand {
-    font-family: "Playfair Display", serif;
+#site-shell .footer-brand {
+    font-family: "Noto Serif JP", serif;
     font-weight: 400;
     letter-spacing: .15em;
     font-size: 19px;
-    text-decoration: none
+    text-decoration: none;
+}
+
+#site-shell .footer-brand::after {
+    content: ".";
+    display: inline-block;
+    width: 0;
+    color: #4c86c5;
+    font-size: 1.5em;
+    line-height: 0;
+    letter-spacing: 0;
+    text-align: left;
 }
 
 .site-footer p {
@@ -722,7 +733,7 @@ button:focus-visible {
 
 .home-page .theme-toggle {
     background: transparent;
-    border-color: rgba(255, 255, 255, 0.5);
+    border-color: rgba(255, 255, 255, 0.2);
     color: #fff;
 }
 
@@ -1201,9 +1212,19 @@ html {
 
 /* ヘッダーの「IN THE SKY」 */
 .site-header .wordmark {
-    font-family: "Playfair Display", serif;
+    font-family: "Noto Serif JP", serif;
     font-weight: 400;
+    font-size: 33px;
     font-style: normal;
+}
+.site-header .wordmark-dot {
+    display: inline-block;
+    width: 0;
+    text-align: left;
+    color: #4c86c5;
+    font-size: 1.5em;
+    font-weight: inherit;
+    line-height: 0;
 }
 
 /* ホームの画像上の「My Profile」「Music」など */

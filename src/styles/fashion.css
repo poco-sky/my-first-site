@@ -321,10 +321,11 @@ fashion-collection {
     margin: 14px 0 24px;
 }
 
-.fashion-detail-copy>p:not(.fashion-kicker),
+.fashion-detail-copy > p:not(.fashion-kicker),
 .fashion-description {
-    color: var(--body-text);
+    color: var(--text);
     font-size: 14px;
+    font-weight: 500;
 }
 
 .fashion-description {

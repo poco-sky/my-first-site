@@ -7,7 +7,7 @@ import worker from '../worker.js';
 const schema = readFileSync(new URL('../migrations/0001_reactions.sql', import.meta.url), 'utf8');
 const A = '11111111-1111-4111-8111-111111111111';
 const B = '22222222-2222-4222-8222-222222222222';
-const ORIGIN = 'https://sora.sky-me.workers.dev';
+const ORIGIN = 'https://sora.in-the-sky.workers.dev';
 // D1のprepare/bind/batchインターフェースを実際のSQLiteで検証。
 function database() {
     const sql = new DatabaseSync(':memory:'); sql.exec(schema);

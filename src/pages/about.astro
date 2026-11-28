@@ -22,11 +22,13 @@ const timeline = [...qualifications].sort((a, b) =>
                     alt={profile.imageAlt}
                     width="800"
                     height="900"
-                /><figcaption>A LITTLE ABOUT ME</figcaption>
+                />
+                <figcaption>A LITTLE ABOUT ME</figcaption>
             </figure>
             <div class="bio">
                 <h2 id="sora-name">
-                    {profile.name}<span>.</span>
+                    {profile.name}
+                    <span>.</span>
                 </h2>
                 <dl class="personal-details">
                     <div>
@@ -46,57 +48,49 @@ const timeline = [...qualifications].sort((a, b) =>
                         <dd>{profile.mbti}</dd>
                     </div>
                 </dl>
-                <p class="introduction">{profile.introduction}</p><a
-                    class="favorite-jump"
-                    href="#favorites">好きなものを見てみる <span>↓</span></a
-                >
+                <p class="introduction">{profile.introduction}</p>
+                <a class="favorite-jump" href="#favorites">
+                    好きなものを見てみる <span>↓</span>
+                </a>
             </div>
         </section>
         <div class="experience-grid">
             <section aria-labelledby="qualification-title">
-                <p class="section-label">01 / MILESTONES</p><h2
-                    id="qualification-title"
-                    class="section-title"
-                >
+                <p class="section-label">01 / MILESTONES</p>
+                <h2 id="qualification-title" class="section-title">
                     Qualifications
                 </h2>
                 <ol class="timeline">
-                    {
-                        [...timeline].reverse().map((item) => (
-                            <li>
-                                <h3>{item.name}</h3>
-                                {item.note && <p>{item.note}</p>}
-                            </li>
-                        ))
-                    }
+                    {[...timeline].reverse().map((item) => (
+                        <li>
+                            <h3>{item.name}</h3>
+                            {item.note && <p>{item.note}</p>}
+                        </li>
+                    ))}
                 </ol>
             </section>
             <section aria-labelledby="skills-title">
-                <p class="section-label">02 / TOOLBOX OF IT</p><h2
-                    id="skills-title"
-                    class="section-title"
-                >
+                <p class="section-label">02 / TOOLBOX OF IT</p>
+                <h2 id="skills-title" class="section-title">
                     Skills
                 </h2>
                 <ul class="skills-grid">
-                    {
-                        skills.map((skill) => (
-                            <li>
-                                <>
-                                    <span class="skill-icon">
-                                        <img
-                                            src={skill.icon}
-                                            alt=""
-                                            width="44"
-                                            height="44"
-                                            loading="lazy"
-                                        />
-                                    </span>
-                                    <span>{skill.name}</span>
-                                </>
-                            </li>
-                        ))
-                    }
+                    {skills.map((skill) => (
+                        <li>
+                            <>
+                                <span class="skill-icon">
+                                    <img
+                                        src={skill.icon}
+                                        alt=""
+                                        width="44"
+                                        height="44"
+                                        loading="lazy"
+                                    />
+                                </span>
+                                <span>{skill.name}</span>
+                            </>
+                        </li>
+                    ))}
                 </ul>
             </section>
         </div>
@@ -107,10 +101,8 @@ const timeline = [...qualifications].sort((a, b) =>
         >
             <div class="section-heading">
                 <div>
-                    <p class="section-label">03 / THINGS I LOVE</p><h2
-                        id="favorites-title"
-                        class="section-title"
-                    >
+                    <p class="section-label">03 / THINGS I LOVE</p>
+                    <h2 id="favorites-title" class="section-title">
                         Favorites
                     </h2>
                 </div>
@@ -157,42 +149,42 @@ const timeline = [...qualifications].sort((a, b) =>
                     role="region"
                     aria-label="お気に入りの写真。左右にスクロールできます"
                 >
-                    {
-                        favorites.map((item, index) => (
-                            <button
-                                class="favorite-card"
-                                type="button"
-                                data-favorite={index}
-                                aria-haspopup="dialog"
-                                aria-controls="favorite-dialog"
-                                aria-label={`${item.title}の写真と説明を開く`}
-                            >
-                                <>
-                                    <img
-                                        src={item.image}
-                                        alt={item.alt}
-                                        width="600"
-                                        height="750"
-                                        loading="lazy"
-                                    />
-                                    <span class="card-shade" />
-                                    <span class="card-copy">
-                                        <>
-                                            <small>{item.category}</small>
-                                            <strong>{item.title}</strong>
-                                        </>
-                                    </span>
-                                    <span class="card-open" aria-hidden="true">
-                                        ↗
-                                    </span>
-                                </>
-                            </button>
-                        ))
-                    }
-                </div><div class="gallery-footer">
-                    <span>SWIPE TO EXPLORE</span><span
-                        >{String(favorites.length).padStart(2, "0")} FAVORITES</span
-                    >
+                    {favorites.map((item, index) => (
+                        <button
+                            class="favorite-card"
+                            type="button"
+                            data-favorite={index}
+                            aria-haspopup="dialog"
+                            aria-controls="favorite-dialog"
+                            aria-label={`${item.title}の写真と説明を開く`}
+                        >
+                            <>
+                                <img
+                                    src={item.image}
+                                    alt={item.alt}
+                                    width="600"
+                                    height="750"
+                                    loading="lazy"
+                                />
+                                <span class="card-shade" />
+                                <span class="card-copy">
+                                    <>
+                                        <small>{item.category}</small>
+                                        <strong>{item.title}</strong>
+                                    </>
+                                </span>
+                                <span class="card-open" aria-hidden="true">
+                                    ↗
+                                </span>
+                            </>
+                        </button>
+                    ))}
+                </div>
+                <div class="gallery-footer">
+                    <span>SWIPE TO EXPLORE</span>
+                    <span>
+                        {String(favorites.length).padStart(2, "0")} FAVORITES
+                    </span>
                 </div>
             </div>
         </section>
@@ -204,19 +196,23 @@ const timeline = [...qualifications].sort((a, b) =>
         aria-labelledby="favorite-dialog-title"
         aria-describedby="favorite-dialog-description"
     >
-        <button type="button" class="dialog-close" aria-label="閉じる" autofocus
-            >×</button
+        <button
+            type="button"
+            class="dialog-close"
+            aria-label="閉じる"
+            autofocus
         >
+            ×
+        </button>
         <div class="dialog-layout">
             <div class="dialog-image-wrap">
                 <img id="favorite-dialog-image" alt="" />
-            </div><div class="dialog-copy">
-                <p class="section-label" id="favorite-dialog-category"></p><h2
-                    id="favorite-dialog-title"
-                >
-                </h2><p id="favorite-dialog-description"></p><span
-                    class="dialog-note">A PIECE OF MY WORLD</span
-                >
+            </div>
+            <div class="dialog-copy">
+                <p class="section-label" id="favorite-dialog-category"></p>
+                <h2 id="favorite-dialog-title"></h2>
+                <p id="favorite-dialog-description"></p>
+                <span class="dialog-note">A PIECE OF MY WORLD</span>
             </div>
         </div>
         <!-- .dialog-layout の閉じタグ -->
@@ -442,6 +438,8 @@ const timeline = [...qualifications].sort((a, b) =>
         white-space: pre-line;
         font-size: 13px;
         line-height: 2.2;
+        color: var(--text);
+        font-weight: 500;
     }
     .favorite-jump {
         display: inline-flex;
@@ -740,10 +738,12 @@ const timeline = [...qualifications].sort((a, b) =>
         margin: 0 0 22px;
     }
     #favorite-dialog-description {
-        font-size: 13px;
-        line-height: 2.1;
-        white-space: pre-line;
-    }
+    color: var(--text);
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 2.1;
+    white-space: pre-line;
+}
     .dialog-note {
         margin-top: 35px;
         color: var(--muted);

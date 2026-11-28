@@ -1,0 +1,203 @@
+---
+import { getCollection } from "astro:content";
+import { profile, favorites } from "../data/profile";
+import { notifications } from "../data/notifications";
+import { fashionBrand } from "../data/fashion";
+import "../styles/front-page.css";
+
+const [fashion, music, blog] = await Promise.all([
+    getCollection("fashion"),
+    getCollection("music"),
+    getCollection("blog"),
+]);
+const looks = fashion
+    .sort((a, b) => a.data.order - b.data.order || a.id.localeCompare(b.id))
+    .slice(0, 5);
+const records = music
+    .filter((x) => x.data.genre === "Western music")
+    .sort(
+        (a, b) => +b.data.addedAt - +a.data.addedAt || a.id.localeCompare(b.id),
+    )
+    .slice(0, 6);
+const posts = blog
+    .sort((a, b) => +b.data.pubDate - +a.data.pubDate)
+    .slice(0, 3);
+const iso = (date: Date) => date.toISOString().slice(0, 10);
+const dates = {
+    Favorites: notifications
+        .filter((n) => n.kind === "favorite")
+        .map((n) => n.date),
+    Music: music.map((x) => iso(x.data.addedAt)),
+    Fashion: fashion.flatMap((x) =>
+        x.data.addedAt ? [iso(x.data.addedAt)] : [],
+    ),
+    Blog: blog.map((x) => iso(x.data.pubDate)),
+};
+const facts = [
+    `Sora has published ${music.length} tracks on this site. His music tends to lean toward pop.`,
+    `The wardrobe holds ${fashion.length} original designs. Sora drew inspiration for them from conversations with friends.`,
+    `There are ${favorites.length} photographs in Favorites. There are no rules about what goes in, but somehow the animals have taken over.`,
+    `Sora has published ${blog.length} blog posts on this site. He hopes to write more posts outside the Update category.`,
+    `Sora lists fishing and vintage shopping among his hobbies.`,
+    "Sora always falls asleep listening to ghost stories.",
+    "When it comes to menma in ramen, Sora says the thicker, the better.",
+    "Sora thinks nothing of cycling 10 km each way.",
+];
+const excerpts = profile.introduction.split("\n");
+---
+
+<div
+    class="press"
+    data-dates={JSON.stringify(dates)}
+    data-facts={JSON.stringify(facts)}
+>
+    <header class="press-mast">
+        <div class="press-strip">
+            <span>SORA’S PERSONAL JOURNAL</span>
+            <time data-journal-date lang="en"></time>
+        </div>
+        <h1>
+            IN THE SKY<span>.</span>
+        </h1>
+    </header>
+    <section class="press-profile" id="profile-note">
+        <div class="press-portrait">
+            <img src={profile.image} alt={profile.imageAlt} />
+        </div>
+        <div class="press-bio">
+            <div class="press-kicker">PROFILE</div>
+            <h2>
+                <em>
+                    {profile.name}
+                    <span>.</span>
+                </em>
+            </h2>
+            <p>{excerpts[0]}</p>
+            <p>{excerpts[2]}</p>
+        </div>
+        <a class="press-all" href="/about/" aria-label="プロフィールを見る">
+            View All →
+        </a>
+    </section>
+    <section class="press-fashion" id="wardrobe">
+        <div class="press-kicker">FASHION</div>
+        <h2>{fashionBrand.name}</h2>
+        <div class="press-looks">
+            {looks.map((look, i) => (
+                <a class="press-look" href={`/fashion/${look.id}/`}>
+                    <img
+                        src={
+                            i === 0
+                                ? (look.data.pickup?.image ?? look.data.cover)
+                                : (look.data.images[1]?.src ?? look.data.cover)
+                        }
+                        alt={look.data.title}
+                    />
+                    <span>{look.data.title}</span>
+                </a>
+            ))}
+        </div>
+        <a class="press-all" href="/fashion/" aria-label="ファッション一覧">
+            View All →
+        </a>
+    </section>
+    <section class="press-music" id="listening">
+        <div class="press-kicker">MUSIC / WESTERN MUSIC</div>
+        <h2>
+            On the <em>record</em>
+        </h2>
+        {records.length > 0 && (
+            <div class="press-window" aria-label="ジャケットを選んで再生">
+                <div class="press-belt">
+                    {[0, 1].map((copy) => (
+                        <div
+                            class="press-group"
+                            aria-hidden={copy ? "true" : undefined}
+                        >
+                            {records.map((track) => (
+                                <button
+                                    type="button"
+                                    data-track-play={track.id}
+                                    data-audio={track.data.audio}
+                                    tabindex={copy ? -1 : 0}
+                                    aria-label={`${track.data.title}を再生`}
+                                >
+                                    <img
+                                        src={track.data.cover}
+                                        alt=""
+                                        loading="lazy"
+                                    />
+                                    <span class="press-track-title">
+                                        <span class="press-track-name">
+                                            <span
+                                                class="press-meter-anchor"
+                                                aria-hidden="true"
+                                            >
+                                                <span class="record-meter">
+                                                    <i></i>
+                                                    <i></i>
+                                                    <i></i>
+                                                    <i></i>
+                                                </span>
+                                            </span>
+                                            {track.data.title}
+                                        </span>
+                                    </span>
+                                </button>
+                            ))}
+                        </div>
+                    ))}
+                </div>
+            </div>
+        )}
+
+        <a class="press-all" href="/music/" aria-label="すべての曲を見る">
+            View All →
+        </a>
+    </section>
+    <section class="press-blog" id="dispatches">
+        <div class="press-kicker">BLOG</div>
+        <h2>
+            Field <em>notes</em>
+        </h2>
+        <div class="press-stories">
+            {posts.map((post) => (
+                <article>
+                    <a href={`/posts/${post.id}/`}>
+                        <small>
+                            {iso(post.data.pubDate)}　 /　 {post.data.tags[0]}
+                        </small>
+                        <h3>{post.data.title}</h3>
+                        <p>{post.data.description}</p>
+                    </a>
+                </article>
+            ))}
+        </div>
+        <a class="press-all" href="/blog/" aria-label="ブログ一覧">
+            View All →
+        </a>
+    </section>
+    <div class="press-bottom">
+        <section class="press-ledger">
+            <div class="press-kicker">MONTHLY COUNTER</div>
+            <h2 data-month>今月の更新</h2>
+            <dl>
+                {Object.keys(dates).map((label) => (
+                    <div>
+                        <dt>{label}</dt>
+                        <dd data-count={label}>—</dd>
+                    </div>
+                ))}
+            </dl>
+        </section>
+        <aside class="press-fact">
+            <div class="press-kicker">DID YOU KNOW?</div>
+            <p data-fact lang="en">
+                {facts[0]}
+            </p>
+        </aside>
+    </div>
+</div>
+<script>
+    import "../scripts/front-page.js";
+</script>
