@@ -18,8 +18,7 @@ body:has(.press) .site-header {
 
 /* PC：左右のボタンの中心を、中央のナビとそろえる */
 @media (min-width: 701px) {
-    body:has(.press) .site-header:not(:has(nav.is-pinned))
-        :is(.theme-toggle, .notice-toggle) {
+    body:has(.press) .site-header:not(:has(nav.is-pinned)) :is(.theme-toggle, .notice-toggle) {
         top: 50%;
         transform: translateY(-50%);
     }
@@ -27,8 +26,7 @@ body:has(.press) .site-header {
 
 /* スマホ：左右のボタンを「MENU」と同じ行の中央にそろえる */
 @media (max-width: 700px) {
-    body:has(.press) .site-header:not(:has(nav.is-pinned))
-        :is(.theme-toggle, .notice-toggle) {
+    body:has(.press) .site-header:not(:has(nav.is-pinned)) :is(.theme-toggle, .notice-toggle) {
         align-self: center;
         margin-top: 0;
     }
@@ -464,7 +462,8 @@ body:has(.press) .site-header #main-menu {
     }
 
     .press-bottom {
-        gap: 7px
+        grid-template-columns: 1fr;
+        gap: 7px;
     }
 
     .press-bottom>* {
@@ -530,9 +529,10 @@ body:has(.press) {
 body:has(.press) :is(.site-header, .site-footer, sora-music-player, .social-links) :is(a, button, h2, h3, p, span) {
     font-family: "Noto Sans JP", sans-serif
 }
+
 body:has(.press) .site-header .notice-unread-bubble {
-        font-family: "Helvetica Neue", Arial, "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
-    }
+    font-family: "Helvetica Neue", Arial, "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
+}
 
 .press-profile {
     display: grid;
@@ -602,6 +602,7 @@ body:has(.press) .site-header .notice-unread-bubble {
         gap: clamp(8px, 2vw, 14px)
     }
 }
+
 .press em,
 .press .press-all,
 .press .press-fact p {
