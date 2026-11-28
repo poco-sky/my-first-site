@@ -530,6 +530,9 @@ body:has(.press) {
 body:has(.press) :is(.site-header, .site-footer, sora-music-player, .social-links) :is(a, button, h2, h3, p, span) {
     font-family: "Noto Sans JP", sans-serif
 }
+body:has(.press) .site-header .notice-unread-bubble {
+        font-family: "Helvetica Neue", Arial, "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
+    }
 
 .press-profile {
     display: grid;

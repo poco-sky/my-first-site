@@ -965,24 +965,58 @@ html {
         justify-content: center;
     }
 
-    /* 上下の線＋中央の線 */
+    /* 中央の線。開くと中央に向かって短くなる */
     .menu-lines {
+        display: block;
         position: relative;
         width: 24px;
         height: 16px;
-        border-top: 1px solid currentColor;
-        border-bottom: 1px solid currentColor;
+        background: linear-gradient(currentColor, currentColor) center / 100% 1px no-repeat;
+        transition: background-size 0.22s ease;
     }
 
-    .menu-lines::before {
+    /* 上下の線。中央を基準に、閉じている間は上下に離す */
+    .menu-lines::before,
+    .menu-lines::after {
         content: "";
         position: absolute;
         left: 0;
         right: 0;
-        top: 50%;
+        top: calc(50% - 0.5px);
         height: 1px;
         background: currentColor;
-        transform: translateY(-50%);
+        transition: transform 0.22s ease;
+    }
+
+    .menu-lines::before {
+        transform: translateY(-7.5px) rotate(0deg);
+    }
+
+    .menu-lines::after {
+        transform: translateY(7.5px) rotate(0deg);
+    }
+
+    /* 開いているときは、上下の線を中央で交差させる */
+    .menu-toggle[aria-expanded="true"] .menu-lines {
+        background-size: 0% 1px;
+    }
+
+    .menu-toggle[aria-expanded="true"] .menu-lines::before {
+        transform: translateY(0) rotate(45deg);
+    }
+
+    .menu-toggle[aria-expanded="true"] .menu-lines::after {
+        transform: translateY(0) rotate(-45deg);
+    }
+
+    /* 端末で動きを減らす設定を使っている場合 */
+    @media (prefers-reduced-motion: reduce) {
+
+        .menu-lines,
+        .menu-lines::before,
+        .menu-lines::after {
+            transition: none;
+        }
     }
 
     /* ナビゲーションの下線を非表示 */
@@ -1217,6 +1251,7 @@ html {
     font-size: 33px;
     font-style: normal;
 }
+
 .site-header .wordmark-dot {
     display: inline-block;
     width: 0;
@@ -1326,10 +1361,12 @@ html[data-theme="dark"] .post-page .article-body {
     color: #ffffff;
     font-weight: 500;
 }
+
 /* ナビゲーションのフォント：PC・スマホ共通 */
 .site-header #main-menu a {
     font-family: "Noto Sans JP", sans-serif;
 }
+
 /* サイト全体で、フォーカス時の輪郭を「Sora.」のドットと同じ青にする */
 :focus-visible {
     outline-color: #4c86c5 !important;
