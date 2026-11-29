@@ -17,13 +17,24 @@ const timeline = [...qualifications].sort((a, b) =>
     <div class="sora-profile">
         <section class="profile-intro" aria-labelledby="sora-name">
             <figure class="portrait">
-                <img
-                    src={profile.image}
-                    alt={profile.imageAlt}
-                    width="800"
-                    height="900"
-                />
-                <figcaption>A LITTLE ABOUT ME</figcaption>
+                <button
+                    type="button"
+                    class="fugu-toggle"
+                    aria-label="フグの泳ぎを切り替える"
+                    aria-pressed="false"
+                >
+                    <img
+                        src={profile.image}
+                        alt={profile.imageAlt}
+                        width="800"
+                        height="900"
+                    />
+                </button>
+
+                <figcaption lang="en">
+                    <span class="fugu-hover-hint">HOVER THE ICON</span>
+                    <span class="fugu-tap-hint">TAP THE ICON</span>
+                </figcaption>
             </figure>
             <div class="bio">
                 <h2 id="sora-name">
@@ -368,6 +379,60 @@ const timeline = [...qualifications].sort((a, b) =>
         }
     }
     document.addEventListener("astro:page-load", setupFavorites);
+
+    document.addEventListener("astro:page-load", () => {
+        const button =
+            document.querySelector<HTMLButtonElement>(".fugu-toggle");
+        if (!button) return;
+
+        // Profileページを開いたときは停止状態にする。
+        button.setAttribute("aria-pressed", "false");
+        button.removeAttribute("data-mouse-hover");
+
+        button.onpointerenter = (event) => {
+            if (event.pointerType === "mouse") {
+                button.setAttribute("data-mouse-hover", "");
+            }
+        };
+
+        button.onpointerleave = () => {
+            button.removeAttribute("data-mouse-hover");
+        };
+
+        button.onclick = (event) => {
+            // マウスはホバーで操作。タップとキーボードでは押すたびに切り替える。
+            if (event.detail > 0 && button.hasAttribute("data-mouse-hover"))
+                return;
+
+            const isSwimming = button.getAttribute("aria-pressed") === "true";
+            button.setAttribute("aria-pressed", String(!isSwimming));
+        };
+
+        button.onpointerdown = (event) => {
+            if (event.pointerType !== "mouse") {
+                button.removeAttribute("data-mouse-hover");
+            }
+        };
+    });
+
+    // フグ以外をタップしたら、その場で泳ぎを止める。
+    document.addEventListener(
+        "pointerdown",
+        (event) => {
+            const button = document.querySelector(
+                '.fugu-toggle[aria-pressed="true"]',
+            );
+
+            if (
+                button &&
+                event.target instanceof Node &&
+                !button.contains(event.target)
+            ) {
+                button.setAttribute("aria-pressed", "false");
+            }
+        },
+        { capture: true },
+    );
     document.addEventListener("astro:before-swap", () => {
         cleanup?.();
         cleanup = undefined;
@@ -393,10 +458,40 @@ const timeline = [...qualifications].sort((a, b) =>
         height: auto;
         aspect-ratio: 1 / 1;
         object-fit: cover;
+        scale: 0.94;
     }
 
-    .portrait:hover img {
+    .fugu-toggle {
+        display: block;
+        width: 100%;
+        padding: 0;
+        border: 0;
+        background: transparent;
+        cursor: pointer;
+    }
+
+    .fugu-toggle[data-mouse-hover] img,
+    .fugu-toggle[aria-pressed="true"] img {
         animation: fugu-swim 0.1s ease-in-out infinite;
+    }
+
+    /* 左下の文字に触れても、その下のフグボタンに届くようにする */
+    .portrait figcaption {
+        pointer-events: none;
+    }
+
+    .fugu-tap-hint {
+        display: none;
+    }
+
+    @media (max-width: 700px) {
+        .fugu-hover-hint {
+            display: none;
+        }
+
+        .fugu-tap-hint {
+            display: inline;
+        }
     }
 
     @keyframes fugu-swim {
