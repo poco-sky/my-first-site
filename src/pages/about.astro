@@ -394,6 +394,25 @@ const timeline = [...qualifications].sort((a, b) =>
         aspect-ratio: 1 / 1;
         object-fit: cover;
     }
+
+    .portrait:hover img {
+        animation: fugu-swim 0.1s ease-in-out infinite;
+    }
+
+    @keyframes fugu-swim {
+        0%,
+        100% {
+            transform: translate(0, 0) rotate(0deg);
+        }
+
+        35% {
+            transform: translate(-4px, -5px) rotate(-2deg);
+        }
+
+        70% {
+            transform: translate(2px, 2px) rotate(1.5deg);
+        }
+    }
     .portrait figcaption {
         position: absolute;
         bottom: 20px;
@@ -738,12 +757,12 @@ const timeline = [...qualifications].sort((a, b) =>
         margin: 0 0 22px;
     }
     #favorite-dialog-description {
-    color: var(--text);
-    font-size: 13px;
-    font-weight: 500;
-    line-height: 2.1;
-    white-space: pre-line;
-}
+        color: var(--text);
+        font-size: 13px;
+        font-weight: 500;
+        line-height: 2.1;
+        white-space: pre-line;
+    }
     .dialog-note {
         margin-top: 35px;
         color: var(--muted);

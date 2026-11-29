@@ -321,7 +321,7 @@ fashion-collection {
     margin: 14px 0 24px;
 }
 
-.fashion-detail-copy > p:not(.fashion-kicker),
+.fashion-detail-copy>p:not(.fashion-kicker),
 .fashion-description {
     color: var(--text);
     font-size: 14px;
@@ -832,4 +832,14 @@ fashion-collection {
     .fashion-detail-page .fashion-mobile-frame .fashion-gallery figure.is-leaving {
         display: block;
     }
+}
+
+/* Fashion一覧：固定ナビの透明な余白は、下のアイテムや絞り込みボタンにクリックを通す */
+.fashion-page .site-header #main-menu.is-pinned {
+    pointer-events: none;
+}
+
+/* Home、Profile、POCO DI TINI などのナビリンクはクリックできるようにする */
+.fashion-page .site-header #main-menu.is-pinned a {
+    pointer-events: auto;
 }

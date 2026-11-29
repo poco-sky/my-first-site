@@ -46,6 +46,7 @@ import BaseLayout from "../layouts/BaseLayout.astro";
         height: 100%;
         object-fit: cover;
         object-position: center;
+        transform: scale(0.85);
     }
     /* 白テーマ */
     :global(html:not([data-theme="dark"]) body:has(.not-found-hero)) {
@@ -79,14 +80,14 @@ import BaseLayout from "../layouts/BaseLayout.astro";
         text-shadow: none;
     }
 
-    /* お知らせを開いている間は背景と文字色を反転 */
+    /* お知らせを開いている間は青い背景に白いベルを表示 */
     :global(
         body:has(.not-found-hero)
             .site-header
             .notice-toggle[aria-expanded="true"]
     ) {
-        background: var(--not-found-header-color);
-        color: var(--page-bg);
+        background: #4c86c5;
+        color: #fff;
     }
     /* ヒーロー画像の左下に重ねるコピーライト */
     .not-found-credit {
@@ -155,58 +156,14 @@ import BaseLayout from "../layouts/BaseLayout.astro";
         }
     }
 
-    @media (hover: hover) {
-        /* 白テーマ：テーマ切り替え・閉じているお知らせ */
-        :global(
-            html[data-theme="light"]
-                body:has(.not-found-hero)
-                .site-header
-                .theme-toggle:hover
-        ),
-        :global(
-            html[data-theme="light"]
-                body:has(.not-found-hero)
-                .site-header
-                .notice-toggle:not([aria-expanded="true"]):hover
-        ) {
-            background: #e6e6e6 !important;
-        }
-
-        /* 黒テーマ：テーマ切り替え・閉じているお知らせ */
-        :global(
-            html[data-theme="dark"]
-                body:has(.not-found-hero)
-                .site-header
-                .theme-toggle:hover
-        ),
-        :global(
-            html[data-theme="dark"]
-                body:has(.not-found-hero)
-                .site-header
-                .notice-toggle:not([aria-expanded="true"]):hover
-        ) {
-            background: #3b3b3b !important;
-        }
-
-        /* 白テーマ：開いているお知らせ */
-        :global(
-            html[data-theme="light"]
-                body:has(.not-found-hero)
-                .site-header
-                .notice-toggle[aria-expanded="true"]:hover
-        ) {
-            background: #333 !important;
-        }
-
-        /* 黒テーマ：開いているお知らせ */
-        :global(
-            html[data-theme="dark"]
-                body:has(.not-found-hero)
-                .site-header
-                .notice-toggle[aria-expanded="true"]:hover
-        ) {
-            background: #ddd !important;
-        }
+    /* 404ページ：テーマ切り替えボタンと、閉じているベルのホバー色 */
+    :global(body:has(.not-found-hero) .site-header .theme-toggle:hover),
+    :global(
+        body:has(.not-found-hero)
+            .site-header
+            .notice-toggle:not([aria-expanded="true"]):hover
+    ) {
+        background: var(--404-button-hover-bg) !important;
     }
     @media (min-width: 701px) {
         /* 404ページのお知らせボタンを丸い枠線で囲む */

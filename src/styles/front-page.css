@@ -225,8 +225,15 @@ body:has(.press) .site-header #main-menu {
     position: relative;
 }
 
-.press-window[data-pointer-inside] .press-belt {
+.press-window[data-pointer-inside] .press-belt,
+.press-window[data-swiping] .press-belt {
     animation-play-state: paused;
+}
+
+@media (max-width: 700px) and (prefers-reduced-motion: no-preference) {
+    .press-window {
+        touch-action: pan-y pinch-zoom;
+    }
 }
 
 .press-belt {
@@ -553,11 +560,32 @@ body:has(.press) .site-header .notice-unread-bubble {
     width: 88%;
     height: 95%;
     object-fit: contain;
-    image-rendering: pixelated
+    image-rendering: pixelated;
+    transition: scale 0.35s ease-in-out;
+}
+
+.press-portrait:hover img {
+    scale: 1.05;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .press-portrait img {
+        transition: none;
+    }
 }
 
 .press-bio {
-    max-width: 56em
+    max-width: 56em;
+}
+
+.press-bio-link {
+    display: block;
+}
+
+.press-bio-link:hover p,
+.press-bio-link:focus-visible p {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
 }
 
 .press-profile .press-all {
@@ -607,4 +635,17 @@ body:has(.press) .site-header .notice-unread-bubble {
 .press .press-all,
 .press .press-fact p {
     font-style: normal;
+}
+
+.press .press-heading-link {
+    color: inherit;
+    font: inherit;
+    text-decoration: none;
+}
+
+.press .press-heading-link:hover,
+.press .press-heading-link:focus-visible {
+    text-decoration-line: underline;
+    text-decoration-thickness: 0.05em;
+    text-underline-offset: 0.12em;
 }

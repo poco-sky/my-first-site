@@ -10,7 +10,7 @@ class SoraMusicPlayer extends HTMLElement {
     private tracks: Track[] = [];
     private queue: string[] = [];
     private queueIndex = -1;
-    private continuousMode = false;
+    private continuousMode: false | 'sequence' | 'shuffle' = false;
     private lastShuffles = new Map<string, string[]>();
     private audio!: HTMLAudioElement;
     private active: Track | null = null;
@@ -77,7 +77,7 @@ class SoraMusicPlayer extends HTMLElement {
                     this.genreSortOrders.set(this.genre, this.sortOrder);
 
                     this.genre = nextGenre;
-this.searchQuery = ''; // ジャンル変更時に検索文字を削除
+                    this.searchQuery = ''; // ジャンル変更時に検索文字を削除
 
                     // 保存済みの並び順を復元。初めてなら新着順。
                     this.sortOrder =
@@ -128,11 +128,23 @@ this.searchQuery = ''; // ジャンル変更時に検索文字を削除
     private select(id: string) {
         const track = this.tracks.find(item => item.id === id);
         if (!track) return;
-        if (this.active?.id === id) { this.toggle(); return; }
-        this.continuousMode = true;
-        this.queue = this.tracks.filter(item => item.genre === track.genre && matchesMusicTitle(item.title, this.searchQuery)).map(item => item.id);
+
+        // 同じジャケットなら、現在の再生モードと曲順を保って一時停止・再開する。
+        if (this.active?.id === id) {
+            this.toggle();
+            return;
+        }
+
+        const query = document.querySelector('.music-grid') ? this.searchQuery : '';
+
+        this.queue = this.tracks
+            .filter(item => item.genre === track.genre && matchesMusicTitle(item.title, query))
+            .map(item => item.id);
+
         if (this.sortOrder === 'newest') this.queue.reverse();
+
         this.queueIndex = this.queue.indexOf(id);
+        this.continuousMode = 'sequence';
         this.startTrack(id);
     }
     private startSequence() {
@@ -149,7 +161,7 @@ this.searchQuery = ''; // ジャンル変更時に検索文字を削除
 
         this.queue = ids;
         this.queueIndex = 0;
-        this.continuousMode = true;
+        this.continuousMode = 'sequence';
         this.startTrack(this.queue[0]);
     }
     private startShuffle() {
@@ -158,7 +170,7 @@ this.searchQuery = ''; // ジャンル変更時に検索文字を削除
         this.queue = shuffledIds(ids, this.lastShuffles.get(this.genre));
         this.lastShuffles.set(this.genre, [...this.queue]);
         this.queueIndex = 0;
-        this.continuousMode = true;
+        this.continuousMode = 'shuffle';
         this.startTrack(this.queue[0]);
     }
 
@@ -554,7 +566,7 @@ this.searchQuery = ''; // ジャンル変更時に検索文字を削除
                     this.queue = this.tracks.filter(item => item.genre === track.genre).map(item => item.id);
                     if (this.sortOrder === 'newest') this.queue.reverse();
                     this.queueIndex = this.queue.indexOf(track.id);
-                    this.continuousMode = true;
+                    this.continuousMode = 'sequence';
                     this.startTrack(track.id, false);
                 }
                 this.openPanel();
@@ -618,7 +630,18 @@ this.searchQuery = ''; // ジャンル変更時に検索文字を削除
                 !this.active || this.queueIndex >= this.queue.length - 1;
         });
 
-        this.dataset.playing = String(!!this.active && this.playing);
+        const hasActiveTrack = this.active !== null;
+        this.dataset.playing = String(hasActiveTrack && this.playing);
+
+        document.querySelector('[data-music-sequence]')?.setAttribute(
+            'aria-pressed',
+            String(hasActiveTrack && this.continuousMode === 'sequence'),
+        );
+
+        document.querySelector('[data-music-shuffle]')?.setAttribute(
+            'aria-pressed',
+            String(hasActiveTrack && this.continuousMode === 'shuffle'),
+        );
 
         this.querySelectorAll<HTMLButtonElement>(
             '[data-player-action="toggle"]',

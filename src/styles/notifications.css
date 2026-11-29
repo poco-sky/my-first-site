@@ -32,11 +32,6 @@ site-notifications {
     background: var(--surface-hover);
 }
 
-.site-header .notice-toggle[aria-expanded="true"] {
-    background: var(--text);
-    color: var(--page-bg);
-}
-
 .home-page .site-header .notice-toggle {
     color: white;
 }
@@ -45,10 +40,7 @@ site-notifications {
     background: #ffffff26;
 }
 
-.home-page .site-header .notice-toggle[aria-expanded="true"] {
-    background: white;
-    color: #182832;
-}
+
 
 .site-header:has(nav.is-pinned) .notice-toggle {
     position: fixed;
@@ -343,12 +335,14 @@ site-notifications {
     height: 60px;
     transform: translateY(-50%);
 }
+
 /* スマホで1/3曲ページを開いている間は、お知らせ吹き出しを非表示 */
 @media (max-width: 700px) {
     html[data-music-panel="true"] .notice-unread-bubble {
         display: none !important;
     }
 }
+
 @media (max-width: 700px) {
     body:has(.press) .site-header .notice-unread-bubble {
         position: relative;
@@ -382,4 +376,11 @@ site-notifications {
     body:has(.press) .site-header:has(#main-menu.is-pinned) .notice-unread-bubble {
         display: none;
     }
+}
+
+.site-header .notice-toggle[aria-expanded="true"],
+.home-page .site-header .notice-toggle[aria-expanded="true"],
+body:has(.press) .site-header .notice-toggle[aria-expanded="true"] {
+    background: #4c86c5;
+    color: #fff;
 }

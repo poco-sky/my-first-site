@@ -906,7 +906,7 @@ sora-music-player[data-playing="true"] .icon-pause {
         padding-top: 0;
         z-index: 10000;
     }
-    
+
     /* 歌詞画面を開いている間だけヘッダーを隠す */
     html[data-music-panel="true"] .site-header {
         visibility: hidden;
@@ -1261,6 +1261,7 @@ sora-music-player[data-playing="true"] .icon-pause {
         margin-top: 20px;
     }
 }
+
 /* 曲名検索：高さは既存のツールバーのボタン以内に収める */
 .music-search {
     --music-search-width: 160px;
@@ -1270,6 +1271,7 @@ sora-music-player[data-playing="true"] .icon-pause {
     min-width: 0;
     flex: 0 1 var(--music-search-width);
 }
+
 .music-search input {
     display: block;
     box-sizing: border-box;
@@ -1284,20 +1286,33 @@ sora-music-player[data-playing="true"] .icon-pause {
     font: inherit;
     font-size: 12px;
 }
-.music-search input::placeholder { color: var(--muted); opacity: 1; }
-.music-search input:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+
+.music-search input::placeholder {
+    color: var(--muted);
+    opacity: 1;
+}
+
+.music-search input:focus-visible {
+    outline: 2px solid var(--text);
+    outline-offset: 2px;
+}
+
 @media (min-width: 701px) {
-.music-search button {
-    position: absolute;
-    right: 3px;
-    top: -1px;}
+    .music-search button {
+        position: absolute;
+        right: 3px;
+        top: -1px;
+    }
 }
+
 @media (max-width: 700px) {
-.music-search button {
-    position: absolute;
-    right: 3px;
-    top: -3px;}
+    .music-search button {
+        position: absolute;
+        right: 3px;
+        top: -3px;
+    }
 }
+
 .music-search button {
     width: 26px;
     height: 28px;
@@ -1308,20 +1323,64 @@ sora-music-player[data-playing="true"] .icon-pause {
     font-size: 18px;
     cursor: pointer;
 }
-.music-search button[hidden] { display: none; }
-.music-details .detail-reaction-row { display: flex; align-items: center; gap: 12px; margin-top: 8px; }
-.music-details .detail-copy .detail-reaction-row sora-reactions { flex: 1; min-width: 0; margin: 0; }
-.music-details .detail-reaction-row content-share { margin-left: auto; }
+
+.music-search button[hidden] {
+    display: none;
+}
+
+.music-details .detail-reaction-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-top: 8px;
+}
+
+.music-details .detail-copy .detail-reaction-row sora-reactions {
+    flex: 1;
+    min-width: 0;
+    margin: 0;
+}
+
+.music-details .detail-reaction-row content-share {
+    margin-left: auto;
+}
+
 @media (max-width: 700px) {
-    .music-library .music-search { grid-column: 3; grid-row: 2; justify-self: end; width: 100%; max-width: 160px; }
-    .music-search input { font-size: 16px; letter-spacing: -0.04em; padding-left: 9px; }
-    .music-search input::placeholder { font-size: 11px; letter-spacing: 0; }
+    .music-library .music-search {
+        grid-column: 3;
+        grid-row: 2;
+        justify-self: end;
+        width: 100%;
+        max-width: 160px;
+    }
+
+    .music-search input {
+        font-size: 16px;
+        letter-spacing: -0.04em;
+        padding-left: 9px;
+    }
+
+    .music-search input::placeholder {
+        font-size: 11px;
+        letter-spacing: 0;
+    }
 }
+
 @media (max-width: 380px) {
-    .music-library .music-toolbar { column-gap: 4px; }
-    .music-search input { padding-right: 23px; padding-left: 7px; }
-    .music-search button { width: 21px; }
+    .music-library .music-toolbar {
+        column-gap: 4px;
+    }
+
+    .music-search input {
+        padding-right: 23px;
+        padding-left: 7px;
+    }
+
+    .music-search button {
+        width: 21px;
+    }
 }
+
 /* 丸ジャケットの下にある曲タイトル */
 .record-title {
     display: flex;
@@ -1380,12 +1439,21 @@ sora-music-player[data-playing="true"] .icon-pause {
 }
 
 @keyframes record-meter-bounce {
-    from { transform: scaleY(0.22); }
-    to   { transform: scaleY(1); }
+    from {
+        transform: scaleY(0.22);
+    }
+
+    to {
+        transform: scaleY(1);
+    }
 }
 
 @media (prefers-reduced-motion: reduce) {
     .music-card.is-playing .record-meter i {
         animation-play-state: paused;
     }
+}
+
+.music-filters .music-shuffle[aria-pressed="true"] {
+    background-color: var(--surface-hover);
 }
