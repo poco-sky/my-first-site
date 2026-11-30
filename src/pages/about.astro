@@ -38,9 +38,22 @@ const timeline = [...qualifications].sort((a, b) =>
             </figure>
             <div class="bio">
                 <h2 id="sora-name">
-                    {profile.name}
-                    <span>.</span>
+                    <button
+                        type="button"
+                        class="sora-jelly"
+                        aria-label={`${profile.name}を弾ませて、青い波紋を広げる`}
+                    >
+                        {Array.from(profile.name).map((letter) => (
+                            <span class="sora-letter">{letter}</span>
+                        ))}
+                        <span class="sora-drop" aria-hidden="true">
+                            <span class="sora-dot"></span>
+                        </span>
+                    </button>
                 </h2>
+
+                <div class="sora-blue-field" aria-hidden="true"></div>
+                <div class="sora-ripple" aria-hidden="true"></div>
                 <dl class="personal-details">
                     <div>
                         <dt>BirthYear</dt>
@@ -437,10 +450,192 @@ const timeline = [...qualifications].sort((a, b) =>
         cleanup?.();
         cleanup = undefined;
     });
+    document.addEventListener("astro:page-load", () => {
+        const name = document.querySelector<HTMLButtonElement>(".sora-jelly");
+        const drop = document.querySelector<HTMLButtonElement>(".sora-drop");
+        const dot = drop?.querySelector<HTMLElement>(".sora-dot");
+        const field = document.querySelector<HTMLElement>(".sora-blue-field");
+        const ripple = document.querySelector<HTMLElement>(".sora-ripple");
+
+        if (!name || !drop || !dot || !field || !ripple) return;
+
+        const letters = name.querySelectorAll<HTMLElement>(".sora-letter");
+        const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+        let waterRunning = false;
+
+        name.onclick = async () => {
+            if (waterRunning) return;
+
+            if (reducedMotion.matches) {
+                name.getAnimations().forEach((animation) => animation.cancel());
+                name.animate(
+                    [{ opacity: 1 }, { opacity: 0.55 }, { opacity: 1 }],
+                    { duration: 250 },
+                );
+                return;
+            }
+
+            waterRunning = true;
+            const animations: Animation[] = [];
+
+            const jellyAnimations = Array.from(letters, (letter, index) =>
+                letter.animate(
+                    [
+                        { transform: "scale(1, 1)" },
+                        { transform: "scale(1.17, 0.75)", offset: 0.22 },
+                        { transform: "scale(0.9, 1.19)", offset: 0.45 },
+                        { transform: "scale(1.06, 0.94)", offset: 0.66 },
+                        { transform: "scale(0.98, 1.03)", offset: 0.83 },
+                        { transform: "scale(1, 1)" },
+                    ],
+                    {
+                        duration: 480,
+                        delay: index * 40,
+                        easing: "ease-in-out",
+                    },
+                ),
+            );
+
+            // 最後の文字が弾み始めてから220ms後に、点の動きを開始する。
+            const lastLetterDelay =
+                Math.max(0, jellyAnimations.length - 1) * 40;
+            const dotStartDelay = lastLetterDelay + 160;
+
+            await new Promise((resolve) => setTimeout(resolve, dotStartDelay));
+
+            // 文字が弾んでいる間に別ページへ移動した場合はここで終了。
+            if (!dot.isConnected) {
+                waterRunning = false;
+                return;
+            }
+
+            const rect = dot.getBoundingClientRect();
+            const x = rect.left + rect.width / 2;
+            const y = rect.top + rect.height / 2;
+            const radius = rect.width / 2;
+
+            // 点が画面の下の方にあるときは、落下距離を短くする。
+            const fall = Math.max(0, Math.min(85, innerHeight - y - 12));
+            const landingY = y + fall;
+
+            // 着地点から最も遠い画面の角まで届く半径。
+            const coverRadius =
+                Math.ceil(
+                    Math.hypot(
+                        Math.max(x, innerWidth - x),
+                        Math.max(landingY, innerHeight - landingY),
+                    ),
+                ) + 2;
+
+            const circle = (r: number, cx: number, cy: number) =>
+                `circle(${r}px at ${cx}px ${cy}px)`;
+
+            try {
+                // 点そのものが水滴になって落ちる。
+                const falling = dot.animate(
+                    [
+                        // 跳ねる直前に、点が少しだけつぶれる。
+                        { transform: "translateY(0) scale(1)" },
+                        {
+                            transform: "translateY(0) scale(1.18, 0.78)",
+                            offset: 0.14,
+                            easing: "ease-out",
+                        },
+
+                        // 名前の横から上へ跳ねる。
+                        {
+                            transform: "translateY(-0.2em) scale(1)",
+                            offset: 0.44,
+                            easing: "ease-in",
+                        },
+
+                        // 元の高さを通り過ぎ、水滴のように伸びながら落ちる。
+                        {
+                            transform: `translateY(${fall * 0.72}px) scale(0.82, 1.25)`,
+                            offset: 0.88,
+                            easing: "ease-in",
+                        },
+                        { transform: `translateY(${fall}px) scale(1)` },
+                    ],
+                    { duration: 580, fill: "forwards" },
+                );
+
+                animations.push(falling);
+                await falling.finished;
+                if (!dot.isConnected) return;
+
+                // 着地点から、塗りつぶしより一足先に細い波紋が広がる。
+                ripple.style.left = `${x - 12}px`;
+                ripple.style.top = `${landingY - 12}px`;
+
+                animations.push(
+                    ripple.animate(
+                        [
+                            { opacity: 0.85, transform: "scale(0.4)" },
+                            { opacity: 0, transform: "scale(5)" },
+                        ],
+                        { duration: 480, easing: "ease-out" },
+                    ),
+                );
+
+                dot.style.visibility = "hidden";
+                field.style.visibility = "visible";
+
+                const expand = field.animate(
+                    [
+                        { clipPath: circle(radius, x, landingY) },
+                        { clipPath: circle(coverRadius, x, landingY) },
+                    ],
+                    {
+                        duration: 580,
+                        easing: "cubic-bezier(0.45, 0, 0.2, 1)",
+                        fill: "forwards",
+                    },
+                );
+
+                animations.push(expand);
+                await expand.finished;
+                if (!dot.isConnected) return;
+
+                // 演出中に少しスクロールしても、現在の「.」へ戻す。
+                falling.cancel();
+                const end = dot.getBoundingClientRect();
+                const endX = end.left + end.width / 2;
+                const endY = end.top + end.height / 2;
+
+                const shrink = field.animate(
+                    [
+                        { clipPath: circle(coverRadius, x, landingY) },
+                        { clipPath: circle(end.width / 2, endX, endY) },
+                    ],
+                    {
+                        delay: 90,
+                        duration: 540,
+                        easing: "cubic-bezier(0.6, 0, 0.25, 1)",
+                        fill: "forwards",
+                    },
+                );
+
+                animations.push(shrink);
+                await shrink.finished;
+            } finally {
+                field.style.visibility = "hidden";
+                dot.style.visibility = "";
+                animations.forEach((animation) => animation.cancel());
+                waterRunning = false;
+            }
+        };
+    });
 </script>
 <style>
     .sora-profile {
         --accent: #4c86c5;
+    }
+
+    /* Profileページでは、青い波紋がヘッダーの背後にも見えるようにする */
+    :global(body:has(.sora-profile) .site-header),
+    :global(body:has(.sora-profile) .site-header .theme-toggle:not(:hover)) {
+        background: transparent;
     }
     .profile-intro {
         display: grid;
@@ -530,8 +725,72 @@ const timeline = [...qualifications].sort((a, b) =>
         margin: 0 0 30px;
         letter-spacing: -0.05em;
     }
-    .bio h2 span {
-        color: var(--accent);
+    .sora-jelly,
+    .sora-drop {
+        appearance: none;
+        padding: 0;
+        border: 0;
+        background: transparent;
+        color: inherit;
+        font: inherit;
+        letter-spacing: inherit;
+        cursor: pointer;
+        vertical-align: baseline;
+    }
+
+    .sora-letter {
+        display: inline-block;
+        transform-origin: 50% 90%;
+    }
+
+    /* 点の見た目は小さく、タップできる範囲は少し広めにする */
+    .sora-drop {
+        display: inline-flex;
+        align-items: flex-end;
+        justify-content: flex-start;
+        min-width: 28px;
+        height: 0.75em;
+        margin-left: 0.06em;
+    }
+
+    .sora-dot {
+        display: block;
+        width: 0.13em;
+        height: 0.13em;
+        border-radius: 50%;
+        background: var(--accent);
+        translate: 0 1px;
+    }
+
+    .sora-jelly:focus-visible,
+    .sora-drop:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 4px;
+    }
+
+    /* 本文の背後に、画面いっぱいの青い円を描く */
+    :global(body:has(.sora-blue-field)) {
+        isolation: isolate;
+    }
+
+    .sora-blue-field {
+        position: fixed;
+        inset: 0;
+        z-index: -1;
+        background: var(--accent);
+        visibility: hidden;
+        pointer-events: none;
+    }
+
+    .sora-ripple {
+        position: fixed;
+        width: 24px;
+        height: 24px;
+        box-sizing: border-box;
+        border: 2px solid var(--accent);
+        border-radius: 50%;
+        opacity: 0;
+        pointer-events: none;
     }
     .personal-details {
         display: flex;
