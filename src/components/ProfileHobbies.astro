@@ -1,0 +1,332 @@
+---
+import { profile } from "../data/profile";
+
+const words = profile.introduction.split(/(魚釣り|古着屋巡り)/u);
+---
+
+<profile-hobbies>
+    {words.map((word) => {
+        if (word === "魚釣り")
+            return (
+                <button
+                    type="button"
+                    data-hobby="fish"
+                    aria-label="魚釣り：糸を垂らす"
+                >
+                    {word}
+                    <span class="rig" aria-hidden="true">
+                        <span class="catch">🐟</span>
+                        <img class="puffer" src={profile.image} alt="" />
+                    </span>
+                </button>
+            );
+        if (word === "古着屋巡り")
+            return (
+                <button type="button" data-hobby="tag">
+                    {word}
+                    <span class="tag" aria-hidden="true">
+                        <strong>Vintage</strong>
+                    </span>
+                </button>
+            );
+        return word;
+    })}
+</profile-hobbies>
+
+<script>
+    class ProfileHobbies extends HTMLElement {
+        connectedCallback() {
+            this.onclick = async (event) => {
+                if (!(event.target instanceof Element)) return;
+                const button = event.target.closest("button");
+                if (!button || button.dataset.busy) return;
+
+                if (button.dataset.hobby === "fish") {
+                    // 糸を垂らしてから釣り上げるまでは、連打しても最初の1回だけ進める。
+                    if (button.hasAttribute("data-cast")) return;
+
+                    button.setAttribute("data-cast", "");
+
+                    // 糸が伸びて、ウキが2回沈み終わるまで待つ。
+                    const castAnimations = button.getAnimations({
+                        subtree: true,
+                    });
+                    await Promise.allSettled(
+                        castAnimations.map((animation) => animation.finished),
+                    );
+
+                    // 糸が落ち着いてから、魚がエサをつつくまで少し待つ。
+                    await new Promise((resolve) => setTimeout(resolve, 600));
+                    if (!button.isConnected) return;
+
+                    const roll = Math.random();
+                    const isPuffer = roll >= 0.8;
+                    const rig = button.querySelector<HTMLElement>(".rig");
+
+                    if (
+                        rig &&
+                        !window.matchMedia("(prefers-reduced-motion: reduce)")
+                            .matches
+                    ) {
+                        if (isPuffer) {
+                            // フグがエサを軽く2回つついて、ウキが元の高さに戻る。
+                            const nibble = rig.animate(
+                                [
+                                    { transform: "scaleY(1)" },
+                                    { transform: "scaleY(1.06)", offset: 0.45 },
+                                    { transform: "scaleY(1)" },
+                                ],
+                                {
+                                    duration: 260,
+                                    iterations: 2,
+                                    easing: "ease-in-out",
+                                },
+                            );
+
+                            await nibble.finished;
+                            if (!button.isConnected) return;
+                        }
+
+                        const bite = rig.animate(
+                            [
+                                { transform: "scaleY(1)", offset: 0 },
+                                { transform: "scaleY(1.07)", offset: 0.18 }, // 1回目：浅く沈む
+                                { transform: "scaleY(1)", offset: 0.38 }, // 水面に戻る
+                                { transform: "scaleY(1)", offset: 0.56 }, // 一瞬静まる
+                                { transform: "scaleY(1.16)", offset: 1 }, // 2回目：深く引き込まれる
+                            ],
+                            { duration: 620, easing: "ease-in-out" },
+                        );
+
+                        await bite.finished;
+                        if (!button.isConnected) return;
+                    }
+
+                    button.toggleAttribute("data-puffer", isPuffer);
+
+                    const catchIcon = button.querySelector(".catch");
+                    if (catchIcon && !isPuffer) {
+                        if (roll < 0.3) {
+                            catchIcon.textContent = "🐠";
+                        } else if (roll < 0.6) {
+                            catchIcon.textContent = "🐟";
+                        } else {
+                            catchIcon.textContent = "🥾";
+                        }
+                    }
+                }
+
+                button.dataset.busy = "true";
+                try {
+                    const motions = button.getAnimations({ subtree: true });
+                    await Promise.allSettled(
+                        motions.map((motion) => motion.finished),
+                    );
+                } finally {
+                    delete button.dataset.busy;
+                    if (button.dataset.hobby === "fish") {
+                        button.removeAttribute("data-cast");
+                        button.removeAttribute("data-puffer");
+                        button.setAttribute("aria-label", "魚釣り：糸を垂らす");
+                    }
+                }
+            };
+        }
+    }
+
+    if (!customElements.get("profile-hobbies")) {
+        customElements.define("profile-hobbies", ProfileHobbies);
+    }
+</script>
+
+<style>
+    profile-hobbies {
+        --hobby-blue: #4c86c5;
+    }
+    button {
+        position: relative;
+        display: inline-block;
+        appearance: none;
+        padding: 0;
+        border: 0;
+        background: transparent;
+        color: inherit;
+        font: inherit;
+        letter-spacing: inherit;
+        text-decoration: underline dotted var(--hobby-blue);
+        text-decoration-thickness: 2px;
+        text-underline-offset: 0.22em;
+        cursor: pointer;
+    }
+    button:is([data-hobby="fish"], [data-hobby="tag"]):hover {
+        text-decoration-style: solid;
+        text-decoration-thickness: 2px;
+    }
+
+    button:focus-visible {
+        outline: 2px solid var(--hobby-blue);
+        outline-offset: 2px;
+    }
+    .rig,
+    .tag {
+        position: absolute;
+        z-index: 2;
+        top: 100%;
+        right: 0.45em;
+        pointer-events: none;
+        display: none;
+    }
+    .rig {
+        --line-length: 72px; /* PCの糸の長さ */
+
+        left: 50%;
+        right: auto;
+        translate: -50% 0;
+        width: 1px;
+        height: var(--line-length);
+        background: currentColor;
+        transform-origin: top;
+    }
+
+    @media (max-width: 700px) {
+        .rig {
+            --line-length: 100px; /* スマホの糸の長さ */
+        }
+    }
+    .rig::after {
+        content: "";
+        position: absolute;
+        bottom: 0;
+        left: -3px;
+        width: 7px;
+        height: 12px;
+        border-radius: 50%;
+        background: var(--hobby-blue);
+    }
+    .catch,
+    .puffer {
+        display: none;
+        position: absolute;
+        top: 100%;
+        left: 0;
+        translate: -50% 0;
+        font-size: 70px;
+        line-height: 1;
+    }
+    .puffer {
+        width: 112px;
+        max-width: none;
+        height: 112px;
+        object-fit: contain;
+        image-rendering: pixelated;
+    }
+    [data-cast] .rig {
+        display: block;
+        animation: cast-line 1.3s ease-in-out both;
+    }
+    [data-cast][data-busy] .rig {
+        animation: reel-in 0.95s ease-in both;
+    }
+    [data-cast][data-busy]:not([data-puffer]) .catch,
+    [data-busy][data-puffer] .puffer {
+        display: block;
+    }
+    @keyframes cast-line {
+        0% {
+            transform: scaleY(0);
+        }
+        40%,
+        65%,
+        100% {
+            transform: scaleY(1);
+        }
+        53%,
+        82% {
+            transform: scaleY(1.2);
+        }
+    }
+    @keyframes reel-in {
+        0%,
+        30% {
+            transform: translateY(0) rotate(3deg);
+        }
+        75% {
+            opacity: 1;
+        }
+        100% {
+            transform: translateY(calc(0px - var(--line-length))) rotate(-7deg);
+            opacity: 0;
+        }
+    }
+    .tag {
+        top: calc(100% + 10px);
+        padding: 5px 9px;
+        border: 1px solid #a28c6e;
+        background: #f7efda;
+        color: #463829;
+        font:
+            600 12px/1.4 Georgia,
+            serif;
+        white-space: nowrap;
+        text-align: center;
+        left: 50%;
+        right: auto;
+        translate: -50% 0;
+        transform-origin: 50% -10px;
+    }
+    .tag::before {
+        content: "";
+        position: absolute;
+        left: 50%;
+        translate: -50% 0;
+        bottom: 100%;
+        width: 1px;
+        height: 10px;
+        background: #a28c6e;
+    }
+    .tag strong {
+        display: block;
+        font-size: 26px;
+        line-height: 1.15;
+    }
+    [data-busy] .tag {
+        display: block;
+        animation: swing-tag 2.5s ease-in-out both;
+    }
+    @keyframes swing-tag {
+        0% {
+            opacity: 0;
+            transform: rotate(-32deg);
+        }
+        15% {
+            opacity: 1;
+            transform: rotate(20deg);
+        }
+        30% {
+            transform: rotate(-12deg);
+        }
+        45% {
+            transform: rotate(6deg);
+        }
+        60%,
+        90% {
+            opacity: 1;
+            transform: rotate(0);
+        }
+        100% {
+            opacity: 0;
+        }
+    }
+    @media (prefers-reduced-motion: reduce) {
+        [data-cast][data-busy] .rig,
+        [data-busy] .tag {
+            animation: hobby-hold 0.9s;
+        }
+        @keyframes hobby-hold {
+            from,
+            to {
+                opacity: 1;
+            }
+        }
+    }
+</style>

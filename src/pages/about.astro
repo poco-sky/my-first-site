@@ -7,6 +7,7 @@ import {
     favorites,
     socials,
 } from "../data/profile";
+import ProfileHobbies from "../components/ProfileHobbies.astro";
 import YouTubeCarousel from "../components/YouTubeCarousel.astro";
 const timeline = [...qualifications].sort((a, b) =>
     a.date.localeCompare(b.date),
@@ -72,7 +73,9 @@ const timeline = [...qualifications].sort((a, b) =>
                         <dd>{profile.mbti}</dd>
                     </div>
                 </dl>
-                <p class="introduction">{profile.introduction}</p>
+                <p class="introduction">
+                    <ProfileHobbies />
+                </p>
                 <a class="favorite-jump" href="#favorites">
                     好きなものを見てみる <span>↓</span>
                 </a>
@@ -499,7 +502,7 @@ const timeline = [...qualifications].sort((a, b) =>
             // 最後の文字が弾み始めてから220ms後に、点の動きを開始する。
             const lastLetterDelay =
                 Math.max(0, jellyAnimations.length - 1) * 40;
-            const dotStartDelay = lastLetterDelay + 160;
+            const dotStartDelay = lastLetterDelay + 140;
 
             await new Promise((resolve) => setTimeout(resolve, dotStartDelay));
 
@@ -815,7 +818,9 @@ const timeline = [...qualifications].sort((a, b) =>
         font-weight: 500;
     }
     .favorite-jump {
-        display: inline-flex;
+        display: flex;
+        width: fit-content;
+        margin-inline: auto 0;
         align-items: center;
         gap: 28px;
         margin-top: 20px;
