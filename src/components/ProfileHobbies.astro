@@ -1,7 +1,11 @@
 ---
 import { profile } from "../data/profile";
+import VintageShop from "./VintageShop.astro";
+import MusicVinyl from "./MusicVinyl.astro";
 
-const words = profile.introduction.split(/(魚釣り|古着屋巡り)/u);
+const words = profile.introduction.split(
+    /(魚釣り|古着屋巡り|音楽(?=を作る)|好きなもの)/u,
+);
 ---
 
 <profile-hobbies>
@@ -20,15 +24,26 @@ const words = profile.introduction.split(/(魚釣り|古着屋巡り)/u);
                     </span>
                 </button>
             );
-        if (word === "古着屋巡り")
+        if (word === "古着屋巡り") {
+            return <VintageShop />;
+        }
+        if (word === "音楽") {
+            return <MusicVinyl />;
+        }
+        if (word === "好きなもの") {
             return (
-                <button type="button" data-hobby="tag">
+                <a class="favorites-heart-link" href="#favorites">
                     {word}
-                    <span class="tag" aria-hidden="true">
-                        <strong>Vintage</strong>
-                    </span>
-                </button>
+                    <svg
+                        class="floating-heart"
+                        viewBox="0 0 24 24"
+                        aria-hidden="true"
+                    >
+                        <path d="M12 21 3.5 12.6C-2 7.1 5.2-.8 11 5l1 1 1-1c5.8-5.8 13 2.1 7.5 7.6Z" />
+                    </svg>
+                </a>
             );
+        }
         return word;
     })}
 </profile-hobbies>
@@ -38,7 +53,70 @@ const words = profile.introduction.split(/(魚釣り|古着屋巡り)/u);
         connectedCallback() {
             this.onclick = async (event) => {
                 if (!(event.target instanceof Element)) return;
-                const button = event.target.closest("button");
+                const link = event.target.closest<HTMLAnchorElement>(
+                    ".favorites-heart-link",
+                );
+                if (link) {
+                    if (
+                        event.metaKey ||
+                        event.ctrlKey ||
+                        event.shiftKey ||
+                        event.altKey
+                    )
+                        return;
+                    const section = document.getElementById("favorites");
+                    const heart =
+                        link.querySelector<SVGElement>(".floating-heart");
+                    if (!section || !heart) return;
+
+                    event.preventDefault();
+                    if (link.hasAttribute("data-floating")) return;
+                    link.setAttribute("data-floating", "");
+                    const reduced = matchMedia(
+                        "(prefers-reduced-motion: reduce)",
+                    ).matches;
+                    try {
+                        const frames = reduced
+                            ? [{ opacity: 0 }, { opacity: 1 }, { opacity: 0 }]
+                            : [
+                                  {
+                                      opacity: 0,
+                                      transform: "translateY(12px) scale(.45)",
+                                  },
+                                  {
+                                      opacity: 1,
+                                      transform: "translateY(-8px) scale(1.08)",
+                                      offset: 0.35,
+                                  },
+                                  {
+                                      opacity: 1,
+                                      transform: "translateY(-24px) scale(1)",
+                                      offset: 0.72,
+                                  },
+                                  {
+                                      opacity: 0,
+                                      transform: "translateY(-42px) scale(.96)",
+                                  },
+                              ];
+                        await heart.animate(frames, {
+                            duration: reduced ? 220 : 850,
+                            easing: "ease-out",
+                        }).finished;
+                        if (!link.isConnected) return;
+                        section.focus({ preventScroll: true });
+                        section.scrollIntoView({
+                            behavior: reduced ? "instant" : "smooth",
+                            block: "start",
+                        });
+                    } finally {
+                        link.removeAttribute("data-floating");
+                    }
+                    return;
+                }
+
+                const button = event.target.closest<HTMLButtonElement>(
+                    'button[data-hobby="fish"]',
+                );
                 if (!button || button.dataset.busy) return;
 
                 if (button.dataset.hobby === "fish") {
@@ -140,6 +218,31 @@ const words = profile.introduction.split(/(魚釣り|古着屋巡り)/u);
 </script>
 
 <style>
+    .favorites-heart-link {
+        position: relative;
+        display: inline-block;
+        color: inherit;
+        text-decoration: underline dotted #4c86c5;
+        text-decoration-thickness: 2px;
+        text-underline-offset: 0.22em;
+    }
+    .favorites-heart-link:hover,
+    .favorites-heart-link:focus-visible {
+        text-decoration-style: solid;
+    }
+    .floating-heart {
+        position: absolute;
+        bottom: 100%;
+        left: 50%;
+        translate: -50% 0;
+        width: clamp(52px, 7vw, 76px);
+        height: auto;
+        fill: #4c86c5;
+        opacity: 0;
+        pointer-events: none;
+        z-index: 5;
+    }
+
     profile-hobbies {
         --hobby-blue: #4c86c5;
     }
@@ -327,6 +430,13 @@ const words = profile.introduction.split(/(魚釣り|古着屋巡り)/u);
             to {
                 opacity: 1;
             }
+        }
+    }
+    @media (min-width: 701px) {
+        .catch,
+        .puffer {
+            scale: 1.3;
+            transform-origin: top center;
         }
     }
 </style>

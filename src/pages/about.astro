@@ -8,6 +8,7 @@ import {
     socials,
 } from "../data/profile";
 import ProfileHobbies from "../components/ProfileHobbies.astro";
+import OsakaOrigin from "../components/OsakaOrigin.astro";
 import YouTubeCarousel from "../components/YouTubeCarousel.astro";
 const timeline = [...qualifications].sort((a, b) =>
     a.date.localeCompare(b.date),
@@ -66,7 +67,9 @@ const timeline = [...qualifications].sort((a, b) =>
                     </div>
                     <div>
                         <dt>Origin</dt>
-                        <dd>{profile.origin}</dd>
+                        <dd>
+                            <OsakaOrigin />
+                        </dd>
                     </div>
                     <div>
                         <dt>MBTI</dt>
@@ -76,9 +79,6 @@ const timeline = [...qualifications].sort((a, b) =>
                 <p class="introduction">
                     <ProfileHobbies />
                 </p>
-                <a class="favorite-jump" href="#favorites">
-                    好きなものを見てみる <span>↓</span>
-                </a>
             </div>
         </section>
         <div class="experience-grid">
@@ -123,6 +123,7 @@ const timeline = [...qualifications].sort((a, b) =>
         </div>
         <section
             id="favorites"
+            tabindex="-1"
             class="favorites"
             aria-labelledby="favorites-title"
         >
@@ -741,6 +742,31 @@ const timeline = [...qualifications].sort((a, b) =>
         vertical-align: baseline;
     }
 
+    .sora-jelly {
+        position: relative;
+        border-bottom: 2px solid transparent;
+    }
+
+    .sora-jelly::after {
+        content: "";
+        position: absolute;
+        left: 0;
+        right: 10px;
+        bottom: 3px;
+        border-bottom: 2px dotted #4c86c5;
+        pointer-events: none;
+    }
+    @media (max-width: 700px) {
+        .sora-jelly::after {
+            right: 16px; /* スマホの下線を右から短くする量 */
+        }
+    }
+
+    .sora-jelly:hover::after,
+    .sora-jelly:active::after {
+        border-bottom-style: solid;
+    }
+
     .sora-letter {
         display: inline-block;
         transform-origin: 50% 90%;
@@ -816,21 +842,6 @@ const timeline = [...qualifications].sort((a, b) =>
         line-height: 2.2;
         color: var(--text);
         font-weight: 500;
-    }
-    .favorite-jump {
-        display: flex;
-        width: fit-content;
-        margin-inline: auto 0;
-        align-items: center;
-        gap: 28px;
-        margin-top: 20px;
-        font-size: 11px;
-        text-decoration: none;
-        padding-bottom: 7px;
-        border-bottom: 1px solid var(--border);
-    }
-    .favorite-jump span {
-        font-size: 18px;
     }
     .experience-grid {
         display: grid;
@@ -936,7 +947,7 @@ const timeline = [...qualifications].sort((a, b) =>
     }
     .favorites {
         margin-top: 76px;
-        scroll-margin-top: 90px;
+        scroll-margin-top: 20px;
     }
     .section-heading {
         display: flex;
@@ -1342,15 +1353,6 @@ const timeline = [...qualifications].sort((a, b) =>
 
     .site-share-status:empty {
         display: none;
-    }
-    .favorite-jump:hover {
-        /* 文字の幅・高さを変えずに太く見せる */
-        text-shadow:
-            0.3px 0 currentColor,
-            -0.3px 0 currentColor;
-
-        /* 下線も、寸法を変えずに太く見せる */
-        box-shadow: 0 1px 0 var(--border);
     }
     .songs-title {
         margin-top: 28px;

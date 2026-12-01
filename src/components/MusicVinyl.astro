@@ -1,0 +1,392 @@
+---
+import { getCollection } from "astro:content";
+
+const tracks = await getCollection("music");
+const covers = [
+    ...new Set(tracks.map((track) => track.data.cover).filter(Boolean)),
+];
+---
+
+<music-vinyl data-covers={JSON.stringify(covers)}>
+    <button type="button" aria-label="音楽：波形からレコードを作る">
+        音楽
+    </button>
+    <canvas aria-hidden="true"></canvas>
+</music-vinyl>
+
+<script>
+    const BLUE = "#4c86c5";
+    const TAU = Math.PI * 2;
+
+    function progress(time: number, start: number, end: number) {
+        return Math.max(0, Math.min(1, (time - start) / (end - start)));
+    }
+
+    function smooth(value: number) {
+        return value * value * (3 - 2 * value);
+    }
+
+    function mix(from: number, to: number, amount: number) {
+        return from + (to - from) * amount;
+    }
+
+    class MusicVinyl extends HTMLElement {
+        private frame = 0;
+        private lastCover = "";
+
+        connectedCallback() {
+            const button = this.querySelector("button");
+            const canvas = this.querySelector("canvas");
+            const ctx = canvas?.getContext("2d");
+            if (!button || !canvas || !ctx) return;
+
+            const covers: string[] = JSON.parse(this.dataset.covers || "[]");
+
+            button.onclick = () => {
+                if (this.hasAttribute("data-playing")) return;
+
+                const rect = button.getBoundingClientRect();
+                const width = Math.min(
+                    320,
+                    document.documentElement.clientWidth - 16,
+                );
+                const height = 212;
+                const center = rect.left + rect.width / 2;
+                const left = Math.max(
+                    8,
+                    Math.min(
+                        center - width / 2,
+                        document.documentElement.clientWidth - width - 8,
+                    ),
+                );
+
+                canvas.style.width = `${width}px`;
+                canvas.style.height = `${height}px`;
+                canvas.style.left = `${left - rect.left}px`;
+
+                const density = Math.min(window.devicePixelRatio || 1, 3);
+                canvas.width = Math.round(width * density);
+                canvas.height = Math.round(height * density);
+                ctx.setTransform(density, 0, 0, density, 0, 0);
+
+                const originX = center - left;
+                canvas.style.transformOrigin = `${originX}px 0`;
+                const cx = width / 2;
+                const cy = height / 2;
+                const radius = Math.min(76, width * 0.24);
+                const labelRadius = radius * 0.44;
+
+                // 曲が複数ある場合は、直前と違うジャケットを選ぶ。
+                const pool =
+                    covers.length > 1
+                        ? covers.filter((src) => src !== this.lastCover)
+                        : covers;
+                const cover = new Image();
+                if (pool.length) {
+                    this.lastCover =
+                        pool[Math.floor(Math.random() * pool.length)];
+                    cover.src = this.lastCover;
+                }
+
+                const reduced = matchMedia(
+                    "(prefers-reduced-motion: reduce)",
+                ).matches;
+                const grooveEnd = 1600; // 溝が完成する時刻
+                const discDelay = 100; // 溝が完成してから盤と画像が出始めるまで
+                const discFade = 100; // 盤と画像が完全に現れるまで
+                const msPerTurn = 1500; // 1周にかける時間
+
+                const discStart = grooveEnd + discDelay;
+                const spinStart = discStart + discFade;
+                const spinEnd = spinStart + msPerTurn * 2;
+                const duration = reduced ? 1100 : spinEnd + 700;
+                const start = performance.now();
+                this.setAttribute("data-playing", "");
+
+                function beam(sourceX: number, targetX: number, rgb: string) {
+                    if (!ctx) return;
+                    const light = ctx.createLinearGradient(
+                        sourceX,
+                        4,
+                        targetX,
+                        height,
+                    );
+                    light.addColorStop(0, `rgba(${rgb}, 0.88)`);
+                    light.addColorStop(1, `rgba(${rgb}, 0)`);
+                    ctx.fillStyle = light;
+                    ctx.beginPath();
+                    ctx.moveTo(sourceX - 3, 5);
+                    ctx.lineTo(sourceX + 3, 5);
+                    ctx.lineTo(targetX + 28, height);
+                    ctx.lineTo(targetX - 28, height);
+                    ctx.closePath();
+                    ctx.fill();
+                }
+
+                const draw = (now: number) => {
+                    const elapsed = now - start;
+                    // 動きを減らす設定では、完成した盤を短く静止表示する。
+                    const t = reduced
+                        ? spinStart + msPerTurn / 2
+                        : Math.min(elapsed, duration);
+                    const wind = smooth(progress(t, 600, grooveEnd));
+                    const turn = 2 * progress(t, spinStart, spinEnd);
+
+                    // 各周の進み具合。盤を横切る白い反射光に使う。
+                    const lightPass = turn < 1 ? turn : turn - 1;
+
+                    // 2周したら下線に戻る。
+                    const close = smooth(progress(t, spinEnd, spinEnd + 700));
+
+                    ctx.clearRect(0, 0, width, height);
+
+                    // 盤が完成した瞬間に暗転。半回転で左右のライトが交差する。
+                    const lights =
+                        smooth(progress(t, spinStart, spinStart + 170)) *
+                        (1 - smooth(progress(t, spinEnd - 160, spinEnd)));
+
+                    if (lights > 0) {
+                        ctx.save();
+                        ctx.globalAlpha = lights;
+                        ctx.fillStyle = "#4D5AAF";
+                        ctx.beginPath();
+                        ctx.roundRect(1, 3, width - 2, height - 5, 10);
+                        ctx.fill();
+                        ctx.globalCompositeOperation = "screen";
+
+                        const sweep = turn < 1 ? turn : 2 - turn;
+
+                        beam(
+                            18,
+                            mix(width * 0.18, width * 0.82, sweep),
+                            "64,156,255",
+                        );
+                        beam(
+                            width - 18,
+                            mix(width * 0.82, width * 0.18, sweep),
+                            "255,61,177",
+                        );
+                        ctx.restore();
+                    }
+
+                    // 下線の高さは固定したまま、左右の端だけを伸ばす。
+                    const spread = smooth(progress(t, 0, 600));
+                    const lineY = 2;
+                    const lineLeft = mix(
+                        originX - rect.width / 2,
+                        width * 0.08,
+                        spread,
+                    );
+                    const lineRight = mix(
+                        originX + rect.width / 2,
+                        width * 0.88,
+                        spread,
+                    );
+
+                    ctx.save();
+                    ctx.translate(mix(cx, originX, close), mix(cy, 2, close));
+                    ctx.scale(
+                        mix(1, rect.width / (radius * 2), close),
+                        mix(1, 0.025, close),
+                    );
+                    ctx.rotate(TAU * turn);
+
+                    // 黒い盤面が溝の下に現れる。
+                    const disc = smooth(progress(t, discStart, spinStart));
+                    if (disc > 0) {
+                        ctx.globalAlpha = disc;
+                        ctx.fillStyle = "#18222d";
+                        ctx.beginPath();
+                        ctx.arc(0, 0, radius, 0, TAU);
+                        ctx.fill();
+                        ctx.globalAlpha = 1;
+                    }
+
+                    ctx.strokeStyle = BLUE;
+                    ctx.lineWidth = 1.8;
+                    ctx.lineJoin = "round";
+                    ctx.lineCap = "round";
+                    ctx.beginPath();
+
+                    // 最初は右端で巻き始め、巻き取るにつれて盤の中央へ寄せる。
+                    // ここでは盤の中心が座標 (0, 0)。
+                    const curlX = mix(lineRight, cx, wind) - cx;
+                    const curlY = mix(lineY, cy - radius, wind) - cy;
+
+                    // 残っている直線。巻き終わると長さがゼロになる。
+                    const tailX = mix(lineLeft - cx, curlX, wind);
+                    const tailY = mix(lineY - cy, curlY, wind);
+                    ctx.moveTo(tailX, tailY);
+                    ctx.lineTo(curlX, curlY);
+
+                    // 右端から時計回りに渦を描く。
+                    // 最初の接線が右向きなので、直線から自然に丸まり始める。
+                    const loops = 4.5;
+                    const steps = Math.ceil(280 * wind);
+
+                    for (let i = 1; i <= steps; i++) {
+                        const u = (i / steps) * wind;
+                        const angle = -Math.PI / 2 + TAU * loops * u;
+                        const grooveRadius = mix(radius, labelRadius * 0.78, u);
+
+                        ctx.lineTo(
+                            curlX + Math.cos(angle) * grooveRadius,
+                            curlY + radius + Math.sin(angle) * grooveRadius,
+                        );
+                    }
+
+                    ctx.stroke();
+
+                    // 中央のレーベル。正方形でない画像も中央を丸く切り抜く。
+                    if (disc > 0) {
+                        ctx.save();
+                        ctx.globalAlpha = disc;
+                        ctx.beginPath();
+                        ctx.arc(0, 0, labelRadius, 0, TAU);
+                        ctx.clip();
+                        ctx.fillStyle = BLUE;
+                        ctx.fillRect(
+                            -labelRadius,
+                            -labelRadius,
+                            labelRadius * 2,
+                            labelRadius * 2,
+                        );
+
+                        if (cover.complete && cover.naturalWidth > 0) {
+                            const side = Math.min(
+                                cover.naturalWidth,
+                                cover.naturalHeight,
+                            );
+                            ctx.drawImage(
+                                cover,
+                                (cover.naturalWidth - side) / 2,
+                                (cover.naturalHeight - side) / 2,
+                                side,
+                                side,
+                                -labelRadius,
+                                -labelRadius,
+                                labelRadius * 2,
+                                labelRadius * 2,
+                            );
+                        }
+                        ctx.restore();
+
+                        ctx.fillStyle = "#171b26";
+                        ctx.beginPath();
+                        ctx.arc(0, 0, 2, 0, TAU);
+                        ctx.fill();
+                    }
+                    ctx.restore();
+
+                    // 照明が交差する瞬間だけ、盤面を白い反射光が横切る。
+                    if (!reduced && lightPass > 0.32 && lightPass < 0.68) {
+                        const shineX =
+                            cx +
+                            mix(
+                                -radius - 12,
+                                radius + 12,
+                                (lightPass - 0.32) / 0.36,
+                            );
+                        ctx.save();
+                        ctx.beginPath();
+                        ctx.arc(cx, cy, radius, 0, TAU);
+                        ctx.clip();
+                        const shine = ctx.createLinearGradient(
+                            shineX - 11,
+                            0,
+                            shineX + 11,
+                            0,
+                        );
+                        shine.addColorStop(0, "transparent");
+                        shine.addColorStop(0.5, "rgba(255,255,255,0.43)");
+                        shine.addColorStop(1, "transparent");
+                        ctx.fillStyle = shine;
+                        ctx.fillRect(
+                            cx - radius,
+                            cy - radius,
+                            radius * 2,
+                            radius * 2,
+                        );
+                        ctx.restore();
+                    }
+
+                    if (elapsed < duration) {
+                        this.frame = requestAnimationFrame(draw);
+                    } else {
+                        this.removeAttribute("data-playing");
+                        this.frame = 0;
+                    }
+                };
+
+                this.frame = requestAnimationFrame(draw);
+            };
+        }
+
+        disconnectedCallback() {
+            cancelAnimationFrame(this.frame);
+            this.frame = 0;
+            this.removeAttribute("data-playing");
+        }
+    }
+
+    if (!customElements.get("music-vinyl")) {
+        customElements.define("music-vinyl", MusicVinyl);
+    }
+</script>
+
+<style>
+    music-vinyl {
+        position: relative;
+        display: inline-block;
+    }
+
+    button {
+        appearance: none;
+        display: inline;
+        padding: 0;
+        border: 0;
+        background: transparent;
+        color: inherit;
+        font: inherit;
+        letter-spacing: inherit;
+        position: relative;
+        text-decoration: none;
+        cursor: pointer;
+    }
+
+    button::after {
+        content: "";
+        position: absolute;
+        left: 0;
+        right: -1px;
+        top: calc(50% + 0.55em + 1px);
+        border-bottom: 2px dotted #4c86c5;
+        pointer-events: none;
+    }
+
+    button:hover::after {
+        border-bottom-style: solid;
+    }
+
+    music-vinyl[data-playing] button::after {
+        opacity: 0;
+    }
+
+    button:focus-visible {
+        outline: 2px solid #4c86c5;
+        outline-offset: 2px;
+    }
+
+    canvas {
+        display: none;
+        position: absolute;
+        top: calc(50% + 0.55em);
+        z-index: 5;
+        pointer-events: none;
+    }
+
+    music-vinyl[data-playing] canvas {
+        display: block;
+        scale: 0.85;
+    }
+</style>

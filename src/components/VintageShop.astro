@@ -1,0 +1,655 @@
+<vintage-shop>
+    <button
+        type="button"
+        class="vintage-trigger"
+        aria-label="古着屋巡り：小さな古着屋をのぞく"
+    >
+        古着屋巡り
+    </button>
+
+    <span class="shop-scene" aria-hidden="true">
+        <svg class="shop-window" viewBox="0 0 200 112" fill="none">
+            <defs>
+                <!-- 前を向いた古着のシルエット -->
+                <path
+                    id="vintage-garment"
+                    d="m-9 0-9 4-10 19 8 4 6-10-1 30
+                       q14 4 30 0l-1-30 6 10 8-4-10-19-9-4
+                       q-8 6-18 0Z"
+                />
+
+                <!-- ハンガーのフックと肩 -->
+                <g
+                    id="vintage-hanger"
+                    stroke="#cfb491"
+                    stroke-width="1.5"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                >
+                    <path d="M-3-10a3 3 0 1 1 5 2q-2 1-2 4" />
+                    <path d="m0-4-12 7h24L0-4Z" />
+                </g>
+
+                <pattern
+                    id="vintage-plaid"
+                    width="10"
+                    height="10"
+                    patternUnits="userSpaceOnUse"
+                >
+                    <rect width="10" height="10" fill="#934e45" />
+                    <path
+                        d="M3 0v10M0 7h10"
+                        stroke="#513c3a"
+                        stroke-width="3"
+                    />
+                    <path
+                        d="M7 0v10M0 2h10"
+                        stroke="#ccae85"
+                        stroke-width=".8"
+                    />
+                </pattern>
+            </defs>
+
+            <!-- 木枠と暗い店内 -->
+            <rect x="1" y="1" width="198" height="110" rx="5" fill="#483a32" />
+            <rect x="5" y="5" width="190" height="102" rx="2" fill="#242321" />
+            <path d="M8 100h184" stroke="#806b54" stroke-width="2" />
+
+            <!-- ランプの光。左→右の順に点灯 -->
+            <path class="lamp lamp-left" d="M44 16h8l37 83H12Z" />
+            <path class="lamp lamp-right" d="M148 16h8l32 83h-77Z" />
+
+            <g fill="#b99870" stroke="#544538" stroke-width="1">
+                <path d="M42 15q6-12 12 0Z" />
+                <path d="M146 15q6-12 12 0Z" />
+            </g>
+
+            <path d="M25 31h150" stroke="#b59b79" stroke-width="2.5" />
+            <path d="M25 30v66m150-66v66" stroke="#88725a" stroke-width="2" />
+
+            <!-- 奥の一着。柄だけを抽選で切り替える -->
+            <g transform="translate(100 44)">
+                <g class="featured">
+                    <use href="#vintage-hanger" />
+
+                    <g class="look look-denim">
+                        <use
+                            href="#vintage-garment"
+                            fill="#768e99"
+                            stroke="#425866"
+                        />
+                        <g stroke="#d5c19e" stroke-width="1.15">
+                            <path d="M0 4v42m-13-31h26M-12 40h24" />
+                            <path d="M-12 17h8v7l-4 2-4-2Zm16 0h8v7l-4 2-4-2Z" />
+                            <path d="m-8 1 5 8 3-5 3 5 5-8" />
+                        </g>
+                    </g>
+
+                    <g class="look look-plaid">
+                        <use
+                            href="#vintage-garment"
+                            fill="url(#vintage-plaid)"
+                            stroke="#503934"
+                        />
+                        <path
+                            d="m-8 1 5 8 3-5 3 5 5-8M0 5v40"
+                            stroke="#e1c7a6"
+                            stroke-width="1.3"
+                        />
+                        <path d="M5 15h8v7l-4 2-4-2Z" stroke="#dfb7a1" />
+                    </g>
+
+                    <g class="look look-knit">
+                        <use
+                            href="#vintage-garment"
+                            fill="#dfd4b8"
+                            stroke="#9a896d"
+                        />
+                        <path
+                            d="m-9 1 9 13 9-13M-14 40h28"
+                            stroke="#535b48"
+                            stroke-width="3"
+                        />
+                        <path
+                            d="m-8 0 8 10 8-10M-14 44h28"
+                            stroke="#9a6455"
+                            stroke-width="1.4"
+                        />
+                        <path
+                            d="m-8 18 2 3-2 3 2 3-2 3m14-12 2 3-2 3 2 3-2 3"
+                            stroke="#baa988"
+                            stroke-width="1.3"
+                        />
+                    </g>
+                </g>
+            </g>
+
+            <!-- 手前の2着。スライドと揺れは別の要素に持たせる -->
+            <g transform="translate(85 44)">
+                <g class="rail rail-left">
+                    <g class="coat coat-left">
+                        <use href="#vintage-hanger" />
+                        <use
+                            href="#vintage-garment"
+                            fill="#777953"
+                            stroke="#444832"
+                        />
+                        <path
+                            d="m-8 1 8 7 8-7M0 8v39m-12-16h7m10 0h7"
+                            stroke="#b7b28a"
+                            stroke-width="1.4"
+                        />
+                    </g>
+                </g>
+            </g>
+
+            <g transform="translate(115 44)">
+                <g class="rail rail-right">
+                    <g class="coat coat-right">
+                        <use href="#vintage-hanger" />
+                        <use
+                            href="#vintage-garment"
+                            fill="#a4775a"
+                            stroke="#624a3e"
+                        />
+                        <path
+                            d="m-8 1 8 6 8-6M0 7v39M-13 39h26"
+                            stroke="#d6b495"
+                            stroke-width="1.4"
+                        />
+                    </g>
+                </g>
+            </g>
+
+            <!-- 開店前・閉店後の暗さ -->
+            <rect
+                class="shop-shade"
+                x="5"
+                y="18"
+                width="190"
+                height="82"
+                fill="#131719"
+            />
+        </svg>
+
+        <span class="shop-sign">
+            <span class="sign-face sign-vintage">
+                <span class="sign-opening-label">Vintage</span>
+                <span class="sign-closing-label">CLOSED</span>
+            </span>
+            <span class="sign-face sign-open">OPEN</span>
+        </span>
+    </span>
+</vintage-shop>
+
+<script>
+    class VintageShop extends HTMLElement {
+        connectedCallback() {
+            const button =
+                this.querySelector<HTMLButtonElement>(".vintage-trigger");
+            const scene = this.querySelector<HTMLElement>(".shop-scene");
+            if (!button || !scene) return;
+
+            const looks = ["denim", "plaid", "knit"];
+
+            button.onclick = async () => {
+                if (this.hasAttribute("data-open")) return;
+
+                const choices = looks.filter(
+                    (look) => look !== this.dataset.look,
+                );
+                this.dataset.look =
+                    choices[Math.floor(Math.random() * choices.length)];
+
+                // 店は画面内に収め、札の吊り糸は「屋」の真下に置く。
+                const rect = button.getBoundingClientRect();
+                const center = rect.left + rect.width / 2;
+                const width = scene.offsetWidth;
+                const rightLimit =
+                    document.documentElement.clientWidth - width - 8;
+                const left = Math.max(
+                    8,
+                    Math.min(center - width / 2, rightLimit),
+                );
+
+                scene.style.left = `${left - rect.left}px`;
+                scene.style.setProperty("--sign-x", `${center - left}px`);
+
+                this.setAttribute("data-open", "");
+                try {
+                    const motions = scene.getAnimations({ subtree: true });
+                    await Promise.allSettled(
+                        motions.map((motion) => motion.finished),
+                    );
+                } finally {
+                    this.removeAttribute("data-open");
+                }
+            };
+        }
+    }
+
+    if (!customElements.get("vintage-shop")) {
+        customElements.define("vintage-shop", VintageShop);
+    }
+</script>
+
+<style>
+    vintage-shop {
+        display: inline-block;
+        position: relative;
+        --shop-time: 3.8s;
+    }
+
+    .vintage-trigger {
+        appearance: none;
+        padding: 0;
+        border: 0;
+        background: transparent;
+        color: inherit;
+        font: inherit;
+        letter-spacing: inherit;
+        text-decoration: underline dotted #4c86c5;
+        text-decoration-thickness: 2px;
+        text-underline-offset: 0.22em;
+        cursor: pointer;
+    }
+
+    .vintage-trigger:hover {
+        text-decoration-style: solid;
+        text-decoration-thickness: 2px;
+    }
+
+    .vintage-trigger:focus-visible {
+        outline: 2px solid #4c86c5;
+        outline-offset: 2px;
+    }
+
+    .shop-scene {
+        position: absolute;
+        z-index: 4;
+        top: 100%;
+        left: 0;
+        width: min(240px, calc(100vw - 16px));
+        padding-top: 38.4px;
+        visibility: hidden;
+        pointer-events: none;
+        line-height: 1;
+        text-decoration: none;
+    }
+
+    [data-open] .shop-scene {
+        visibility: visible;
+    }
+
+    .shop-window {
+        display: block;
+        width: 100%;
+        height: auto;
+        overflow: visible;
+        filter: drop-shadow(0 4px 5px rgb(0 0 0 / 20%));
+        transform-origin: center top;
+    }
+
+    .shop-sign {
+        position: absolute;
+        top: 9px;
+        left: var(--sign-x, 50%);
+        width: 86px;
+        height: 32px;
+        margin-left: -43px;
+        transform-origin: 50% -9px;
+        scale: 1.2;
+    }
+
+    .shop-sign::before {
+        content: "";
+        position: absolute;
+        left: 50%;
+        bottom: 100%;
+        height: 9px;
+        border-left: 1px solid #9b8163;
+    }
+
+    .sign-face {
+        position: absolute;
+        inset: 0;
+        display: grid;
+        place-items: center;
+        box-sizing: border-box;
+        border: 1px solid #a28c6e;
+        border-radius: 2px;
+        white-space: nowrap;
+        backface-visibility: hidden;
+    }
+
+    .sign-vintage {
+        background: #f7efda;
+        color: #463829;
+        font:
+            bold 19px/1 Georgia,
+            serif;
+    }
+    .sign-opening-label,
+    .sign-closing-label {
+        grid-area: 1 / 1;
+    }
+
+    .sign-closing-label {
+        visibility: hidden;
+        font-size: 16px;
+        letter-spacing: 0.06em;
+    }
+
+    [data-open] .sign-opening-label {
+        animation: hide-vintage var(--shop-time) step-end both;
+    }
+
+    [data-open] .sign-closing-label {
+        animation: show-closed var(--shop-time) step-end both;
+    }
+
+    @keyframes hide-vintage {
+        0% {
+            visibility: visible;
+        }
+        60%,
+        100% {
+            visibility: hidden;
+        }
+    }
+
+    @keyframes show-closed {
+        0% {
+            visibility: hidden;
+        }
+        60%,
+        100% {
+            visibility: visible;
+        }
+    }
+
+    .sign-open {
+        background: #475b4c;
+        color: #fff3d6;
+        font:
+            bold 20px/1 Georgia,
+            serif;
+        letter-spacing: 0.08em;
+        transform: rotateY(180deg);
+    }
+
+    .lamp {
+        fill: #ffe3a0;
+        opacity: 0;
+    }
+
+    .look {
+        display: none;
+    }
+
+    [data-look="denim"] .look-denim,
+    [data-look="plaid"] .look-plaid,
+    [data-look="knit"] .look-knit {
+        display: inline;
+    }
+
+    .rail-left {
+        --slide: -30px;
+    }
+    .rail-right {
+        --slide: 30px;
+    }
+    .coat-left {
+        --lean: 8deg;
+        --return: -4deg;
+    }
+    .coat-right {
+        --lean: -8deg;
+        --return: 4deg;
+    }
+
+    .coat,
+    .featured {
+        transform-origin: 0 -12px;
+    }
+
+    [data-open] .shop-window {
+        animation: shop-window var(--shop-time) both;
+    }
+    [data-open] .shop-sign {
+        animation:
+            shop-sign var(--shop-time) both,
+            fade-closed-sign 250ms ease-out calc(var(--shop-time) + 700ms)
+                forwards;
+    }
+
+    @keyframes fade-closed-sign {
+        from {
+            opacity: 1;
+        }
+        to {
+            opacity: 0;
+        }
+    }
+    [data-open] .sign-vintage {
+        animation: sign-front var(--shop-time) both;
+    }
+    [data-open] .sign-open {
+        animation: sign-back var(--shop-time) both;
+    }
+    [data-open] .lamp-left {
+        animation: lamp-left var(--shop-time) both;
+    }
+    [data-open] .lamp-right {
+        animation: lamp-right var(--shop-time) both;
+    }
+    [data-open] .shop-shade {
+        animation: shop-shade var(--shop-time) both;
+    }
+    [data-open] .rail {
+        animation: slide-hanger var(--shop-time) ease-in-out both;
+    }
+    [data-open] .coat {
+        animation: swing-coat var(--shop-time) ease-in-out both;
+    }
+    [data-open] .featured {
+        animation: show-find var(--shop-time) ease-in-out both;
+    }
+
+    @keyframes shop-window {
+        0%,
+        11% {
+            opacity: 0;
+            transform: translateY(-4px) scale(0.96);
+        }
+        20%,
+        84% {
+            opacity: 1;
+            transform: none;
+        }
+        93%,
+        100% {
+            opacity: 0;
+            transform: translateY(-3px) scale(0.97);
+        }
+    }
+
+    @keyframes shop-sign {
+        0% {
+            opacity: 0;
+            transform: translateY(-6px) rotate(-12deg);
+        }
+        8% {
+            opacity: 1;
+            transform: rotate(7deg);
+        }
+        15%,
+        85% {
+            opacity: 1;
+            transform: rotate(0);
+        }
+        91% {
+            opacity: 1;
+            transform: rotate(-7deg);
+        }
+        96% {
+            opacity: 1;
+            transform: rotate(3deg);
+        }
+        100% {
+            opacity: 1;
+            transform: rotate(0);
+        }
+    }
+
+    @keyframes sign-front {
+        0%,
+        20% {
+            transform: rotateY(0);
+        }
+        36%,
+        82% {
+            transform: rotateY(180deg);
+        }
+        94%,
+        100% {
+            transform: rotateY(0);
+        }
+    }
+
+    @keyframes sign-back {
+        0%,
+        20% {
+            transform: rotateY(-180deg);
+        }
+        36%,
+        82% {
+            transform: rotateY(0);
+        }
+        94%,
+        100% {
+            transform: rotateY(-180deg);
+        }
+    }
+
+    @keyframes lamp-left {
+        0%,
+        17%,
+        89%,
+        100% {
+            opacity: 0;
+        }
+        22%,
+        82% {
+            opacity: 0.22;
+        }
+    }
+
+    @keyframes lamp-right {
+        0%,
+        23%,
+        87%,
+        100% {
+            opacity: 0;
+        }
+        28%,
+        79% {
+            opacity: 0.22;
+        }
+    }
+
+    @keyframes shop-shade {
+        0%,
+        16%,
+        91%,
+        100% {
+            opacity: 0.75;
+        }
+        28%,
+        78% {
+            opacity: 0;
+        }
+    }
+
+    @keyframes slide-hanger {
+        0%,
+        32%,
+        88%,
+        100% {
+            transform: translateX(0);
+        }
+        47%,
+        73% {
+            transform: translateX(var(--slide));
+        }
+    }
+
+    @keyframes swing-coat {
+        0%,
+        36%,
+        65%,
+        77%,
+        100% {
+            transform: rotate(0);
+        }
+        47% {
+            transform: rotate(var(--lean));
+        }
+        55% {
+            transform: rotate(var(--return));
+        }
+        85% {
+            transform: rotate(var(--return));
+        }
+    }
+
+    @keyframes show-find {
+        0%,
+        42%,
+        84%,
+        100% {
+            transform: scale(0.94);
+        }
+        54%,
+        73% {
+            transform: scale(1.1);
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        [data-open] .shop-scene * {
+            animation: none;
+        }
+
+        [data-open] .shop-window {
+            animation: quiet-shop var(--shop-time) both;
+        }
+
+        [data-open] .shop-shade {
+            opacity: 0;
+        }
+        [data-open] .lamp {
+            opacity: 0.2;
+        }
+        [data-open] .rail {
+            transform: translateX(var(--slide));
+        }
+        [data-open] .sign-vintage {
+            visibility: hidden;
+        }
+        [data-open] .sign-open {
+            transform: none;
+        }
+
+        @keyframes quiet-shop {
+            0%,
+            100% {
+                opacity: 0;
+            }
+            10%,
+            85% {
+                opacity: 1;
+            }
+        }
+    }
+</style>
