@@ -56,11 +56,11 @@ const year = String(profile.birthYear);
                     ? Math.min(206, spaceRight)
                     : Math.min(258, viewport - 2 * gap);
 
-                const width = baseWidth * (mobile ? 0.6 : 1);
+                const width = baseWidth * (mobile ? 0.9 : 1);
                 const step = width / 28;
                 const height = 11 * step;
                 const left = beside
-                    ? name.right + (mobile ? 6 : gap)
+                    ? name.right + (mobile ? 2 : gap)
                     : Math.max(
                           gap,
                           Math.min(
@@ -113,16 +113,6 @@ const year = String(profile.birthYear);
                     const elapsed = now - start;
                     ctx.clearRect(x0, y0, w, h);
                     ctx.save();
-                    // 上昇・帰還の途中にも、見出しの上には描かない。
-                    ctx.beginPath();
-                    ctx.rect(x0, y0, w, h);
-                    ctx.rect(
-                        name.left - 2,
-                        name.top - 2,
-                        name.width + 4,
-                        name.height + 4,
-                    );
-                    ctx.clip("evenodd");
 
                     digits.forEach((digit, i) => {
                         const target = targets[i];
