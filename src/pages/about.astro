@@ -9,6 +9,7 @@ import {
 } from "../data/profile";
 import ProfileHobbies from "../components/ProfileHobbies.astro";
 import OsakaOrigin from "../components/OsakaOrigin.astro";
+import BirthYearFireworks from "../components/BirthYearFireworks.astro";
 import YouTubeCarousel from "../components/YouTubeCarousel.astro";
 const timeline = [...qualifications].sort((a, b) =>
     a.date.localeCompare(b.date),
@@ -59,7 +60,9 @@ const timeline = [...qualifications].sort((a, b) =>
                 <dl class="personal-details">
                     <div>
                         <dt>BirthYear</dt>
-                        <dd>{profile.birthYear}</dd>
+                        <dd>
+                            <BirthYearFireworks />
+                        </dd>
                     </div>
                     <div>
                         <dt>Pronoun</dt>

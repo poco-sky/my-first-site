@@ -1,0 +1,283 @@
+---
+import { profile } from "../data/profile";
+const year = String(profile.birthYear);
+---
+
+<birth-year-fireworks>
+    <button type="button" aria-label={year + "：数字の花火を見る"}>
+        {Array.from(year, (digit) => (
+            <span>{digit}</span>
+        ))}
+    </button>
+    <canvas aria-hidden="true"></canvas>
+</birth-year-fireworks>
+
+<script>
+    // 数字の形を保つ5×7の火花。座標は点灯するマスから作る。
+    const glyphs: Record<string, string[]> = {
+        "2": ["01110", "10001", "00001", "00010", "00100", "01000", "11111"],
+        "0": ["01110", "10001", "10001", "10001", "10001", "10001", "01110"],
+        "4": ["00010", "00110", "01010", "10010", "11111", "00010", "00010"],
+    };
+    const colors = ["#338ad5", "#da8740", "#a86bd0", "#399f9a"];
+    const clamp = (n: number) => Math.max(0, Math.min(1, n));
+    const mix = (a: number, b: number, t: number) => a + (b - a) * t;
+
+    class BirthYearFireworks extends HTMLElement {
+        private frame = 0;
+
+        connectedCallback() {
+            const button = this.querySelector("button");
+            const canvas = this.querySelector("canvas");
+            const ctx = canvas?.getContext("2d");
+            if (!button || !canvas || !ctx) return;
+
+            button.onclick = () => {
+                if (this.frame) return;
+                const title =
+                    this.closest(".bio")?.querySelector(".sora-jelly");
+                if (!title) return;
+
+                const name = title.getBoundingClientRect();
+                const origin = this.getBoundingClientRect();
+                const digits = Array.from(button.querySelectorAll("span"));
+                const slots = digits.map((digit) =>
+                    digit.getBoundingClientRect(),
+                );
+                if (!slots.length) return;
+
+                const viewport = document.documentElement.clientWidth;
+                const gap = 10;
+                const spaceRight = viewport - gap - (name.right + gap);
+                const mobile = matchMedia("(max-width: 700px)").matches;
+                // 極端に狭い場合も名前を覆わず、必要なら上側を使う。
+                const beside = spaceRight >= 84 && (mobile || name.top < 128);
+                const width = beside
+                    ? Math.min(206, spaceRight)
+                    : Math.min(258, viewport - 2 * gap);
+                const step = width / 28;
+                const height = 11 * step;
+                const left = beside
+                    ? name.right + gap
+                    : Math.max(
+                          gap,
+                          Math.min(
+                              name.left + (name.width - width) / 2,
+                              viewport - gap - width,
+                          ),
+                      );
+                const top = beside
+                    ? name.top + (name.height - height) / 2
+                    : name.top - height - gap;
+                const targets = slots.map((_, i) => ({
+                    x: left + (width * (i + 0.5)) / slots.length,
+                    y: top + height / 2,
+                }));
+
+                // 対象範囲だけ描画し、スクロール時もプロフィールと一緒に動かす。
+                const x0 = Math.floor(Math.min(origin.left, left) - 8);
+                const y0 = Math.floor(Math.min(origin.top, top) - 8);
+                const w = Math.ceil(
+                    Math.max(origin.right, left + width) + 8 - x0,
+                );
+                const h = Math.ceil(
+                    Math.max(origin.bottom, top + height) + 8 - y0,
+                );
+                const dpr = Math.min(devicePixelRatio || 1, 2);
+                canvas.width = Math.ceil(w * dpr);
+                canvas.height = Math.ceil(h * dpr);
+                Object.assign(canvas.style, {
+                    left: x0 - origin.left + "px",
+                    top: y0 - origin.top + "px",
+                    width: w + "px",
+                    height: h + "px",
+                });
+                ctx.setTransform(dpr, 0, 0, dpr, -x0 * dpr, -y0 * dpr);
+
+                const reduced = matchMedia(
+                    "(prefers-reduced-motion: reduce)",
+                ).matches;
+                const start = performance.now();
+                const source = slots[slots.length - 1];
+                const sx = source.left + source.width / 2;
+                const sy = source.top;
+                const dark = document.documentElement.dataset.theme === "dark";
+
+                function point(x: number, y: number, size: number) {
+                    ctx!.fillRect(x - size / 2, y - size / 2, size, size);
+                }
+
+                const draw = (now: number) => {
+                    const elapsed = now - start;
+                    ctx.clearRect(x0, y0, w, h);
+                    ctx.save();
+                    // 上昇・帰還の途中にも、見出しの上には描かない。
+                    ctx.beginPath();
+                    ctx.rect(x0, y0, w, h);
+                    ctx.rect(
+                        name.left - 2,
+                        name.top - 2,
+                        name.width + 4,
+                        name.height + 4,
+                    );
+                    ctx.clip("evenodd");
+
+                    digits.forEach((digit, i) => {
+                        const target = targets[i];
+                        const launch = 480 + i * 100;
+                        const time = reduced ? 1700 : elapsed;
+                        digit.classList.toggle(
+                            "lit",
+                            !reduced && time >= i * 105 && time < i * 105 + 150,
+                        );
+                        ctx.fillStyle = colors[i % colors.length];
+
+                        // 金色の火の粉は、これまでと同じ時刻・高さ・大きさで開く。
+                        const sparkAge = time - launch - 480;
+
+                        if (!reduced && sparkAge >= 0 && sparkAge < 760) {
+                            ctx.save();
+                            ctx.fillStyle = dark ? "#ffe2a0" : "#bd822e";
+                            ctx.globalAlpha = 1 - sparkAge / 760;
+
+                            for (let j = 0; j < 12; j++) {
+                                const angle = (j * Math.PI) / 6 + i * 0.3;
+                                const radius =
+                                    mix(
+                                        1.1,
+                                        5.2,
+                                        1 - (1 - sparkAge / 760) ** 2,
+                                    ) * step;
+
+                                point(
+                                    target.x + Math.cos(angle) * radius,
+                                    target.y -
+                                        6 +
+                                        Math.sin(angle) * radius +
+                                        step * (sparkAge / 760) ** 2,
+                                    4,
+                                );
+                            }
+
+                            ctx.restore();
+                        }
+
+                        // 数字の打ち上げだけ、ワンテンポ遅らせる。
+                        const digitLaunch = launch + 120;
+                        if (time < digitLaunch) return;
+                        if (time < digitLaunch + 480) {
+                            // 4本の光を右端の「4」から順に打ち上げる。
+                            for (let tail = 5; tail >= 0; tail--) {
+                                const t = clamp(
+                                    (time - launch - tail * 15) / 480,
+                                );
+                                const x = mix(sx, target.x, t);
+                                const y = mix(sy, target.y, 1 - (1 - t) ** 2);
+                                ctx.globalAlpha = 1 - tail / 6;
+                                point(x, y, tail === 0 ? 4 : 2);
+                            }
+                            return;
+                        }
+
+                        const age = time - digitLaunch - 480;
+                        const open = 1 - (1 - clamp(age / 350)) ** 3;
+                        const x = target.x;
+                        const y = target.y;
+                        const spread = open * step;
+                        const pattern = glyphs[digit.textContent || ""] || [];
+
+                        pattern.forEach((row, r) => {
+                            Array.from(row).forEach((bit, c) => {
+                                if (bit !== "1") return;
+
+                                // 粒ごとに消え始めをずらす。同じ粒は毎フレーム同じタイミング。
+                                const delay = (r * 73 + c * 41 + i * 29) % 240;
+                                const fade = clamp((time - 2140 - delay) / 650);
+                                if (fade >= 1) return;
+
+                                // 光が弱まるにつれて、残り火が外側へ少し広がりながら落ちる。
+                                const driftX = (c - 2) * step * 0.2 * fade;
+                                const driftY = step * 1.3 * fade * fade;
+                                const size = step * 0.77 * (1 - 0.7 * fade);
+
+                                ctx.globalAlpha = 1 - fade;
+                                point(
+                                    x + (c - 2) * spread + driftX,
+                                    y + (r - 3) * spread + driftY,
+                                    size,
+                                );
+                            });
+                        });
+                    });
+                    ctx.restore();
+
+                    if (elapsed < (reduced ? 1100 : 3060)) {
+                        this.frame = requestAnimationFrame(draw);
+                    } else {
+                        this.reset();
+                    }
+                };
+                this.setAttribute("data-playing", "");
+                this.frame = requestAnimationFrame(draw);
+            };
+        }
+
+        private reset() {
+            cancelAnimationFrame(this.frame);
+            this.frame = 0;
+            this.removeAttribute("data-playing");
+            this.querySelectorAll(".lit").forEach((digit) =>
+                digit.classList.remove("lit"),
+            );
+        }
+
+        disconnectedCallback() {
+            this.reset();
+        }
+    }
+
+    if (!customElements.get("birth-year-fireworks")) {
+        customElements.define("birth-year-fireworks", BirthYearFireworks);
+    }
+</script>
+
+<style>
+    birth-year-fireworks {
+        position: relative;
+        display: inline-block;
+    }
+    button {
+        appearance: none;
+        padding: 0;
+        border: 0;
+        background: transparent;
+        color: inherit;
+        font: inherit;
+        letter-spacing: inherit;
+        cursor: pointer;
+        text-decoration: underline dotted #4c86c5 2px;
+        text-underline-offset: 0.2em;
+    }
+    button:hover,
+    button:focus-visible {
+        text-decoration-style: solid;
+    }
+    button:focus-visible {
+        outline: 2px solid #4c86c5;
+        outline-offset: 3px;
+    }
+    .lit {
+        color: #4c86c5;
+        text-shadow: 0 0 5px #4c86c570;
+    }
+    canvas {
+        display: none;
+        position: absolute;
+        z-index: 4;
+        pointer-events: none;
+        max-width: none;
+    }
+    [data-playing] canvas {
+        display: block;
+    }
+</style>

@@ -166,6 +166,57 @@ const covers = [
                             mix(width * 0.82, width * 0.18, sweep),
                             "255,61,177",
                         );
+
+                        // 紙吹雪は角丸のステージ内だけに描く。
+                        if (!reduced) {
+                            ctx.save();
+                            ctx.beginPath();
+                            ctx.roundRect(1, 3, width - 2, height - 5, 10);
+                            ctx.clip();
+                            ctx.globalCompositeOperation = "source-over";
+
+                            const seconds = (t - spinStart) / 1000;
+                            const goldColors = [
+                                "#ffe9a6",
+                                "#efc45e",
+                                "#c9973e",
+                            ];
+
+                            for (let i = 0; i < 26; i++) {
+                                const phase = i * 2.4;
+                                const fallSpeed = 30 + (i % 5) * 7;
+
+                                // 落ち始める高さと速さをずらし、横にゆらゆら揺らす。
+                                const x =
+                                    ((i + 0.5) / 26) * width +
+                                    Math.sin(seconds * 1.8 + phase) * 9;
+                                const y =
+                                    ((i * 53 + seconds * fallSpeed) %
+                                        (height + 16)) -
+                                    8;
+
+                                // 紙がひるがえると、細い金色の線に見える。
+                                const paperWidth =
+                                    1 +
+                                    4 * Math.abs(Math.cos(seconds * 3 + phase));
+
+                                ctx.save();
+                                ctx.translate(x, y);
+                                ctx.rotate(Math.sin(seconds * 2 + phase) * 0.9);
+                                ctx.fillStyle =
+                                    goldColors[i % goldColors.length];
+                                ctx.fillRect(
+                                    -paperWidth / 2,
+                                    -2,
+                                    paperWidth,
+                                    4,
+                                );
+                                ctx.restore();
+                            }
+
+                            ctx.restore();
+                        }
+
                         ctx.restore();
                     }
 
