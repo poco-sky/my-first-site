@@ -122,6 +122,7 @@
         // スマホでも地図の左右が画面からはみ出さない位置に置く。
         const rect = button.getBoundingClientRect();
         const center = rect.left + rect.width / 2;
+        button.setAttribute("data-playing", "");
         const width = map.offsetWidth;
         const maxLeft = document.documentElement.clientWidth - width - 12;
         const left = Math.max(12, Math.min(center - width / 2, maxLeft));
@@ -130,7 +131,6 @@
 
         // 地図を横にずらした場合も、「Osaka」の真下から拡大させる。
         button.style.setProperty("--map-origin", `${center - left}px`);
-        button.setAttribute("data-playing", "");
 
         const animations = map.getAnimations({ subtree: true });
         Promise.allSettled(
@@ -183,7 +183,7 @@
         top: calc(100% + 12px);
         left: var(--map-left, 0px);
         width: min(300px, calc(100vw - 24px));
-        visibility: hidden;
+        display: none;
         pointer-events: none;
         transform-origin: var(--map-origin, 50%) top;
         filter: drop-shadow(0 5px 5px rgb(0 0 0 / 18%));
@@ -196,7 +196,7 @@
     }
 
     .osaka-origin[data-playing] .osaka-map {
-        visibility: visible;
+        display: block;
         animation: osaka-map-zoom var(--map-duration) ease-in-out both;
     }
 
