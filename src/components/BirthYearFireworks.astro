@@ -52,13 +52,15 @@ const year = String(profile.birthYear);
                 const mobile = matchMedia("(max-width: 700px)").matches;
                 // 極端に狭い場合も名前を覆わず、必要なら上側を使う。
                 const beside = spaceRight >= 84 && (mobile || name.top < 128);
-                const width = beside
+                const baseWidth = beside
                     ? Math.min(206, spaceRight)
                     : Math.min(258, viewport - 2 * gap);
+
+                const width = baseWidth * (mobile ? 0.8 : 1);
                 const step = width / 28;
                 const height = 11 * step;
                 const left = beside
-                    ? name.right + gap
+                    ? name.right + (mobile ? 8 : gap)
                     : Math.max(
                           gap,
                           Math.min(
