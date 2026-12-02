@@ -491,7 +491,7 @@ sora-music-player[data-playing="true"] .icon-pause {
     }
 }
 
-@container site (max-width: 700px) {
+@container site (max-width: 1100px) {
     .music-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: 30px 24px;
@@ -526,7 +526,7 @@ sora-music-player[data-playing="true"] .icon-pause {
     }
 }
 
-@media(min-width:701px) {
+@media(width > 1100px) {
     html[data-music-panel="true"] .music-bar {
         gap: 12px;
         padding-left: 16px;
@@ -534,7 +534,7 @@ sora-music-player[data-playing="true"] .icon-pause {
     }
 }
 
-@media(max-width:700px) {
+@media(max-width: 1100px) {
 
     :root,
     html[data-music-panel="true"] {
@@ -600,7 +600,7 @@ sora-music-player[data-playing="true"] .icon-pause {
     }
 }
 
-@media (min-width: 701px) {
+@media (width > 1100px) {
     .music-bar {
         gap: 12px;
     }
@@ -668,7 +668,7 @@ sora-music-player[data-playing="true"] .icon-pause {
 }
 
 /* スマホでも文字ボタンの幅を確保 */
-@media (max-width: 700px) {
+@media (max-width: 1100px) {
 
     .music-bar .player-close {
         padding: 7px 9px;
@@ -788,7 +788,7 @@ sora-music-player[data-playing="true"] .icon-pause {
     background: transparent;
 }
 
-@media (min-width: 701px) {
+@media (width > 1100px) {
     .music-bar {
         grid-template-columns: minmax(0, 1fr) 108px minmax(0, 36%) 108px minmax(0, 1fr);
     }
@@ -800,7 +800,7 @@ sora-music-player[data-playing="true"] .icon-pause {
 }
 
 /* 狭い画面では操作とシークバーを2段にし、押せる大きさを保つ */
-@media (max-width: 700px) {
+@media (max-width: 1100px) {
 
     :root,
     html[data-music-panel="true"] {
@@ -850,32 +850,8 @@ sora-music-player[data-playing="true"] .icon-pause {
     }
 }
 
-@media (min-width: 701px) and (max-width: 1100px) {
-    html[data-music-panel="true"] {
-        --music-bar-height: 104px;
-    }
 
-    html[data-music-panel="true"] .music-bar {
-        grid-template-columns: minmax(0, 1fr) 108px auto;
-        gap: 4px 8px;
-    }
-
-    html[data-music-panel="true"] .player-close {
-        grid-column: 3;
-        grid-row: 1;
-    }
-
-    html[data-music-panel="true"] .player-progress {
-        grid-column: 1 / -1;
-        grid-row: 2;
-    }
-
-    html[data-music-panel="true"] .player-seek {
-        margin: 10px 0;
-    }
-}
-
-@media (max-width: 700px) {
+@media (max-width: 1100px) {
 
     /* 左右を同じ幅にして再生操作を中央へ */
     .music-bar {
@@ -998,7 +974,7 @@ sora-music-player[data-playing="true"] .icon-pause {
 }
 
 /* スマホ：標準2列 → 縮小3列 */
-@media (max-width: 700px) {
+@media (max-width: 1100px) {
     .music-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
@@ -1023,7 +999,7 @@ sora-music-player[data-playing="true"] .icon-pause {
     }
 }
 
-@media (min-width: 701px) {
+@media (width > 1100px) {
     html[data-music-panel="true"] .music-bar .player-progress {
         position: relative;
         left: 11px;
@@ -1041,7 +1017,7 @@ sora-music-player[data-playing="true"] .icon-pause {
     }
 }
 
-@media (max-width: 700px) {
+@media (max-width: 1100px) {
     .music-toolbar {
         flex-direction: column;
         align-items: stretch;
@@ -1086,7 +1062,7 @@ sora-music-player[data-playing="true"] .icon-pause {
     white-space: nowrap;
 }
 
-@media (max-width: 700px) {
+@media (max-width: 1100px) {
     .music-details .detail-header {
         touch-action: none;
         user-select: none;
@@ -1103,7 +1079,7 @@ sora-music-player[data-playing="true"] .icon-pause {
 }
 
 /* スマホ：ジャンルの下に操作ボタンを左詰めで並べる */
-@media (max-width: 700px) {
+@media (max-width: 1100px) {
     .music-library .music-toolbar {
         display: grid;
         grid-template-columns: 36px 36px minmax(0, 1fr) 44px max-content;
@@ -1165,7 +1141,7 @@ sora-music-player[data-playing="true"] .icon-pause {
 }
 
 /* スマホだけ表示 */
-@media (max-width: 700px) {
+@media (max-width: 1100px) {
     .music-details .detail-mobile-controls {
         display: flex;
         flex-direction: column;
@@ -1256,7 +1232,7 @@ sora-music-player[data-playing="true"] .icon-pause {
     background: var(--page-bg);
 }
 
-@media (max-width: 700px) {
+@media (max-width: 1100px) {
     .music-details .detail-cover {
         margin-top: 20px;
     }
@@ -1297,7 +1273,7 @@ sora-music-player[data-playing="true"] .icon-pause {
     outline-offset: 2px;
 }
 
-@media (min-width: 701px) {
+@media (width > 1100px) {
     .music-search button {
         position: absolute;
         right: 3px;
@@ -1305,7 +1281,7 @@ sora-music-player[data-playing="true"] .icon-pause {
     }
 }
 
-@media (max-width: 700px) {
+@media (max-width: 1100px) {
     .music-search button {
         position: absolute;
         right: 3px;
@@ -1345,7 +1321,7 @@ sora-music-player[data-playing="true"] .icon-pause {
     margin-left: auto;
 }
 
-@media (max-width: 700px) {
+@media (max-width: 1100px) {
     .music-library .music-search {
         grid-column: 3;
         grid-row: 2;

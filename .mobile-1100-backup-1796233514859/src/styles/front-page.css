@@ -1,0 +1,651 @@
+@import url("https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@400;700&display=swap");
+
+body:has(.press) {
+    --paper: var(--page-bg);
+    --ink: var(--text);
+    --rule: var(--border);
+    --wash: var(--surface);
+    background: var(--paper);
+}
+
+body:has(.press) .site-header {
+    position: relative;
+    background: var(--paper);
+    color: var(--ink);
+    text-shadow: none;
+    height: 76px;
+}
+
+/* PC：左右のボタンの中心を、中央のナビとそろえる */
+@media (min-width: 701px) {
+    body:has(.press) .site-header:not(:has(nav.is-pinned)) :is(.theme-toggle, .notice-toggle) {
+        top: 50%;
+        transform: translateY(-50%);
+    }
+}
+
+/* スマホ：左右のボタンを「MENU」と同じ行の中央にそろえる */
+@media (max-width: 700px) {
+    body:has(.press) .site-header:not(:has(nav.is-pinned)) :is(.theme-toggle, .notice-toggle) {
+        align-self: center;
+        margin-top: 0;
+    }
+}
+
+body:has(.press) .site-header .wordmark {
+    display: none
+}
+
+body:has(.press) .site-header :is(.theme-toggle, .menu-toggle, .notice-toggle) {
+    color: var(--ink);
+    text-shadow: none;
+}
+
+html[data-theme="light"] body:has(.press) .site-header .theme-toggle {
+    border-color: #dedede;
+}
+
+body:has(.press) .site-header .theme-toggle:hover,
+body:has(.press) .site-header .notice-toggle:not([aria-expanded="true"]):hover {
+    background-color: var(--surface-hover);
+}
+
+body:has(.press) .site-header #main-menu {
+    background: var(--paper);
+    color: var(--ink);
+    text-shadow: none
+}
+
+.press {
+    color: var(--ink);
+    background: var(--paper);
+    padding: 0 clamp(15px, 3vw, 62px) clamp(30px, 4vw, 60px);
+    font-family: "Noto Serif JP", serif
+}
+
+.press :is(h1, h2, h3, p, dl, dd) {
+    margin: 0
+}
+
+.press a {
+    color: inherit;
+    text-decoration: none
+}
+
+.press section[id] {
+    scroll-margin-top: 75px
+}
+
+.press-scroll {
+    position: fixed;
+    z-index: 35;
+    inset: 0 0 auto;
+    height: 3px;
+    background: #4c86c5;
+    transform-origin: left;
+    transform: scaleX(var(--read, 0));
+    pointer-events: none
+}
+
+.press-strip,
+.press-kicker,
+.press-stories small,
+.press-motion {
+    font: 600 10px/1.5 "Noto Sans JP", sans-serif;
+    letter-spacing: .15em
+}
+
+.press-strip,
+.press-contents nav,
+.press-music-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between
+}
+
+.press-strip {
+    border-block: 1px solid var(--ink);
+    padding: 7px 0
+}
+
+.press-mast h1 {
+    font: bold clamp(40px, 12vw, 210px) / .96 "Noto Serif JP", serif;
+    text-align: center;
+    letter-spacing: -.083em;
+    padding: 0 0 .12em
+}
+
+.press-mast h1 span,
+.press-profile h2 span {
+    color: #4c86c5
+}
+
+.press-mast h1 {
+    border-bottom: 3px double var(--ink);
+}
+
+.press-contents nav {
+    gap: clamp(12px, 3vw, 45px);
+    letter-spacing: .04em
+}
+
+.press-contents a:hover,
+.press-all:hover,
+.press-stories a:hover h3 {
+    text-decoration: underline;
+    text-underline-offset: .2em
+}
+
+.press h2 {
+    font: normal clamp(33px, 4.5vw, 84px)/1.05 "Noto Serif JP", serif;
+    letter-spacing: -.06em;
+    margin: 6px 0 16px
+}
+
+.press-kicker {
+    display: flex;
+    align-items: center;
+    gap: 9px
+}
+
+.press-kicker::before {
+    content: "";
+    width: 16px;
+    height: 3px;
+    background: #4c86c5
+}
+
+.press-looks {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr;
+    grid-template-rows: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+    height: clamp(250px, 29vw, 540px)
+}
+
+.press-look {
+    position: relative;
+    overflow: hidden;
+    background: var(--wash)
+}
+
+.press-look:first-child {
+    grid-row: span 2
+}
+
+.press-look img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 50% 34%;
+    display: block;
+    transition: scale .5s;
+}
+
+.press-look:hover img {
+    scale: 1.045;
+}
+
+.press-look span {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    padding: 18px 7px 5px;
+    color: white;
+    background: linear-gradient(transparent, #121612bd);
+    font: 500 clamp(9px, 1vw, 15px)/1.2 "Noto Sans JP", sans-serif
+}
+
+.press-all {
+    display: block;
+    width: fit-content;
+    margin: 12px 0 0 auto;
+    font: italic 18px "Noto Serif JP", serif
+}
+
+
+
+.press-profile p,
+.press-stories p {
+    font: normal clamp(13px, 1.1vw, 17px)/1.85 "Noto Sans JP", sans-serif;
+    margin-top: 12px
+}
+
+.press-music,
+.press-blog,
+.press-bottom {
+    border-top: 3px double var(--ink);
+    padding-top: 22px;
+    margin-top: 14px
+}
+
+.press-window {
+    overflow: hidden;
+    position: relative;
+}
+
+.press-window[data-pointer-inside] .press-belt,
+.press-window[data-swiping] .press-belt {
+    animation-play-state: paused;
+}
+
+@media (max-width: 700px) and (prefers-reduced-motion: no-preference) {
+    .press-window {
+        touch-action: pan-y pinch-zoom;
+    }
+}
+
+.press-belt {
+    display: flex;
+    width: max-content;
+    animation: press-drift 38s linear infinite
+}
+
+.press-group {
+    display: flex
+}
+
+.press-group button {
+    display: flex;
+    flex-direction: column;
+    width: clamp(115px, 16vw, 360px);
+    box-sizing: border-box;
+    padding: 9px clamp(8px, 1vw, 24px) 6px;
+    color: inherit;
+    background: none;
+    border: 0;
+    cursor: pointer;
+}
+
+.press-group img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    object-fit: cover;
+    animation: press-spin 22s linear infinite paused
+}
+
+.press-group button[aria-pressed=true] img {
+    animation-play-state: running;
+    outline: 2px solid #4c86c5;
+    outline-offset: 7px
+}
+
+.press-group .press-track-title {
+    --playing-blue: #4c86c5;
+
+    display: flex;
+    justify-content: center;
+    align-items: baseline;
+    gap: 0.35em;
+    margin: 9px 0;
+    font: 500 clamp(12.5px, 1.2vw, 20px) / 1.15 "Noto Sans JP", serif;
+}
+
+.press-group button[data-current] .press-track-title {
+    color: var(--playing-blue);
+}
+
+/* 元のメーター幅を確保し、曲名の位置と折り返しを保つ */
+.press-group button[data-current] .press-track-title::before {
+    content: "";
+    flex: 0 0 14px;
+}
+
+/* 1行目の最初の文字を、メーターの配置基準にする */
+.press-group .press-meter-anchor {
+    display: inline-block;
+    position: relative;
+    width: 0;
+    height: 0;
+}
+
+/* メーターだけを、最初の文字のすぐ左に表示する */
+.press-group button[data-current] .press-meter-anchor .record-meter {
+    display: inline-flex;
+    position: absolute;
+    right: 0.25em;
+    bottom: 0;
+    margin: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .press-group button[aria-pressed="true"] .record-meter i {
+        animation-play-state: running;
+    }
+}
+
+@keyframes press-drift {
+    from {
+        transform: translateX(-50%)
+    }
+
+    to {
+        transform: translateX(0)
+    }
+}
+
+.press-group button:not([data-current]) img {
+    animation-name: none;
+    transform: rotate(0deg);
+}
+
+@keyframes press-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+/* キーボードで選曲するときは、選択中のジャケットを見失わないようにする */
+.press-window:has(:focus-visible) {
+    overflow-x: auto;
+}
+
+.press-window:has(:focus-visible) .press-belt {
+    animation: none;
+}
+
+.press-window:has(:focus-visible) .press-group[aria-hidden] {
+    display: none;
+}
+
+.press-stories {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 22px
+}
+
+.press-stories article+article {
+    border-left: 1px solid var(--rule);
+    padding-left: 22px
+}
+
+.press-stories small {
+    letter-spacing: .05em
+}
+
+.press-stories h3 {
+    font: bold clamp(17px, 1.5vw, 20px)/1.45 "Noto Sans JP", serif;
+    margin-top: 8px
+}
+
+.press-bottom {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px
+}
+
+.press-ledger,
+.press-fact {
+    border: 1px solid var(--ink);
+    padding: clamp(16px, 2.5vw, 42px)
+}
+
+.press-ledger h2 {
+    font-size: clamp(17px, 3vw, 48px)
+}
+
+.press-ledger dl>div {
+    display: flex;
+    justify-content: space-between;
+    border-top: 1px solid var(--rule);
+    padding: 5px 0
+}
+
+.press-ledger dd {
+    font-variant-numeric: tabular-nums
+}
+
+.press-fact {
+    background: var(--wash);
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+}
+
+.press-fact p {
+    font: italic clamp(21px, 3.2vw, 61px) / 1.25 "Noto Serif JP", serif;
+    letter-spacing: -.045em;
+    margin-top: 20px;
+}
+
+@keyframes press-rise {
+    from {
+        transform: translateY(18px);
+        opacity: .65
+    }
+
+    to {
+        transform: none;
+        opacity: 1
+    }
+}
+
+@supports (animation-timeline:view()) {
+    @media(prefers-reduced-motion:no-preference) {
+
+        .press-blog,
+        .press-bottom,
+        .press-music h2 {
+            animation: press-rise linear both;
+            animation-timeline: view();
+            animation-range: entry 0% entry 100%
+        }
+    }
+}
+
+@media(max-width:700px) {
+    body:has(.press) .site-header {
+        height: 72px
+    }
+
+    body:has(.press) .site-header .navigation-anchor {
+        top: 70px
+    }
+
+
+
+
+
+    .press-looks {
+        height: clamp(210px, 58vw, 370px)
+    }
+
+    .press-stories {
+        grid-template-columns: 1fr;
+        gap: 12px
+    }
+
+    .press-stories article+article {
+        border-left: 0;
+        border-top: 1px solid var(--rule);
+        padding: 12px 0 0
+    }
+
+    .press-stories p {
+        margin-top: 4px
+    }
+
+    .press-bottom {
+        grid-template-columns: 1fr;
+        gap: 7px;
+    }
+
+    .press-bottom>* {
+        padding: 12px;
+    }
+
+    .press-fact {
+        justify-content: flex-start;
+    }
+
+    .press-kicker,
+    .press-strip {
+        font-size: 9px
+    }
+}
+
+@media(prefers-reduced-motion:reduce) {
+
+    .press-belt,
+    .press-group img {
+        animation: none
+    }
+
+    .press-window {
+        overflow-x: auto
+    }
+
+    .press-group[aria-hidden],
+    .press-motion {
+        display: none
+    }
+
+    .press-look img {
+        transition: none
+    }
+}
+
+/* The lead photograph slowly changes its crop as the page turns. */
+@supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+        .press-look:first-child img {
+            animation: press-cover linear both;
+            animation-timeline: view();
+            animation-range: entry 0% exit 100%;
+        }
+    }
+}
+
+@keyframes press-cover {
+    from {
+        transform: scale(1.06) translateY(-1.5%);
+    }
+
+    to {
+        transform: scale(1.06) translateY(1.5%);
+    }
+}
+
+body:has(.press) {
+    font-family: "Noto Sans JP", sans-serif
+}
+
+body:has(.press) :is(.site-header, .site-footer, sora-music-player, .social-links) :is(a, button, h2, h3, p, span) {
+    font-family: "Noto Sans JP", sans-serif
+}
+
+body:has(.press) .site-header .notice-unread-bubble {
+    font-family: "Helvetica Neue", Arial, "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
+}
+
+.press-profile {
+    display: grid;
+    grid-template-columns: clamp(76px, 22vw, 290px) minmax(0, 1fr);
+    align-items: center;
+    gap: 8px clamp(14px, 3vw, 56px);
+    /* .press-profile 内 */
+    padding: clamp(12px, 1.5vw, 24px) 0 clamp(8px, 1vw, 16px);
+}
+
+.press-portrait {
+    display: grid;
+    place-items: center;
+    aspect-ratio: 4 / 3;
+}
+
+.press-portrait img {
+    width: 88%;
+    height: 95%;
+    object-fit: contain;
+    image-rendering: pixelated;
+    transition: scale 0.35s ease-in-out;
+}
+
+.press-portrait:hover img {
+    scale: 1.05;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .press-portrait img {
+        transition: none;
+    }
+}
+
+.press-bio {
+    max-width: 56em;
+}
+
+.press-bio-link {
+    display: block;
+}
+
+.press-bio-link:hover p,
+.press-bio-link:focus-visible p {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+}
+
+.press-profile .press-all {
+    grid-column: 2;
+    justify-self: end;
+    margin: 0
+}
+
+.press-fashion {
+    border-top: 3px double var(--ink);
+    padding-top: 22px
+}
+
+.press-looks {
+    height: clamp(270px, 36vw, 640px)
+}
+
+@media(max-width:700px) {
+    .press-profile {
+        align-items: start
+    }
+
+    .press-portrait {
+        aspect-ratio: 1;
+        grid-row: 1 / span 2;
+        align-self: center;
+    }
+
+    .press-profile h2 {
+        margin: 4px 0 8px
+    }
+
+    .press-profile p {
+        margin-top: 7px
+    }
+
+    .press-looks {
+        height: clamp(230px, 64vw, 410px)
+    }
+
+    .press-contents nav {
+        gap: clamp(8px, 2vw, 14px)
+    }
+}
+
+.press em,
+.press .press-all,
+.press .press-fact p {
+    font-style: normal;
+}
+
+.press .press-heading-link {
+    color: inherit;
+    font: inherit;
+    text-decoration: none;
+}
+
+.press .press-heading-link:hover,
+.press .press-heading-link:focus-visible {
+    text-decoration-line: underline;
+    text-decoration-thickness: 0.05em;
+    text-underline-offset: 0.12em;
+}

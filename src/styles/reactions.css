@@ -177,7 +177,7 @@ sora-reactions[data-compact="true"] {
 }
 
 /* PC：曲タブでは収納せず、絵文字を直接並べる */
-@media (min-width: 701px) {
+@media (width > 1100px) {
     html .music-bar.has-reactions {
         grid-template-columns: minmax(0, 1fr) 108px minmax(80px, 1fr) auto;
     }
@@ -252,7 +252,7 @@ sora-reactions[data-compact="true"] {
 }
 
 /* スマホ：ジャケット・曲名 / 再生操作 / リアクション＋終了 */
-@media (max-width: 700px) {
+@media (max-width: 1100px) {
     html .music-bar.has-reactions {
         grid-template-columns: minmax(0, 1fr) 100px auto;
         column-gap: 6px;
@@ -280,26 +280,6 @@ sora-reactions[data-compact="true"] {
 }
 
 /* 幅の狭いPC・曲詳細を開いているときも直接表示を維持 */
-@media (min-width: 701px) and (max-width: 1100px) {
-    html[data-music-panel="true"] {
-        --music-bar-height: 160px;
-    }
-
-    html[data-music-panel="true"] .music-bar.has-reactions {
-        grid-template-columns: minmax(0, 1fr) 108px;
-        gap: 4px 8px;
-    }
-
-    html[data-music-panel="true"] .music-bar.has-reactions .player-bar-actions {
-        grid-column: 1 / -1;
-        grid-row: 2;
-    }
-
-    html[data-music-panel="true"] .music-bar.has-reactions .player-progress {
-        grid-column: 1 / -1;
-        grid-row: 3;
-    }
-}
 
 /* 曲タブの再生・スキップ操作を、左右同じ幅の列で中央へ */
 html:has(.music-bar.has-reactions),
@@ -348,7 +328,7 @@ html[data-music-panel="true"] .music-bar.has-reactions .player-progress {
     min-width: 0;
 }
 
-@media (min-width: 701px) {
+@media (width > 1100px) {
     .music-bar.has-reactions .player-bar-actions .reaction-option {
         padding-inline: 4px;
     }
@@ -358,7 +338,7 @@ html[data-music-panel="true"] .music-bar.has-reactions .player-progress {
     }
 }
 
-@media (max-width: 700px) {
+@media (max-width: 1100px) {
 
     html .music-bar.has-reactions,
     html[data-music-panel="true"] .music-bar.has-reactions {
@@ -384,23 +364,9 @@ html[data-music-panel="true"] .music-bar.has-reactions .player-progress {
 }
 
 /* 曲詳細で狭くなったPC：操作は中央、リアクションは次の行 */
-@media (min-width: 701px) and (max-width: 1100px) {
-    html[data-music-panel="true"]:has(.music-bar.has-reactions) {
-        --music-bar-height: 160px;
-    }
-
-    html[data-music-panel="true"] .music-bar.has-reactions .player-bar-actions {
-        grid-column: 1 / -1;
-        grid-row: 2;
-    }
-
-    html[data-music-panel="true"] .music-bar.has-reactions .player-progress {
-        grid-row: 3;
-    }
-}
 
 /* PC：再生操作とシークバーをひとまとまりとして中央に置く */
-@media (min-width: 701px) {
+@media (width > 1100px) {
 
     html:has(.music-bar.has-reactions),
     html[data-music-panel="true"]:has(.music-bar.has-reactions) {
@@ -452,72 +418,8 @@ html[data-music-panel="true"] .music-bar.has-reactions .player-progress {
 }
 
 /* 狭いPCではシークバーを自動で短くして1行を維持 */
-@media (min-width: 701px) and (max-width: 1100px) {
 
-    html .music-bar.has-reactions,
-    html[data-music-panel="true"] .music-bar.has-reactions {
-        --bar-side-reserve: 205px;
-        --bar-controls-width: 100px;
-        --bar-padding-x: 12px;
-        --bar-column-gap: 6px;
-        --bar-time-width: 36px;
-    }
-
-    .music-bar.has-reactions .player-progress {
-        gap: 6px;
-    }
-
-    .music-bar.has-reactions .player-progress .player-duration {
-        display: none;
-    }
-
-    .music-bar.has-reactions .player-bar-actions .reaction-option {
-        flex-direction: column;
-        gap: 2px;
-        padding: 4px 5px;
-    }
-
-    html[data-music-panel="true"] .music-bar.has-reactions {
-        --bar-side-reserve: 144px;
-        --bar-controls-width: 84px;
-        --bar-padding-x: 10px;
-        --bar-column-gap: 4px;
-    }
-
-    html[data-music-panel="true"] .music-bar.has-reactions .player-transport {
-        gap: 0;
-    }
-
-    html[data-music-panel="true"] .music-bar.has-reactions .player-transport .player-icon-button {
-        width: 26px;
-        height: 36px;
-        padding: 4px;
-    }
-
-    html[data-music-panel="true"] .music-bar.has-reactions .player-transport .player-toggle {
-        width: 32px;
-    }
-
-    html[data-music-panel="true"] .music-bar.has-reactions .player-bar-actions {
-        gap: 4px;
-    }
-
-    html[data-music-panel="true"] .music-bar.has-reactions .reaction-options {
-        gap: 2px;
-    }
-
-    html[data-music-panel="true"] .music-bar.has-reactions .player-bar-actions .reaction-option {
-        font-size: 16px;
-        padding-inline: 3px;
-    }
-
-    html[data-music-panel="true"] .music-bar.has-reactions .player-bar-actions .player-close {
-        font-size: 9px;
-        padding-inline: 3px;
-    }
-}
-
-@media (min-width: 701px) {
+@media (width > 1100px) {
 
     html .music-bar.has-reactions,
     html[data-music-panel="true"] .music-bar.has-reactions {
@@ -586,7 +488,7 @@ html[data-music-panel="true"] .music-bar.has-reactions .player-progress {
     }
 }
 
-@media (max-width: 700px) {
+@media (max-width: 1100px) {
     .music-bar.has-reactions .player-bar-actions .reaction-trigger {
         /* マイナスで左、プラスで右へ移動 */
         --reaction-button-x: -25px;
@@ -600,7 +502,7 @@ html[data-music-panel="true"] .music-bar.has-reactions .player-progress {
 }
 
 /* PC：1/3曲ページを開いている間だけシークバーを短くする */
-@media (min-width: 701px) {
+@media (width > 1100px) {
     html[data-music-panel="true"] .music-bar.has-reactions {
         --desktop-seek-width: 13vw;
     }
@@ -629,7 +531,7 @@ html[data-theme="dark"] .music-bar.has-reactions .player-bar-actions .player-clo
 }
 
 /* PC：曲タブのリアクションだけをシークバー側へ寄せる */
-@media (min-width: 1101px) {
+@media (width > 1100px) {
     .music-bar.has-reactions .player-bar-actions sora-reactions[data-compact="true"] {
         --reaction-offset-x: -24px;
 
@@ -650,71 +552,13 @@ html .music-bar.has-reactions .player-bar-actions .player-close {
 }
 
 /* 狭いPC：リアクションをスマホと同じ収納方式にする */
-@media (min-width: 701px) and (max-width: 1100px) {
-
-    /* 以前指定したリアクション全体の左移動を解除 */
-    .music-bar.has-reactions .player-bar-actions sora-reactions[data-compact="true"] {
-        left: -11px ;
-    }
-
-    /* 収納ボタンを表示。枠・背景は付けない */
-    .music-bar.has-reactions .player-bar-actions .reaction-trigger {
-        display: grid;
-        width: 30px;
-        height: 36px;
-        padding: 0;
-        border-color: transparent;
-        background: transparent;
-        box-shadow: none;
-    }
-
-    /* 絵文字の候補を吹き出しとして表示 */
-    .music-bar.has-reactions .player-bar-actions .reaction-bubble {
-        position: fixed;
-        z-index: 80;
-        width: min(330px, calc(100vw - 20px));
-        box-sizing: border-box;
-        padding: 14px;
-        border: 1px solid var(--border);
-        border-radius: 16px;
-        background: var(--page-bg);
-        color: var(--text);
-        box-shadow: 0 8px 30px #0003;
-    }
-
-    /* 吹き出しの先端 */
-    .music-bar.has-reactions .player-bar-actions .reaction-bubble::after {
-        display: block;
-    }
-
-    .music-bar.has-reactions .player-bar-actions .reaction-caption {
-        display: block;
-    }
-
-    /* 吹き出し内に3種類を横並び */
-    .music-bar.has-reactions .player-bar-actions .reaction-options {
-        display: grid;
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-        gap: 6px;
-    }
-
-    .music-bar.has-reactions .player-bar-actions .reaction-option {
-        flex-direction: column;
-        min-width: 0;
-        min-height: 44px;
-        gap: 5px;
-        padding: 7px 2px;
-        border-radius: 12px;
-        font-size: 20px;
-    }
-}
 
 /* 共有アイコンも終了ボタンと同じ行へ */
 .music-bar.has-reactions .player-bar-actions content-share {
     flex: 0 0 auto;
 }
 
-@media (max-width: 700px) {
+@media (max-width: 1100px) {
     .music-bar.has-reactions .player-bar-actions {
         gap: 2px;
     }
@@ -770,7 +614,7 @@ html .music-bar.has-reactions .player-bar-actions .player-close {
     }
 }
 
-@media (min-width: 1101px) {
+@media (width > 1100px) {
 
     html .music-bar.has-reactions,
     html[data-music-panel="true"] .music-bar.has-reactions {
@@ -780,7 +624,7 @@ html .music-bar.has-reactions .player-bar-actions .player-close {
 }
 
 /* 曲タブ：共有ボタンの位置調整 */
-@media (min-width: 701px) {
+@media (width > 1100px) {
     .music-bar.has-reactions .player-bar-actions content-share {
         position: relative;
         left: -12px;
@@ -788,7 +632,7 @@ html .music-bar.has-reactions .player-bar-actions .player-close {
     }
 }
 /* スマホ：曲タブ内の共有ボタンを非表示 */
-@media (max-width: 700px) {
+@media (max-width: 1100px) {
     .music-bar.has-reactions .player-bar-actions content-share {
         display: none;
     }

@@ -1,0 +1,1375 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import {
+    profile,
+    qualifications,
+    skills,
+    favorites,
+    socials,
+} from "../data/profile";
+import ProfileHobbies from "../components/ProfileHobbies.astro";
+import OsakaOrigin from "../components/OsakaOrigin.astro";
+import BirthYearFireworks from "../components/BirthYearFireworks.astro";
+import YouTubeCarousel from "../components/YouTubeCarousel.astro";
+const timeline = [...qualifications].sort((a, b) =>
+    a.date.localeCompare(b.date),
+);
+---
+
+<BaseLayout pageTitle="Profile">
+    <div class="sora-profile">
+        <section class="profile-intro" aria-labelledby="sora-name">
+            <figure class="portrait">
+                <button
+                    type="button"
+                    class="fugu-toggle"
+                    aria-label="フグの泳ぎを切り替える"
+                    aria-pressed="false"
+                >
+                    <img
+                        src={profile.image}
+                        alt={profile.imageAlt}
+                        width="800"
+                        height="900"
+                    />
+                </button>
+
+                <figcaption lang="en">
+                    <span class="fugu-hover-hint">HOVER THE ICON</span>
+                    <span class="fugu-tap-hint">TAP THE ICON</span>
+                </figcaption>
+            </figure>
+            <div class="bio">
+                <h2 id="sora-name">
+                    <button
+                        type="button"
+                        class="sora-jelly"
+                        aria-label={`${profile.name}を弾ませて、青い波紋を広げる`}
+                    >
+                        {Array.from(profile.name).map((letter) => (
+                            <span class="sora-letter">{letter}</span>
+                        ))}
+                        <span class="sora-drop" aria-hidden="true">
+                            <span class="sora-dot"></span>
+                        </span>
+                    </button>
+                </h2>
+
+                <div class="sora-blue-field" aria-hidden="true"></div>
+                <div class="sora-ripple" aria-hidden="true"></div>
+                <dl class="personal-details">
+                    <div>
+                        <dt>BirthYear</dt>
+                        <dd>
+                            <BirthYearFireworks />
+                        </dd>
+                    </div>
+                    <div>
+                        <dt>Pronoun</dt>
+                        <dd>{profile.pronoun}</dd>
+                    </div>
+                    <div>
+                        <dt>Origin</dt>
+                        <dd>
+                            <OsakaOrigin />
+                        </dd>
+                    </div>
+                    <div>
+                        <dt>MBTI</dt>
+                        <dd>{profile.mbti}</dd>
+                    </div>
+                </dl>
+                <p class="introduction">
+                    <ProfileHobbies />
+                </p>
+            </div>
+        </section>
+        <div class="experience-grid">
+            <section aria-labelledby="qualification-title">
+                <p class="section-label">01 / MILESTONES</p>
+                <h2 id="qualification-title" class="section-title">
+                    Qualifications
+                </h2>
+                <ol class="timeline">
+                    {[...timeline].reverse().map((item) => (
+                        <li>
+                            <h3>{item.name}</h3>
+                            {item.note && <p>{item.note}</p>}
+                        </li>
+                    ))}
+                </ol>
+            </section>
+            <section aria-labelledby="skills-title">
+                <p class="section-label">02 / TOOLBOX OF IT</p>
+                <h2 id="skills-title" class="section-title">
+                    Skills
+                </h2>
+                <ul class="skills-grid">
+                    {skills.map((skill) => (
+                        <li>
+                            <>
+                                <span class="skill-icon">
+                                    <img
+                                        src={skill.icon}
+                                        alt=""
+                                        width="44"
+                                        height="44"
+                                        loading="lazy"
+                                    />
+                                </span>
+                                <span>{skill.name}</span>
+                            </>
+                        </li>
+                    ))}
+                </ul>
+            </section>
+        </div>
+        <section
+            id="favorites"
+            tabindex="-1"
+            class="favorites"
+            aria-labelledby="favorites-title"
+        >
+            <div class="section-heading">
+                <div>
+                    <p class="section-label">03 / THINGS I LOVE</p>
+                    <h2 id="favorites-title" class="section-title">
+                        Favorites
+                    </h2>
+                </div>
+            </div>
+            <div class="gallery-frame">
+                <div class="carousel-controls">
+                    <button
+                        type="button"
+                        id="favorite-prev"
+                        aria-label="前のお気に入りを表示"
+                        aria-controls="favorite-track"
+                    >
+                        <svg
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="1.5"
+                            aria-hidden="true"
+                        >
+                            <path d="m14 5-7 7 7 7"></path>
+                        </svg>
+                    </button>
+                    <button
+                        type="button"
+                        id="favorite-next"
+                        aria-label="次のお気に入りを表示"
+                        aria-controls="favorite-track"
+                    >
+                        <svg
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="1.5"
+                            aria-hidden="true"
+                        >
+                            <path d="m10 5 7 7-7 7"></path>
+                        </svg>
+                    </button>
+                </div>
+                <div
+                    class="favorite-track"
+                    id="favorite-track"
+                    tabindex="0"
+                    role="region"
+                    aria-label="お気に入りの写真。左右にスクロールできます"
+                >
+                    {favorites.map((item, index) => (
+                        <button
+                            class="favorite-card"
+                            type="button"
+                            data-favorite={index}
+                            aria-haspopup="dialog"
+                            aria-controls="favorite-dialog"
+                            aria-label={`${item.title}の写真と説明を開く`}
+                        >
+                            <>
+                                <img
+                                    src={item.image}
+                                    alt={item.alt}
+                                    width="600"
+                                    height="750"
+                                    loading="lazy"
+                                />
+                                <span class="card-shade" />
+                                <span class="card-copy">
+                                    <>
+                                        <small>{item.category}</small>
+                                        <strong>{item.title}</strong>
+                                    </>
+                                </span>
+                                <span class="card-open" aria-hidden="true">
+                                    ↗
+                                </span>
+                            </>
+                        </button>
+                    ))}
+                </div>
+                <div class="gallery-footer">
+                    <span>SWIPE TO EXPLORE</span>
+                    <span>
+                        {String(favorites.length).padStart(2, "0")} FAVORITES
+                    </span>
+                </div>
+            </div>
+        </section>
+        <h2 class="section-title songs-title">Songs</h2>
+        <YouTubeCarousel />
+    </div>
+    <dialog
+        id="favorite-dialog"
+        aria-labelledby="favorite-dialog-title"
+        aria-describedby="favorite-dialog-description"
+    >
+        <button
+            type="button"
+            class="dialog-close"
+            aria-label="閉じる"
+            autofocus
+        >
+            ×
+        </button>
+        <div class="dialog-layout">
+            <div class="dialog-image-wrap">
+                <img id="favorite-dialog-image" alt="" />
+            </div>
+            <div class="dialog-copy">
+                <p class="section-label" id="favorite-dialog-category"></p>
+                <h2 id="favorite-dialog-title"></h2>
+                <p id="favorite-dialog-description"></p>
+                <span class="dialog-note">A PIECE OF MY WORLD</span>
+            </div>
+        </div>
+        <!-- .dialog-layout の閉じタグ -->
+
+        <p class="dialog-hint">
+            <span class="hint-desktop">
+                ウィンドウの外側をクリックすると戻れます
+            </span>
+            <span class="hint-mobile">
+                ウィンドウの外側をタップすると戻れます
+            </span>
+        </p>
+    </dialog>
+    <script
+        type="application/json"
+        id="favorite-data"
+        set:html={JSON.stringify(favorites).replace(/</g, "\\u003c")}
+    />
+</BaseLayout>
+
+<script>
+    let cleanup: (() => void) | undefined;
+    function setupFavorites() {
+        cleanup?.();
+        cleanup = undefined;
+
+        const track = document.querySelector<HTMLElement>("#favorite-track");
+        const prev =
+            document.querySelector<HTMLButtonElement>("#favorite-prev");
+        const next =
+            document.querySelector<HTMLButtonElement>("#favorite-next");
+        const dialog =
+            document.querySelector<HTMLDialogElement>("#favorite-dialog");
+        const data: {
+            title: string;
+            category: string;
+            image: string;
+            alt: string;
+            description: string;
+        }[] = JSON.parse(
+            document.querySelector("#favorite-data")?.textContent || "[]",
+        );
+        if (track && prev && next && dialog) {
+            const sync = () => {
+                prev.disabled = track.scrollLeft <= 2;
+                next.disabled =
+                    track.scrollLeft + track.clientWidth >=
+                    track.scrollWidth - 2;
+            };
+            const scroll = (direction: number) => {
+                const card = track.querySelector<HTMLElement>(".favorite-card");
+                track.scrollBy({
+                    left: direction * ((card?.offsetWidth || 260) + 16),
+                    behavior: window.matchMedia(
+                        "(prefers-reduced-motion: reduce)",
+                    ).matches
+                        ? "instant"
+                        : "smooth",
+                });
+            };
+            prev.addEventListener("click", () => scroll(-1));
+            next.addEventListener("click", () => scroll(1));
+            track.addEventListener("scroll", sync, { passive: true });
+            const observer = new ResizeObserver(sync);
+            observer.observe(track);
+            cleanup = () => {
+                observer.disconnect();
+                if (dialog.open) {
+                    dialog.close();
+                    document.body.style.overflow = previousOverflow;
+                }
+            };
+            sync();
+            track.addEventListener("keydown", (event) => {
+                if (
+                    event.target === track &&
+                    ["ArrowLeft", "ArrowRight"].includes(event.key)
+                ) {
+                    event.preventDefault();
+                    scroll(event.key === "ArrowLeft" ? -1 : 1);
+                }
+            });
+            let trigger: HTMLButtonElement | null = null;
+            let previousOverflow = "";
+            track
+                .querySelectorAll<HTMLButtonElement>("[data-favorite]")
+                .forEach((button) =>
+                    button.addEventListener("click", () => {
+                        const item = data[Number(button.dataset.favorite)];
+                        if (!item) return;
+                        trigger = button;
+                        const image = dialog.querySelector<HTMLImageElement>(
+                            "#favorite-dialog-image",
+                        )!;
+                        image.src = item.image;
+                        image.alt = item.alt;
+                        dialog.querySelector(
+                            "#favorite-dialog-title",
+                        )!.textContent = item.title;
+                        dialog.querySelector(
+                            "#favorite-dialog-category",
+                        )!.textContent = item.category;
+                        dialog.querySelector(
+                            "#favorite-dialog-description",
+                        )!.textContent = item.description;
+                        previousOverflow = document.body.style.overflow;
+                        document.body.style.overflow = "hidden";
+                        dialog.showModal();
+
+                        // スマホでは、開くたびに画像がある先頭へ戻す。
+                        if (window.matchMedia("(max-width: 700px)").matches) {
+                            const layout =
+                                dialog.querySelector<HTMLElement>(
+                                    ".dialog-layout",
+                                );
+
+                            const resetScroll = () => {
+                                if (!dialog.open) return;
+
+                                layout?.scrollTo({
+                                    top: 0,
+                                    left: 0,
+                                    behavior: "instant",
+                                });
+                            };
+
+                            resetScroll();
+
+                            // モーダルが表示された後にも位置を確定する。
+                            requestAnimationFrame(resetScroll);
+                        }
+                    }),
+                );
+            dialog
+                .querySelector(".dialog-close")
+                ?.addEventListener("click", () => dialog.close());
+            dialog.addEventListener("click", (event) => {
+                if (event.target === dialog) {
+                    const r = dialog.getBoundingClientRect();
+                    if (
+                        event.clientX < r.left ||
+                        event.clientX > r.right ||
+                        event.clientY < r.top ||
+                        event.clientY > r.bottom
+                    )
+                        dialog.close();
+                }
+            });
+            dialog.addEventListener("close", () => {
+                document.body.style.overflow = previousOverflow;
+                trigger?.focus({ preventScroll: true });
+            });
+        }
+    }
+    document.addEventListener("astro:page-load", setupFavorites);
+
+    document.addEventListener("astro:page-load", () => {
+        const button =
+            document.querySelector<HTMLButtonElement>(".fugu-toggle");
+        if (!button) return;
+
+        // Profileページを開いたときは停止状態にする。
+        button.setAttribute("aria-pressed", "false");
+        button.removeAttribute("data-mouse-hover");
+
+        button.onpointerenter = (event) => {
+            if (event.pointerType === "mouse") {
+                button.setAttribute("data-mouse-hover", "");
+            }
+        };
+
+        button.onpointerleave = () => {
+            button.removeAttribute("data-mouse-hover");
+        };
+
+        button.onclick = (event) => {
+            // マウスはホバーで操作。タップとキーボードでは押すたびに切り替える。
+            if (event.detail > 0 && button.hasAttribute("data-mouse-hover"))
+                return;
+
+            const isSwimming = button.getAttribute("aria-pressed") === "true";
+            button.setAttribute("aria-pressed", String(!isSwimming));
+        };
+
+        button.onpointerdown = (event) => {
+            if (event.pointerType !== "mouse") {
+                button.removeAttribute("data-mouse-hover");
+            }
+        };
+    });
+
+    // フグ以外をタップしたら、その場で泳ぎを止める。
+    document.addEventListener(
+        "pointerdown",
+        (event) => {
+            const button = document.querySelector(
+                '.fugu-toggle[aria-pressed="true"]',
+            );
+
+            if (
+                button &&
+                event.target instanceof Node &&
+                !button.contains(event.target)
+            ) {
+                button.setAttribute("aria-pressed", "false");
+            }
+        },
+        { capture: true },
+    );
+    document.addEventListener("astro:before-swap", () => {
+        cleanup?.();
+        cleanup = undefined;
+    });
+    document.addEventListener("astro:page-load", () => {
+        const name = document.querySelector<HTMLButtonElement>(".sora-jelly");
+        const drop = document.querySelector<HTMLButtonElement>(".sora-drop");
+        const dot = drop?.querySelector<HTMLElement>(".sora-dot");
+        const field = document.querySelector<HTMLElement>(".sora-blue-field");
+        const ripple = document.querySelector<HTMLElement>(".sora-ripple");
+
+        if (!name || !drop || !dot || !field || !ripple) return;
+
+        const letters = name.querySelectorAll<HTMLElement>(".sora-letter");
+        const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+        let waterRunning = false;
+
+        name.onclick = async () => {
+            if (waterRunning) return;
+
+            if (reducedMotion.matches) {
+                name.getAnimations().forEach((animation) => animation.cancel());
+                name.animate(
+                    [{ opacity: 1 }, { opacity: 0.55 }, { opacity: 1 }],
+                    { duration: 250 },
+                );
+                return;
+            }
+
+            waterRunning = true;
+            const animations: Animation[] = [];
+
+            const jellyAnimations = Array.from(letters, (letter, index) =>
+                letter.animate(
+                    [
+                        { transform: "scale(1, 1)" },
+                        { transform: "scale(1.17, 0.75)", offset: 0.22 },
+                        { transform: "scale(0.9, 1.19)", offset: 0.45 },
+                        { transform: "scale(1.06, 0.94)", offset: 0.66 },
+                        { transform: "scale(0.98, 1.03)", offset: 0.83 },
+                        { transform: "scale(1, 1)" },
+                    ],
+                    {
+                        duration: 480,
+                        delay: index * 40,
+                        easing: "ease-in-out",
+                    },
+                ),
+            );
+
+            // 最後の文字が弾み始めてから220ms後に、点の動きを開始する。
+            const lastLetterDelay =
+                Math.max(0, jellyAnimations.length - 1) * 40;
+            const dotStartDelay = lastLetterDelay + 140;
+
+            await new Promise((resolve) => setTimeout(resolve, dotStartDelay));
+
+            // 文字が弾んでいる間に別ページへ移動した場合はここで終了。
+            if (!dot.isConnected) {
+                waterRunning = false;
+                return;
+            }
+
+            const rect = dot.getBoundingClientRect();
+            const x = rect.left + rect.width / 2;
+            const y = rect.top + rect.height / 2;
+            const radius = rect.width / 2;
+
+            // 点が画面の下の方にあるときは、落下距離を短くする。
+            const fall = Math.max(0, Math.min(85, innerHeight - y - 12));
+            const landingY = y + fall;
+
+            // 着地点から最も遠い画面の角まで届く半径。
+            const coverRadius =
+                Math.ceil(
+                    Math.hypot(
+                        Math.max(x, innerWidth - x),
+                        Math.max(landingY, innerHeight - landingY),
+                    ),
+                ) + 2;
+
+            const circle = (r: number, cx: number, cy: number) =>
+                `circle(${r}px at ${cx}px ${cy}px)`;
+
+            try {
+                // 点そのものが水滴になって落ちる。
+                const falling = dot.animate(
+                    [
+                        // 跳ねる直前に、点が少しだけつぶれる。
+                        { transform: "translateY(0) scale(1)" },
+                        {
+                            transform: "translateY(0) scale(1.18, 0.78)",
+                            offset: 0.14,
+                            easing: "ease-out",
+                        },
+
+                        // 名前の横から上へ跳ねる。
+                        {
+                            transform: "translateY(-0.2em) scale(1)",
+                            offset: 0.44,
+                            easing: "ease-in",
+                        },
+
+                        // 元の高さを通り過ぎ、水滴のように伸びながら落ちる。
+                        {
+                            transform: `translateY(${fall * 0.72}px) scale(0.82, 1.25)`,
+                            offset: 0.88,
+                            easing: "ease-in",
+                        },
+                        { transform: `translateY(${fall}px) scale(1)` },
+                    ],
+                    { duration: 580, fill: "forwards" },
+                );
+
+                animations.push(falling);
+                await falling.finished;
+                if (!dot.isConnected) return;
+
+                // 着地点から、塗りつぶしより一足先に細い波紋が広がる。
+                ripple.style.left = `${x - 12}px`;
+                ripple.style.top = `${landingY - 12}px`;
+
+                animations.push(
+                    ripple.animate(
+                        [
+                            { opacity: 0.85, transform: "scale(0.4)" },
+                            { opacity: 0, transform: "scale(5)" },
+                        ],
+                        { duration: 480, easing: "ease-out" },
+                    ),
+                );
+
+                dot.style.visibility = "hidden";
+                field.style.visibility = "visible";
+
+                const expand = field.animate(
+                    [
+                        { clipPath: circle(radius, x, landingY) },
+                        { clipPath: circle(coverRadius, x, landingY) },
+                    ],
+                    {
+                        duration: 580,
+                        easing: "cubic-bezier(0.45, 0, 0.2, 1)",
+                        fill: "forwards",
+                    },
+                );
+
+                animations.push(expand);
+                await expand.finished;
+                if (!dot.isConnected) return;
+
+                // 演出中に少しスクロールしても、現在の「.」へ戻す。
+                falling.cancel();
+                const end = dot.getBoundingClientRect();
+                const endX = end.left + end.width / 2;
+                const endY = end.top + end.height / 2;
+
+                const shrink = field.animate(
+                    [
+                        { clipPath: circle(coverRadius, x, landingY) },
+                        { clipPath: circle(end.width / 2, endX, endY) },
+                    ],
+                    {
+                        delay: 90,
+                        duration: 540,
+                        easing: "cubic-bezier(0.6, 0, 0.25, 1)",
+                        fill: "forwards",
+                    },
+                );
+
+                animations.push(shrink);
+                await shrink.finished;
+            } finally {
+                field.style.visibility = "hidden";
+                dot.style.visibility = "";
+                animations.forEach((animation) => animation.cancel());
+                waterRunning = false;
+            }
+        };
+    });
+</script>
+<style>
+    .sora-profile {
+        --accent: #4c86c5;
+    }
+
+    /* Profileページでは、青い波紋がヘッダーの背後にも見えるようにする */
+    :global(body:has(.sora-profile) .site-header),
+    :global(body:has(.sora-profile) .site-header .theme-toggle:not(:hover)) {
+        background: transparent;
+    }
+    .profile-intro {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 64px;
+        align-items: center;
+    }
+    .portrait {
+        margin: 0;
+        position: relative;
+    }
+    .portrait img {
+        display: block;
+        width: 100%;
+        height: auto;
+        aspect-ratio: 1 / 1;
+        object-fit: cover;
+        scale: 0.94;
+    }
+
+    .fugu-toggle {
+        display: block;
+        width: 100%;
+        padding: 0;
+        border: 0;
+        background: transparent;
+        cursor: pointer;
+    }
+
+    .fugu-toggle[data-mouse-hover] img,
+    .fugu-toggle[aria-pressed="true"] img {
+        animation: fugu-swim 0.1s ease-in-out infinite;
+    }
+
+    /* 左下の文字に触れても、その下のフグボタンに届くようにする */
+    .portrait figcaption {
+        pointer-events: none;
+    }
+
+    .fugu-tap-hint {
+        display: none;
+    }
+
+    @media (max-width: 700px) {
+        .fugu-hover-hint {
+            display: none;
+        }
+
+        .fugu-tap-hint {
+            display: inline;
+        }
+    }
+
+    @keyframes fugu-swim {
+        0%,
+        100% {
+            transform: translate(0, 0) rotate(0deg);
+        }
+
+        35% {
+            transform: translate(-4px, -5px) rotate(-2deg);
+        }
+
+        70% {
+            transform: translate(2px, 2px) rotate(1.5deg);
+        }
+    }
+    .portrait figcaption {
+        position: absolute;
+        bottom: 20px;
+        left: 24px;
+        color: rgb(64, 147, 242);
+        font-size: 9px;
+        letter-spacing: 0.25em;
+        text-shadow: 0 1px 8px #000;
+    }
+    .section-label {
+        color: var(--muted);
+        font-size: 10px;
+        letter-spacing: 0.2em;
+        margin: 0 0 14px;
+    }
+    .bio h2 {
+        font-family: Georgia, serif;
+        font-size: clamp(64px, 8vw, 100px);
+        line-height: 1.05;
+        margin: 0 0 30px;
+        letter-spacing: -0.05em;
+    }
+    .sora-jelly,
+    .sora-drop {
+        appearance: none;
+        padding: 0;
+        border: 0;
+        background: transparent;
+        color: inherit;
+        font: inherit;
+        letter-spacing: inherit;
+        cursor: pointer;
+        vertical-align: baseline;
+    }
+
+    .sora-jelly {
+        position: relative;
+        border-bottom: 2px solid transparent;
+    }
+
+    .sora-jelly::after {
+        content: "";
+        position: absolute;
+        left: 0;
+        right: 10px;
+        bottom: 3px;
+        border-bottom: 2px dotted #4c86c5;
+        pointer-events: none;
+    }
+    @media (max-width: 700px) {
+        .sora-jelly::after {
+            right: 16px; /* スマホの下線を右から短くする量 */
+        }
+    }
+
+    .sora-jelly:hover::after,
+    .sora-jelly:active::after {
+        border-bottom-style: solid;
+    }
+
+    .sora-letter {
+        display: inline-block;
+        transform-origin: 50% 90%;
+    }
+
+    /* 点の見た目は小さく、タップできる範囲は少し広めにする */
+    .sora-drop {
+        display: inline-flex;
+        align-items: flex-end;
+        justify-content: flex-start;
+        min-width: 28px;
+        height: 0.75em;
+        margin-left: 0.06em;
+    }
+
+    .sora-dot {
+        display: block;
+        width: 0.13em;
+        height: 0.13em;
+        border-radius: 50%;
+        background: var(--accent);
+        translate: 0 1px;
+    }
+
+    .sora-jelly:focus-visible,
+    .sora-drop:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 4px;
+    }
+
+    /* 本文の背後に、画面いっぱいの青い円を描く */
+    :global(body:has(.sora-blue-field)) {
+        isolation: isolate;
+    }
+
+    .sora-blue-field {
+        position: fixed;
+        inset: 0;
+        z-index: -1;
+        background: var(--accent);
+        visibility: hidden;
+        pointer-events: none;
+    }
+
+    .sora-ripple {
+        position: fixed;
+        width: 24px;
+        height: 24px;
+        box-sizing: border-box;
+        border: 2px solid var(--accent);
+        border-radius: 50%;
+        opacity: 0;
+        pointer-events: none;
+    }
+    .personal-details {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 32px;
+        margin: 0 0 30px;
+    }
+    .personal-details dt {
+        font-size: 10px;
+        color: var(--muted);
+        margin-bottom: 6px;
+    }
+    .personal-details dd {
+        font-size: 14px;
+        margin: 0;
+    }
+    .introduction {
+        white-space: pre-line;
+        font-size: 13px;
+        line-height: 2.2;
+        color: var(--text);
+        font-weight: 500;
+    }
+    .experience-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 64px;
+        border-top: 1px solid var(--border);
+        margin-top: 76px;
+        padding-top: 45px;
+    }
+    .section-title {
+        font-family: "Noto Sans JP", sans-serif;
+        font-size: 32px;
+        line-height: 1;
+        font-weight: 500;
+        margin: 0 0 30px;
+        letter-spacing: -0.02em;
+    }
+    .section-title span {
+        display: block;
+        font-size: 11px;
+        color: var(--muted);
+        margin-top: 10px;
+        letter-spacing: 0.05em;
+    }
+    .timeline {
+        list-style: none;
+        padding: 0 0 0 22px;
+        margin: 0 0 0 5px;
+        border-left: 1px solid var(--border);
+    }
+    .timeline li {
+        position: relative;
+        margin: 0;
+        padding: 0 0 18px;
+    }
+    .timeline li:last-child {
+        padding-bottom: 0;
+    }
+    .timeline li::before {
+        content: "";
+        position: absolute;
+        left: -27px;
+        top: 9px;
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: var(--accent);
+        border: 1px solid var(--page-bg);
+    }
+    .timeline time {
+        font-size: 11px;
+        color: var(--muted);
+        letter-spacing: 0.08em;
+    }
+    .timeline h3 {
+        font-size: 16px;
+        font-weight: 600;
+        margin: -2px 0;
+    }
+    .timeline p {
+        font-size: 11px;
+        margin: 0;
+    }
+    .skills-grid {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 8px;
+    }
+
+    .skills-grid li {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 6px;
+        margin: 0;
+        padding: 10px 4px;
+        min-width: 0;
+        border: 1px solid var(--border);
+        font-size: 11px;
+        text-align: center;
+        overflow-wrap: anywhere;
+    }
+
+    .skill-icon {
+        display: grid;
+        place-items: center;
+        background: #f5f5f3;
+        border-radius: 12px;
+        width: 60px;
+        max-width: 100%;
+        aspect-ratio: 1;
+    }
+
+    .skill-icon img {
+        width: 48px;
+        max-width: 85%;
+        height: auto;
+        aspect-ratio: 1;
+        object-fit: contain;
+    }
+    .favorites {
+        margin-top: 76px;
+        scroll-margin-top: 20px;
+    }
+    .section-heading {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 20px;
+    }
+    .carousel-controls {
+        display: flex;
+        gap: 8px;
+    }
+    .carousel-controls button {
+        border: 1px solid var(--border);
+        color: var(--text);
+        background: var(--page-bg);
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        cursor: pointer;
+    }
+    .carousel-controls button:disabled {
+        opacity: 0.3;
+        cursor: default;
+    }
+    .gallery-frame {
+        border: 1px solid var(--border);
+        padding: 18px 18px 12px;
+        background: var(--surface);
+    }
+    .favorite-track {
+        display: flex;
+        gap: 16px;
+        overflow-x: auto;
+        scroll-snap-type: x mandatory;
+        overscroll-behavior-x: contain;
+        scrollbar-width: thin;
+        scrollbar-color: var(--border) transparent;
+        padding-bottom: 12px;
+    }
+    .favorite-card {
+        position: relative;
+        flex: 0 0 30%;
+        min-width: 230px;
+        aspect-ratio: 4/5;
+        padding: 0;
+        border: 0;
+        background: #19242a;
+        color: white;
+        text-align: left;
+        cursor: pointer;
+        overflow: hidden;
+        scroll-snap-align: start;
+    }
+    .favorite-card img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+        transition: transform 0.5s;
+    }
+    .favorite-card:hover img {
+        transform: scale(1.04);
+    }
+    .card-shade {
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(transparent 35%, #000b);
+    }
+    .card-copy {
+        position: absolute;
+        bottom: 24px;
+        left: 20px;
+        right: 36px;
+    }
+    .card-copy small {
+        display: block;
+        font-size: 9px;
+        letter-spacing: 0.18em;
+        margin-bottom: 8px;
+    }
+    .card-copy strong {
+        font-family: "Noto Sans JP", sans-serif;
+        font-size: 17px;
+        font-weight: 400;
+    }
+    .card-open {
+        position: absolute;
+        bottom: 25px;
+        right: 18px;
+        font-size: 20px;
+    }
+    .gallery-footer {
+        display: flex;
+        justify-content: space-between;
+        font-size: 8px;
+        letter-spacing: 0.16em;
+        color: var(--muted);
+        padding-top: 8px;
+    }
+    .social-section {
+        margin-top: 76px;
+        padding: 40px 0;
+        text-align: center;
+    }
+    .social-section h2 {
+        font-family: Georgia, serif;
+        font-size: 42px;
+        margin: 0 0 26px;
+    }
+    .social-links {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 14px;
+        justify-content: center;
+    }
+    .social-links a,
+    .social-links button {
+        display: inline-flex;
+        gap: 36px;
+        align-items: center;
+        padding: 12px 22px;
+        border: 1px solid var(--border);
+        color: var(--text);
+        background: transparent;
+        text-decoration: none;
+        font-size: 12px;
+    }
+    .social-links a:hover {
+        background: var(--surface-hover);
+    }
+    .social-links button:disabled {
+        color: var(--muted);
+        cursor: default;
+    }
+    .unconfigured {
+        font-size: 10px;
+    }
+    dialog {
+        padding: 0;
+        border: 1px solid var(--border);
+        width: min(960px, calc(100vw - 40px));
+        max-height: 85svh;
+        background: var(--page-bg);
+        color: var(--text);
+        overflow: auto;
+    }
+    dialog::backdrop {
+        background: #000b;
+        backdrop-filter: blur(8px);
+    }
+    .dialog-layout {
+        display: grid;
+        grid-template-columns: 1.15fr 1fr;
+        min-height: 420px;
+    }
+    .dialog-image-wrap {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: var(--surface);
+    }
+    .dialog-image-wrap img {
+        display: block;
+        width: 100%;
+        max-height: 75svh;
+        object-fit: contain;
+    }
+    .dialog-copy {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        padding: 60px 36px;
+    }
+    .dialog-copy h2 {
+        font-family: "Noto Sans JP", serif;
+        font-size: 30px;
+        margin: 0 0 22px;
+    }
+    #favorite-dialog-description {
+        color: var(--text);
+        font-size: 13px;
+        font-weight: 500;
+        line-height: 2.1;
+        white-space: pre-line;
+    }
+    .dialog-note {
+        margin-top: 35px;
+        color: var(--muted);
+        font-size: 8px;
+        letter-spacing: 0.2em;
+    }
+    .dialog-close {
+        position: absolute;
+        z-index: 1;
+        top: 15px;
+        right: 15px;
+        width: 44px;
+        height: 44px;
+        border: 1px solid var(--border);
+        border-radius: 50%;
+        background: var(--page-bg);
+        color: var(--text);
+        font-size: 22px;
+        cursor: pointer;
+    }
+    @media (max-width: 700px) {
+        .profile-intro,
+        .experience-grid {
+            grid-template-columns: 1fr;
+            gap: 32px;
+        }
+        .portrait img {
+            aspect-ratio: 1 / 1;
+        }
+        .bio h2 {
+            font-size: 68px;
+        }
+        .experience-grid,
+        .favorites,
+        .social-section {
+            margin-top: 50px;
+        }
+        .experience-grid {
+            gap: 40px;
+            padding-top: 32px;
+        }
+        .section-title {
+            font-size: 29px;
+        }
+        .favorite-card {
+            flex-basis: 78%;
+            min-width: 0;
+        }
+        .gallery-frame {
+            padding: 12px 12px 10px;
+        }
+        .dialog-layout {
+            grid-template-columns: 1fr;
+            min-height: 0;
+        }
+        .dialog-image-wrap img {
+            max-height: 42svh;
+        }
+        .dialog-copy {
+            padding: 28px 24px;
+        }
+        .dialog-copy h2 {
+            font-size: 26px;
+        }
+        .dialog-note {
+            margin-top: 18px;
+        }
+    }
+
+    .gallery-frame {
+        position: relative;
+    }
+
+    .carousel-controls {
+        position: absolute;
+        top: 50%;
+        left: -30;
+        right: -30;
+        transform: translateY(-50%);
+        z-index: 2;
+
+        display: flex;
+        justify-content: space-between;
+        padding: 0 6px;
+        pointer-events: none;
+    }
+
+    .carousel-controls button {
+        pointer-events: auto;
+        flex-shrink: 0;
+        width: 40px;
+        height: 40px;
+
+        background: var(--page-bg);
+        color: var(--text);
+        border: 1px solid var(--border);
+        border-radius: 50%;
+        box-shadow: 0 2px 12px #0003;
+    }
+
+    .carousel-controls button:hover:not(:disabled) {
+        background: var(--surface-hover);
+    }
+    .social-links {
+        gap: 20px;
+    }
+
+    .social-links .social-icon-link {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 48px;
+        height: 48px;
+        padding: 10px;
+        border: none;
+        border-radius: 50%;
+        color: var(--text);
+        background: transparent;
+        text-decoration: none;
+    }
+
+    .social-icon-link svg {
+        width: 28px;
+        height: 28px;
+    }
+
+    .social-links .social-icon-link:hover {
+        background: var(--surface-hover);
+    }
+
+    .social-links .social-icon-link[aria-disabled="true"] {
+        opacity: 0.35;
+        pointer-events: none;
+    }
+
+    .dialog-hint {
+        position: fixed;
+        bottom: 55px;
+        left: 0;
+        width: 100%;
+        margin: 0;
+        padding: 0 16px;
+
+        text-align: center;
+        font-size: 11px;
+        line-height: 1.6;
+        color: #fff;
+        text-shadow: 0 1px 6px #000;
+
+        pointer-events: none;
+    }
+    /* PCでは従来の文章だけを表示 */
+    .hint-mobile {
+        display: none;
+    }
+
+    @media (max-width: 700px) {
+        /* 外枠はスクロールさせない */
+        #favorite-dialog {
+            overflow: visible;
+            max-height: none;
+        }
+
+        /* 画像と説明の部分だけをスクロール */
+        #favorite-dialog .dialog-layout {
+            max-height: min(70dvh, calc(100dvh - 120px));
+            overflow-y: auto;
+            overscroll-behavior: contain;
+        }
+
+        /* ×は外枠に固定するため、本文をスクロールしても残る */
+        #favorite-dialog .dialog-close {
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            z-index: 3;
+        }
+
+        /* 案内文はウィンドウの下端から18px下 */
+        #favorite-dialog .dialog-hint {
+            position: absolute;
+            top: calc(100% + 18px);
+            bottom: auto;
+            left: 0;
+            width: 100%;
+            margin: 0;
+            padding: 0 4px;
+            font-size: 10px;
+            line-height: 1.6;
+            pointer-events: none;
+        }
+
+        .hint-desktop {
+            display: none;
+        }
+
+        .hint-mobile {
+            display: inline;
+        }
+    }
+    .social-links .site-share-button {
+        background: transparent;
+        color: var(--text);
+        cursor: pointer;
+    }
+
+    .site-share-button:disabled {
+        opacity: 0.5;
+        cursor: wait;
+    }
+
+    .site-share-status {
+        margin: 8px 0 0;
+        text-align: center;
+        font-size: 11px;
+        color: var(--muted);
+    }
+
+    .site-share-status:empty {
+        display: none;
+    }
+    .songs-title {
+        margin-top: 28px;
+        margin-bottom: 28px;
+    }
+    .carousel-controls button {
+        display: grid;
+        place-items: center;
+        padding: 0;
+    }
+
+    .carousel-controls button svg {
+        display: block;
+        width: 20px;
+        height: 20px;
+    }
+</style>

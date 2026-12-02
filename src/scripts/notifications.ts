@@ -49,7 +49,7 @@ class SiteNotifications extends HTMLElement {
 
         this.controller = new AbortController();
         const { signal } = this.controller;
-        const mobile = window.matchMedia("(max-width: 700px)");
+        const mobile = window.matchMedia("(max-width: 1100px)");
 
         const position = () => {
             this.frame = 0;
@@ -87,7 +87,7 @@ class SiteNotifications extends HTMLElement {
                 document.querySelector<HTMLElement>("#music-details");
 
             const desktopPanelOpen =
-                window.matchMedia("(min-width: 701px)").matches &&
+                window.matchMedia("(width > 1100px)").matches &&
                 musicPanel !== null &&
                 !musicPanel.hidden;
 

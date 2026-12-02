@@ -23,7 +23,7 @@ class SoraMusicPlayer extends HTMLElement {
     private sharedLinkPage: Element | null = null;
     private request = 0;
     private frame = 0;
-    private mobile = window.matchMedia('(max-width: 700px)');
+    private mobile = window.matchMedia('(max-width: 1100px)');
     private error = '';
     private get bar() { return this.querySelector<HTMLElement>('.music-bar')!; }
     private get panel() { return this.querySelector<HTMLElement>('.music-details')!; }

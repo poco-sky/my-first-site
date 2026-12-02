@@ -354,7 +354,7 @@ const timeline = [...qualifications].sort((a, b) =>
                         dialog.showModal();
 
                         // スマホでは、開くたびに画像がある先頭へ戻す。
-                        if (window.matchMedia("(max-width: 700px)").matches) {
+                        if (window.matchMedia("(max-width: 1100px)").matches) {
                             const layout =
                                 dialog.querySelector<HTMLElement>(
                                     ".dialog-layout",
@@ -686,7 +686,7 @@ const timeline = [...qualifications].sort((a, b) =>
         display: none;
     }
 
-    @media (max-width: 700px) {
+    @media (max-width: 1100px) {
         .fugu-hover-hint {
             display: none;
         }
@@ -759,7 +759,7 @@ const timeline = [...qualifications].sort((a, b) =>
         border-bottom: 2px dotted #4c86c5;
         pointer-events: none;
     }
-    @media (max-width: 700px) {
+    @media (max-width: 1100px) {
         .sora-jelly::after {
             right: 16px; /* スマホの下線を右から短くする量 */
         }
@@ -1156,7 +1156,7 @@ const timeline = [...qualifications].sort((a, b) =>
         font-size: 22px;
         cursor: pointer;
     }
-    @media (max-width: 700px) {
+    @media (max-width: 1100px) {
         .profile-intro,
         .experience-grid {
             grid-template-columns: 1fr;
@@ -1292,7 +1292,7 @@ const timeline = [...qualifications].sort((a, b) =>
         display: none;
     }
 
-    @media (max-width: 700px) {
+    @media (max-width: 1100px) {
         /* 外枠はスクロールさせない */
         #favorite-dialog {
             overflow: visible;
@@ -1371,5 +1371,31 @@ const timeline = [...qualifications].sort((a, b) =>
         display: block;
         width: 20px;
         height: 20px;
+    }
+    @media (min-width: 701px) and (max-width: 959px) {
+        .personal-details dt {
+            font-size: 12px;
+        }
+
+        .personal-details dd {
+            font-size: 16px;
+        }
+
+        .introduction {
+            font-size: 16px;
+        }
+    }
+    @media (min-width: 960px) and (max-width: 1099px) {
+        .personal-details dt {
+            font-size: 12px;
+        }
+
+        .personal-details dd {
+            font-size: 16px;
+        }
+
+        .introduction {
+            font-size: 25px;
+        }
     }
 </style>

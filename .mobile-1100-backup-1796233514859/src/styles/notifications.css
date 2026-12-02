@@ -1,0 +1,386 @@
+:root {
+    --notice-width: 30vw;
+    /* PCのお知らせ幅 */
+    --notice-max-height: 81dvh;
+    /* 高さの上限 */
+}
+
+site-notifications {
+    display: contents;
+}
+
+.site-header .notice-toggle {
+    position: absolute;
+    top: 28px;
+    right: 28px;
+    z-index: 32;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 1px solid transparent;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--text);
+    cursor: pointer;
+    transition: background .18s, color .18s;
+}
+
+.site-header .notice-toggle:hover {
+    background: var(--surface-hover);
+}
+
+.home-page .site-header .notice-toggle {
+    color: white;
+}
+
+.home-page .site-header .notice-toggle:hover {
+    background: #ffffff26;
+}
+
+
+
+.site-header:has(nav.is-pinned) .notice-toggle {
+    position: fixed;
+    top: 6px;
+    right: calc(var(--music-panel-width, 0px) + 28px);
+}
+
+.site-header nav.is-pinned {
+    padding-right: 80px;
+}
+
+.site-header .notice-panel {
+    position: fixed;
+    z-index: 31;
+    top: var(--notice-top, 80px);
+    right: calc(var(--music-panel-width, 0px) + 12px);
+    width: var(--notice-width);
+    max-width: calc(100vw - 24px);
+    max-height: min(var(--notice-max-height), calc(100dvh - var(--notice-top, 80px) - 12px));
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    background: var(--page-bg);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    box-shadow: 0 12px 40px #0002;
+    text-shadow: none;
+    text-align: left;
+    scrollbar-width: thin;
+}
+
+.site-header .notice-panel[hidden] {
+    display: none;
+}
+
+.notice-heading-row {
+    position: sticky;
+    top: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 18px 22px;
+    background: var(--page-bg);
+    border-bottom: 1px solid var(--border);
+}
+
+.notice-heading-row h2 {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 500;
+}
+
+.notice-heading-row>span {
+    font-size: 9px;
+    letter-spacing: .16em;
+    color: var(--muted);
+}
+
+.notice-list {
+    margin: 0;
+    padding: 0 22px;
+    list-style: none;
+}
+
+.notice-list li+li {
+    border-top: 1px solid var(--border);
+}
+
+.notice-list a {
+    gap: 8px;
+    font-size: 13px;
+    line-height: 1.7;
+    text-decoration: none;
+    overflow-wrap: anywhere;
+}
+
+.notice-list time {
+    font-size: 10px;
+    color: var(--muted);
+    letter-spacing: .06em;
+}
+
+.notice-empty {
+    margin: 0;
+    padding: 24px 22px;
+    font-size: 13px;
+}
+
+@media (max-width: 700px) {
+    .site-header:has(site-notifications) {
+        grid-template-columns: 44px minmax(0, 1fr) 44px 44px;
+        gap: 4px;
+    }
+
+    .site-header:has(site-notifications) .wordmark {
+        min-width: 0;
+        font-size: clamp(16px, 4.6vw, 24px);
+    }
+
+    .site-header:has(site-notifications) .wordmark span {
+        font-size: 6px;
+        letter-spacing: 0;
+    }
+
+    .site-header .notice-toggle {
+        position: static;
+        grid-column: 3;
+        grid-row: 1;
+        align-self: center;
+    }
+
+    .site-header:has(site-notifications) .menu-toggle {
+        grid-column: 4;
+        grid-row: 1;
+    }
+
+    .site-header:has(nav.is-pinned) .notice-toggle {
+        right: 8px;
+    }
+
+    .site-header:has(site-notifications) #main-menu.is-pinned {
+        padding-left: 58px;
+        padding-right: 58px;
+        gap: 6px;
+    }
+
+    .site-header:has(site-notifications) #main-menu.is-pinned a {
+        padding-left: 0;
+        padding-right: 0;
+        font-size: 9px;
+        letter-spacing: 0;
+    }
+
+    .site-header:has(site-notifications) #main-menu.is-pinned a[aria-current="page"] {
+        padding-left: 9px;
+    }
+
+    .site-header .notice-panel {
+        left: 0;
+        right: 0;
+        width: 100%;
+        max-width: none;
+        border-radius: 0 0 12px 12px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .site-header .notice-toggle {
+        transition: none;
+    }
+}
+
+/* 高さを固定し、アイコン追加による縦方向の拡大を防ぐ */
+.notice-list a {
+    position: relative;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    box-sizing: border-box;
+    height: 84px;
+    padding: 12px 0 12px 60px;
+    overflow: hidden;
+}
+
+/* アイコンは行の高さに影響させず、枠の中に収める */
+.notice-icon {
+    position: absolute;
+    top: 12px;
+    bottom: 12px;
+    left: 0;
+    width: 46px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--text);
+}
+
+.notice-icon svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+/* 文章と日付を縦に配置 */
+.notice-copy {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+    width: 100%;
+}
+
+.notice-message {
+    display: block;
+    font-size: 13px;
+    line-height: 1.5;
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+
+.notice-copy time {
+    flex: none;
+    font-size: 10px;
+    line-height: 1.5;
+}
+
+.notice-list a:hover .notice-message {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
+.notice-heading-row {
+    z-index: 2;
+}
+
+/* ベルの下に表示する、未確認のお知らせの吹き出し */
+.site-header .notice-unread-bubble {
+    position: fixed;
+    z-index: 33;
+
+    width: max-content;
+    max-width: calc(100vw - 24px);
+    padding: 12px 14px;
+
+    background: var(--page-bg);
+    color: var(--text);
+    border: 1px solid var(--text);
+    border-radius: 12px;
+    box-shadow: 0 4px 12px rgb(0 0 0 / 12%);
+
+    font-size: 16px;
+    font-weight: 500;
+    line-height: 1.5;
+    letter-spacing: 0.02em;
+    text-align: center;
+    text-shadow: none;
+
+    pointer-events: auto;
+    cursor: pointer;
+    margin: 0;
+    appearance: none;
+}
+
+.site-header .notice-unread-bubble[hidden] {
+    display: none;
+}
+
+/* ベルに向かって伸びる、吹き出しの先端 */
+.site-header .notice-unread-bubble::before {
+    content: "";
+    position: absolute;
+    top: -6px;
+    left: var(--notice-bubble-tail, 50%);
+
+    width: 10px;
+    height: 10px;
+    background: var(--page-bg);
+    border-top: 1px solid var(--text);
+    border-left: 1px solid var(--text);
+    transform: translateX(-50%) rotate(45deg);
+}
+
+/* PC：吹き出しが曲詳細パネルに重ならない幅に制限 */
+@media (min-width: 701px) {
+    html[data-music-panel="true"] .notice-unread-bubble {
+        box-sizing: border-box;
+        max-width: calc(100vw - var(--music-panel-width, 0px) - 24px);
+        white-space: normal;
+        overflow-wrap: anywhere;
+    }
+}
+
+/* お知らせ内のフォントをNoto Sans JPに統一 */
+.site-header .notice-panel,
+.site-header .notice-panel * {
+    font-family: "Noto Sans JP", sans-serif;
+}
+
+/* 長い文章に合わせて、お知らせの高さを伸ばす */
+.site-header .notice-list a {
+    height: auto;
+    min-height: 84px;
+    overflow: visible;
+}
+
+/* 文章が長くてもアイコンは大きくしない */
+.site-header .notice-icon {
+    top: 50%;
+    bottom: auto;
+    height: 60px;
+    transform: translateY(-50%);
+}
+
+/* スマホで1/3曲ページを開いている間は、お知らせ吹き出しを非表示 */
+@media (max-width: 700px) {
+    html[data-music-panel="true"] .notice-unread-bubble {
+        display: none !important;
+    }
+}
+
+@media (max-width: 700px) {
+    body:has(.press) .site-header .notice-unread-bubble {
+        position: relative;
+        grid-column: 2;
+        grid-row: 1;
+        align-self: center;
+        justify-self: end;
+
+        box-sizing: border-box;
+        min-width: 0;
+        max-width: calc(100% - 8px);
+        margin-right: 8px;
+        padding: 12px 12px;
+
+        font-size: clamp(12px, 3.6vw, 14px);
+        line-height: 1.4;
+        border-radius: 8px;
+    }
+
+    /* 吹き出しの先端を右側のベルに向ける */
+    body:has(.press) .site-header .notice-unread-bubble::before {
+        width: 8px;
+        height: 8px;
+        top: 50%;
+        left: auto;
+        right: -5px;
+        transform: translateY(-50%) rotate(135deg);
+    }
+
+    /* スクロール後は固定ナビのリンクに吹き出しを重ねない */
+    body:has(.press) .site-header:has(#main-menu.is-pinned) .notice-unread-bubble {
+        display: none;
+    }
+}
+
+.site-header .notice-toggle[aria-expanded="true"],
+.home-page .site-header .notice-toggle[aria-expanded="true"],
+body:has(.press) .site-header .notice-toggle[aria-expanded="true"] {
+    background: #4c86c5;
+    color: #fff;
+}

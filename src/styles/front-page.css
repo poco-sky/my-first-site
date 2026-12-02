@@ -17,7 +17,7 @@ body:has(.press) .site-header {
 }
 
 /* PC：左右のボタンの中心を、中央のナビとそろえる */
-@media (min-width: 701px) {
+@media (width > 1100px) {
     body:has(.press) .site-header:not(:has(nav.is-pinned)) :is(.theme-toggle, .notice-toggle) {
         top: 50%;
         transform: translateY(-50%);
@@ -25,7 +25,7 @@ body:has(.press) .site-header {
 }
 
 /* スマホ：左右のボタンを「MENU」と同じ行の中央にそろえる */
-@media (max-width: 700px) {
+@media (max-width: 1100px) {
     body:has(.press) .site-header:not(:has(nav.is-pinned)) :is(.theme-toggle, .notice-toggle) {
         align-self: center;
         margin-top: 0;
@@ -230,7 +230,7 @@ body:has(.press) .site-header #main-menu {
     animation-play-state: paused;
 }
 
-@media (max-width: 700px) and (prefers-reduced-motion: no-preference) {
+@media (max-width: 1100px) and (prefers-reduced-motion: no-preference) {
     .press-window {
         touch-action: pan-y pinch-zoom;
     }
@@ -436,7 +436,7 @@ body:has(.press) .site-header #main-menu {
     }
 }
 
-@media(max-width:700px) {
+@media(max-width: 1100px) {
     body:has(.press) .site-header {
         height: 72px
     }
@@ -603,7 +603,7 @@ body:has(.press) .site-header .notice-unread-bubble {
     height: clamp(270px, 36vw, 640px)
 }
 
-@media(max-width:700px) {
+@media(max-width: 1100px) {
     .press-profile {
         align-items: start
     }

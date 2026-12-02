@@ -1,0 +1,106 @@
+---
+const editions = [
+    {
+        title: "Home Page Ver.1.0",
+        period: "October 2026 – November 2026",
+        image: "/images/hhome.png",
+        href: "/archive/home-v1/",
+    },
+];
+---
+
+<section class="home-archive" aria-labelledby="archive-heading" lang="en">
+    <h2 id="archive-heading">ARCHIVE</h2>
+    <ul>
+        {editions.map(edition => (
+            <li>
+                <a href={edition.href}>
+                    <img src={edition.image} alt="" width="2048" height="1047" loading="lazy" />
+                    <span class="archive-copy">
+                        <strong>{edition.title}</strong>
+                        <small>{edition.period}</small>
+                    </span>
+                </a>
+            </li>
+        ))}
+    </ul>
+</section>
+
+<style>
+    .home-archive {
+        margin: 0 clamp(15px, 3vw, 62px) 24px;
+        border-top: 1px solid var(--border);
+        color: var(--text);
+    }
+
+    h2 {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        margin: 14px 0 8px;
+        font: 600 10px/1.5 "Noto Sans JP", sans-serif;
+        letter-spacing: .15em;
+    }
+
+    h2::before {
+        content: "";
+        width: 16px;
+        height: 3px;
+        background: #4c86c5;
+    }
+
+    ul {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    li + li {
+        border-top: 1px solid var(--border);
+    }
+
+    a {
+        display: grid;
+        grid-template-columns: 22% minmax(0, 1fr);
+        align-items: center;
+        gap: clamp(14px, 2vw, 32px);
+        padding: 6px 0;
+        color: inherit;
+        text-decoration: none;
+    }
+
+    img {
+        display: block;
+        width: 100%;
+        height: auto;
+        max-height: 128px;
+        object-fit: cover;
+        object-position: center;
+    }
+
+    .archive-copy {
+        display: grid;
+        gap: 4px;
+    }
+
+    strong {
+        font: 500 clamp(16px, 1.6vw, 24px)/1.35 "Noto Serif JP", serif;
+    }
+
+    small {
+        color: var(--muted);
+        font: 400 12px/1.5 "Noto Sans JP", sans-serif;
+    }
+
+    a:hover strong,
+    a:focus-visible strong {
+        text-decoration: underline;
+        text-underline-offset: .2em;
+    }
+
+    @media (max-width: 700px) {
+        a {
+            grid-template-columns: clamp(90px, 24vw, 110px) minmax(0, 1fr);
+        }
+    }
+</style>
