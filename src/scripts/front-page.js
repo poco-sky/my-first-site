@@ -70,7 +70,7 @@ function mount() {
 
                 if (value > 0) {
                     el.textContent = "+ " + value;
-                } else if (total === 0 && remaining === 0 && time >= start) {
+                } else if (total === 0 && remaining >= 0 && time >= start) {
                     el.textContent = "+ 0";
                 } else {
                     el.textContent = "+？";

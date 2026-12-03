@@ -2,7 +2,6 @@
 import { getCollection } from "astro:content";
 import { profile, favorites } from "../data/profile";
 import { notifications } from "../data/notifications";
-import { fashionBrand } from "../data/fashion";
 import "../styles/front-page.css";
 
 const [fashion, music, blog] = await Promise.all([
@@ -91,7 +90,7 @@ const excerpts = profile.introduction.split("\n");
         <div class="press-kicker">FASHION</div>
         <h2>
             <a class="press-heading-link" href="/fashion/">
-                {fashionBrand.name}
+                On the <em>rack</em>
             </a>
         </h2>
         <div class="press-looks">
