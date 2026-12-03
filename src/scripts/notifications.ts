@@ -121,8 +121,27 @@ class SiteNotifications extends HTMLElement {
             }
         };
 
+        const legacyKeys: string[] = JSON.parse(this.dataset.legacyKeys ?? "[]");
+
         const updateUnread = () => {
             const seen = readSeenNotices();
+            let migrated = false;
+
+            keys.forEach((key, index) => {
+                if (!seen.has(key) && seen.has(legacyKeys[index])) {
+                    seen.add(key);
+                    sessionSeen.add(key);
+                    migrated = true;
+                }
+            });
+
+            if (migrated) {
+                try {
+                    localStorage.setItem(noticeStorageKey, JSON.stringify([...seen]));
+                } catch {
+                    // 保存できない場合も、このタブでは既読を維持する
+                }
+            }
 
             // このブラウザで未確認のお知らせの件数
             const unreadCount = keys.filter((key) => !seen.has(key)).length;

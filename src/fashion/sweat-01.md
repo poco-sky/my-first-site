@@ -1,5 +1,6 @@
 ---
 title: "Logo sweat"
+brand: "POCO DI TINI"
 category: "sweat"
 description: "Particularity"
 addedAt: 2026-11-03 

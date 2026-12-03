@@ -1,4 +1,6 @@
 export interface Notice {
+    id?: string;
+    brand?: string;
     text: string;
     emphasis?: string;
     suffix?: string;

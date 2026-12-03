@@ -35,6 +35,7 @@ const fashion = defineCollection({
     loader: glob({ pattern: '**/[^_]*.md', base: './src/fashion' }),
     schema: z.object({
         title: z.string().min(1),
+        brand: z.string().trim().min(1).default('POCO DI TINI'),
         category: z.string().min(1).default('スウェット'),
         description: z.string(),
         order: z.number().default(0),

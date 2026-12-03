@@ -1,6 +1,7 @@
 ---
 title: "All-over print half-zip"
 category: "half-zip"
+brand: "POCO DI TINI"
 description: "Particularity"
 addedAt: 2026-11-03
 

@@ -1,0 +1,476 @@
+<skill-toolbox>
+    <slot />
+</skill-toolbox>
+
+<style>
+    skill-toolbox {
+        display: block;
+    }
+    skill-toolbox :global(.skills-grid) {
+        overflow: clip;
+        isolation: isolate;
+    }
+    @media (min-width: 1100px) {
+        :global(.sora-profile .experience-grid:has(skill-toolbox)) {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            align-items: stretch;
+        }
+        :global(.experience-grid > section:has(skill-toolbox)) {
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+        }
+        skill-toolbox {
+            display: flex;
+            flex: 1;
+            flex-direction: column;
+        }
+        skill-toolbox :global(.skills-grid) {
+            flex: 1;
+            align-content: start;
+        }
+    }
+    skill-toolbox :global(.skills-grid) {
+        position: relative;
+    }
+</style>
+
+<script>
+    class SkillToolbox extends HTMLElement {
+        cleanup?: () => void;
+
+        connectedCallback() {
+            const grid = this.querySelector<HTMLElement>(".skills-grid");
+            const button = this.closest(
+                "section",
+            )?.querySelector<HTMLButtonElement>("[data-skills-reset]");
+            if (!grid || !button) return;
+            const resetButton = button;
+            const cards = Array.from(
+                grid.querySelectorAll<HTMLElement>(":scope > li"),
+            );
+            const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+            const controller = new AbortController();
+            const options = { signal: controller.signal };
+            const motions = new Map<HTMLElement, Animation>();
+            const locked = new Set<HTMLElement>();
+            const destinations = new Map<
+                HTMLElement,
+                { x: number; y: number }
+            >();
+            const landing = new Map<HTMLElement, { x: number; y: number }>();
+            let returning = false;
+            let lastMove = -Infinity;
+            let mousePoint: { x: number; y: number } | null = null;
+
+            function position(card: HTMLElement) {
+                return new DOMMatrixReadOnly(
+                    getComputedStyle(card).transform === "none"
+                        ? undefined
+                        : getComputedStyle(card).transform,
+                );
+            }
+
+            function move(
+                card: HTMLElement,
+                frames: Keyframe[],
+                duration: number,
+                easing = "ease-out",
+            ) {
+                motions.get(card)?.cancel();
+                const motion = card.animate(frames, {
+                    duration,
+                    fill: "forwards",
+                    easing,
+                });
+                motions.set(card, motion);
+                motion.addEventListener(
+                    "finish",
+                    () => {
+                        if (returning || motions.get(card) !== motion) return;
+                        const at = position(card);
+                        if (Math.abs(at.e) < 0.01 && Math.abs(at.f) < 0.01) {
+                            motion.cancel();
+                            motions.delete(card);
+                            resetButton.disabled = motions.size === 0;
+                        }
+                    },
+                    { once: true },
+                );
+                return motion;
+            }
+
+            function reset() {
+                resetButton.disabled = true;
+                returning = false;
+                for (const motion of motions.values()) motion.cancel();
+                motions.clear();
+                locked.clear();
+                landing.clear();
+                destinations.clear();
+            }
+
+            function settle() {
+                if (returning || !motions.size) return;
+                returning = true;
+                resetButton.disabled = true;
+                for (const card of motions.keys()) {
+                    const start = getComputedStyle(card).transform;
+                    const motion = move(
+                        card,
+                        [{ transform: start }, { transform: "none" }],
+                        460,
+                    );
+                    motion.onfinish = () => {
+                        if (motions.get(card) !== motion) return;
+                        motion.cancel();
+                        motions.delete(card);
+                        if (!motions.size) {
+                            locked.clear();
+                            returning = false;
+                        }
+                    };
+                }
+            }
+            function scatter(
+                x: number,
+                y: number,
+                isMouse = false,
+                onlyCard?: HTMLElement,
+            ) {
+                if (!grid || returning || reduced.matches) return;
+                const bounds = grid.getBoundingClientRect();
+                // Layout offsets stay fixed while the cards animate.
+                const rows = [
+                    ...new Set(cards.map((card) => card.offsetTop)),
+                ].sort((a, b) => a - b);
+                const translate = (x: number, y: number) =>
+                    `translate(${x}px, ${y}px)`;
+                const clamp = (n: number, min: number, max: number) =>
+                    Math.max(min, Math.min(max, n));
+                // 今見えている位置と、移動中のカードがこれから着く位置を確認する。
+                const boxes = new Map(
+                    cards.map((card) => [card, card.getBoundingClientRect()]),
+                );
+                const origins = new Map(
+                    cards.map((card) => {
+                        const box = boxes.get(card)!;
+                        const offset = position(card);
+                        return [
+                            card,
+                            {
+                                left: box.left - offset.e,
+                                top: box.top - offset.f,
+                            },
+                        ] as const;
+                    }),
+                );
+
+                function fits(
+                    card: HTMLElement,
+                    x: number,
+                    y: number,
+                    limit: number,
+                ) {
+                    const box = boxes.get(card)!;
+                    const origin = origins.get(card)!;
+                    const left = origin.left + x;
+                    const top = origin.top + y;
+
+                    return cards.every((other) => {
+                        if (other === card) return true;
+
+                        const otherBox = boxes.get(other)!;
+                        const otherOrigin = origins.get(other)!;
+                        const target = destinations.get(other);
+
+                        function overlaps(otherLeft: number, otherTop: number) {
+                            const w = Math.max(
+                                0,
+                                Math.min(
+                                    left + box.width,
+                                    otherLeft + otherBox.width,
+                                ) - Math.max(left, otherLeft),
+                            );
+                            const h = Math.max(
+                                0,
+                                Math.min(
+                                    top + box.height,
+                                    otherTop + otherBox.height,
+                                ) - Math.max(top, otherTop),
+                            );
+                            const smallerArea = Math.min(
+                                box.width * box.height,
+                                otherBox.width * otherBox.height,
+                            );
+                            return w * h > smallerArea * limit;
+                        }
+
+                        if (overlaps(otherBox.left, otherBox.top)) return false;
+                        return (
+                            !target ||
+                            !overlaps(
+                                otherOrigin.left + target.x,
+                                otherOrigin.top + target.y,
+                            )
+                        );
+                    });
+                }
+
+                let moved = false;
+                for (const [index, card] of cards.entries()) {
+                    if (onlyCard && card !== onlyCard) continue;
+                    if (locked.has(card)) continue;
+                    const box = card.getBoundingClientRect();
+                    let dx = box.left + box.width / 2 - x;
+                    let dy = box.top + box.height / 2 - y;
+                    const radius = Math.max(box.width, box.height) * 1.25;
+                    const distance = Math.hypot(dx, dy);
+                    if (distance >= radius) continue;
+                    if (distance < 1) {
+                        dx = index % 2 ? -1 : 1;
+                        dy = -0.5;
+                    }
+                    const length = Math.hypot(dx, dy);
+                    const force =
+                        Math.max(43, radius * 0.86) *
+                        (1 - distance / radius) *
+                        (isMouse ? 1.4 : 1);
+                    const current = position(card);
+                    const gridMinX = current.e + bounds.left - box.left;
+                    const gridMaxX = current.e + bounds.right - box.right;
+                    const gridMinY = current.f + bounds.top - box.top;
+                    const gridMaxY = current.f + bounds.bottom - box.bottom;
+                    const home = landing.get(card);
+                    const homeX = home?.x ?? 0;
+                    const sideRoom = card.offsetWidth * (isMouse ? 0.48 : 0.35);
+                    const minX = Math.max(gridMinX, homeX - sideRoom);
+                    const maxX = Math.min(gridMaxX, homeX + sideRoom);
+
+                    const row = rows.indexOf(card.offsetTop);
+                    const minY = Math.max(
+                        gridMinY,
+                        home
+                            ? home.y - card.offsetHeight * 0.35
+                            : row === 0
+                              ? gridMinY
+                              : -(rows[row] - rows[row - 1]) * 0.35,
+                    );
+                    const maxY = Math.min(
+                        gridMaxY,
+                        home
+                            ? home.y + card.offsetHeight * 0.35
+                            : row === rows.length - 1
+                              ? gridMaxY
+                              : (rows[row + 1] - rows[row]) * 0.35,
+                    );
+                    const rawX = current.e + (dx / length) * force;
+                    const rawY = current.f + (dy / length) * force;
+                    const endX = clamp(rawX, minX, maxX);
+                    const endY = clamp(rawY, minY, maxY);
+                    const start = translate(current.e, current.f);
+                    const end = translate(endX, endY);
+                    const wallX = rawX < minX - 1 || rawX > maxX + 1;
+                    const wallY = rawY < minY - 1 || rawY > maxY + 1;
+                    const outerX = rawX < gridMinX - 1 || rawX > gridMaxX + 1;
+                    const outerY = rawY < gridMinY - 1 || rawY > gridMaxY + 1;
+                    if (outerX && outerY) {
+                        // 左から追い詰められたら左へ、上から追い詰められたら上へ跳ね返す。
+                        const oppositeX = rawX < gridMinX ? gridMaxX : gridMinX;
+                        const oppositeY = rawY < gridMinY ? gridMaxY : gridMinY;
+
+                        let spot: { x: number; y: number } | undefined;
+                        const flightX = oppositeX - endX;
+                        const flightY = oppositeY - endY;
+                        const length = Math.hypot(flightX, flightY) || 1;
+
+                        // 対角の半分を目標にする。正面が埋まっていれば左右も探す。
+                        for (let step = 10; step >= 1 && !spot; step--) {
+                            const progress = step / 20;
+                            for (const side of [0, 0.35, -0.35, 0.7, -0.7]) {
+                                const shift =
+                                    side * Math.min(box.width, box.height);
+                                const x = clamp(
+                                    endX +
+                                        flightX * progress -
+                                        (flightY / length) * shift,
+                                    gridMinX,
+                                    gridMaxX,
+                                );
+                                const y = clamp(
+                                    endY +
+                                        flightY * progress +
+                                        (flightX / length) * shift,
+                                    gridMinY,
+                                    gridMaxY,
+                                );
+
+                                if (isMouse && mousePoint) {
+                                    const left = box.left + x - current.e;
+                                    const top = box.top + y - current.f;
+                                    const gap = 16;
+
+                                    const nearCursor =
+                                        mousePoint.x >= left - gap &&
+                                        mousePoint.x <=
+                                            left + box.width + gap &&
+                                        mousePoint.y >= top - gap &&
+                                        mousePoint.y <= top + box.height + gap;
+
+                                    if (nearCursor) continue;
+                                }
+
+                                if (fits(card, x, y, 0)) {
+                                    spot = { x, y };
+                                    break;
+                                }
+                            }
+                        }
+
+                        // 空きがないときは、ほかのカードの上に着地させない。
+                        if (!spot) continue;
+
+                        const targetX = spot.x;
+                        const targetY = spot.y;
+                        landing.set(card, spot);
+                        destinations.set(card, spot);
+                        locked.add(card);
+
+                        const motion = move(
+                            card,
+                            [
+                                { transform: start },
+                                {
+                                    transform: end + " scale(.94,.78)",
+                                    offset: 0.14,
+                                },
+                                {
+                                    transform:
+                                        end + " scale(.91,.82) rotate(3deg)",
+                                    offset: 0.23,
+                                },
+                                {
+                                    transform:
+                                        end + " scale(.93,.79) rotate(-3deg)",
+                                    offset: 0.32,
+                                    easing: "cubic-bezier(0.12, 0.72, 0.22, 1)",
+                                },
+                                {
+                                    transform: translate(targetX, targetY),
+                                    offset: 1,
+                                },
+                            ],
+                            700,
+                            "linear",
+                        );
+
+                        motion.onfinish = () => {
+                            locked.delete(card);
+
+                            if (isMouse && mousePoint && !returning) {
+                                scatter(mousePoint.x, mousePoint.y, true, card);
+                            }
+                        };
+                    } else {
+                        const recoilX = wallX ? (endX === minX ? 5 : -5) : 0;
+                        const recoilY = wallY ? (endY === minY ? 5 : -5) : 0;
+
+                        const wantedX = clamp(endX + recoilX, minX, maxX);
+                        const wantedY = clamp(endY + recoilY, minY, maxY);
+                        let safeX = current.e;
+                        let safeY = current.f;
+
+                        // 逃げる経路を手前から確認し、8%を超えて重なる直前で止める。
+                        for (let step = 1; step <= 16; step++) {
+                            const t = step / 16;
+                            const x = current.e + (wantedX - current.e) * t;
+                            const y = current.f + (wantedY - current.f) * t;
+                            if (!fits(card, x, y, 0.33)) break;
+                            safeX = x;
+                            safeY = y;
+                        }
+
+                        if (
+                            Math.hypot(safeX - current.e, safeY - current.f) <
+                            0.5
+                        )
+                            continue;
+
+                        destinations.set(card, { x: safeX, y: safeY });
+
+                        const frames: Keyframe[] = [
+                            { transform: start },
+                            { transform: translate(safeX, safeY) },
+                        ];
+
+                        move(
+                            card,
+                            frames,
+                            isMouse ? 620 : 820,
+                            "cubic-bezier(0.15, 0.52, 0.32, 1)",
+                        );
+                    }
+                    moved = true;
+                }
+                if (moved) {
+                    resetButton.disabled = false;
+                }
+            }
+
+            grid.addEventListener(
+                "pointermove",
+                (event) => {
+                    if (event.pointerType !== "mouse") return;
+
+                    mousePoint = { x: event.clientX, y: event.clientY };
+
+                    const now = performance.now();
+                    if (now - lastMove < 55) return;
+
+                    lastMove = now;
+                    scatter(event.clientX, event.clientY, true);
+                },
+                options,
+            );
+
+            grid.addEventListener(
+                "pointerleave",
+                (event) => {
+                    if (event.pointerType === "mouse") mousePoint = null;
+                },
+                options,
+            );
+            // click fires for a completed tap, so scrolling over the toolbox stays natural.
+            grid.addEventListener(
+                "click",
+                (event) => {
+                    if (event.detail) scatter(event.clientX, event.clientY);
+                },
+                options,
+            );
+            resetButton.addEventListener("click", settle, options);
+            let gridWidth = grid.clientWidth;
+            window.addEventListener(
+                "resize",
+                () => {
+                    if (grid.clientWidth === gridWidth) return;
+                    gridWidth = grid.clientWidth;
+                    reset();
+                },
+                options,
+            );
+            reduced.addEventListener("change", reset, options);
+            this.cleanup = () => {
+                controller.abort();
+                reset();
+            };
+        }
+
+        disconnectedCallback() {
+            this.cleanup?.();
+        }
+    }
+
+    if (!customElements.get("skill-toolbox"))
+        customElements.define("skill-toolbox", SkillToolbox);
+</script>
