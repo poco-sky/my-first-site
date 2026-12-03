@@ -33,6 +33,12 @@
     skill-toolbox :global(.skills-grid) {
         position: relative;
     }
+
+    @media (max-width: 1100px) {
+        skill-toolbox :global(.skills-grid) {
+            touch-action: pinch-zoom;
+        }
+    }
 </style>
 
 <script>
@@ -440,11 +446,82 @@
                 },
                 options,
             );
-            // click fires for a completed tap, so scrolling over the toolbox stays natural.
+            const mobileSkills = window.matchMedia("(max-width: 1100px)");
+
+            let touchId: number | null = null;
+            let lastTouchMove = 0;
+            let touchStartX = 0;
+            let touchStartY = 0;
+            let swiped = false;
+
+            grid.addEventListener(
+                "pointerdown",
+                (event) => {
+                    // 新しい操作が始まるたびに、前回のスワイプ判定を解除する
+                    if (!event.isPrimary) return;
+                    swiped = false;
+
+                    if (!mobileSkills.matches || event.pointerType !== "touch")
+                        return;
+
+                    touchId = event.pointerId;
+                    touchStartX = event.clientX;
+                    touchStartY = event.clientY;
+                    lastTouchMove = -Infinity;
+
+                    // カードが指の下から逃げても、同じ指の動きを追えるようにする
+                    grid.setPointerCapture(event.pointerId);
+                },
+                options,
+            );
+
+            grid.addEventListener(
+                "pointermove",
+                (event) => {
+                    if (event.pointerId !== touchId) return;
+
+                    if (!swiped) {
+                        const distance = Math.hypot(
+                            event.clientX - touchStartX,
+                            event.clientY - touchStartY,
+                        );
+
+                        if (distance < 5) return;
+                        swiped = true;
+                    }
+
+                    const now = performance.now();
+                    if (now - lastTouchMove < 45) return;
+
+                    const bounds = grid.getBoundingClientRect();
+                    if (
+                        event.clientX < bounds.left ||
+                        event.clientX > bounds.right ||
+                        event.clientY < bounds.top ||
+                        event.clientY > bounds.bottom
+                    )
+                        return;
+
+                    lastTouchMove = now;
+                    scatter(event.clientX, event.clientY);
+                },
+                options,
+            );
+
+            const finishTouch = (event: PointerEvent) => {
+                if (event.pointerId === touchId) touchId = null;
+            };
+
+            grid.addEventListener("pointerup", finishTouch, options);
+            grid.addEventListener("pointercancel", finishTouch, options);
+            grid.addEventListener("lostpointercapture", finishTouch, options);
+
             grid.addEventListener(
                 "click",
                 (event) => {
-                    if (event.detail) scatter(event.clientX, event.clientY);
+                    // スワイプ直後に発生するクリックで、カードが二重に動くのを防ぐ
+                    if (swiped || !event.detail) return;
+                    scatter(event.clientX, event.clientY);
                 },
                 options,
             );
