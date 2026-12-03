@@ -481,6 +481,10 @@ body:has(.press) .site-header #main-menu {
         justify-content: flex-start;
     }
 
+    .press-fact p {
+        margin-top: 6px;
+    }
+
     .press-kicker,
     .press-strip {
         font-size: 9px
