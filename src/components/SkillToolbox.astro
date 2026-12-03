@@ -236,7 +236,18 @@
                     if (distance < 1) {
                         dx = index % 2 ? -1 : 1;
                         dy = -0.5;
+                    } else {
+                        // カードの幅と高さを基準に、どの辺に近いかを判定する
+                        const horizontal = Math.abs(dx) / box.width;
+                        const vertical = Math.abs(dy) / box.height;
+
+                        if (horizontal > vertical * 1.25) {
+                            dy *= 0.25;
+                        } else if (vertical > horizontal * 1.25) {
+                            dx *= 0.25;
+                        }
                     }
+
                     const length = Math.hypot(dx, dy);
                     const force =
                         Math.max(43, radius * 0.86) *
@@ -412,7 +423,7 @@
                         move(
                             card,
                             frames,
-                            isMouse ? 620 : 820,
+                            400,
                             "cubic-bezier(0.15, 0.52, 0.32, 1)",
                         );
                     }
