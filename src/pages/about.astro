@@ -1612,7 +1612,7 @@ const timeline = [...qualifications].sort((a, b) =>
 
         animation-delay:
             calc(var(--step) * var(--beat)),
-            calc(var(--last-step) * var(--beat) + 1500ms);
+            calc(var(--last-step) * var(--beat) + 1750ms);
     }
 
     @keyframes qualification-travel {
@@ -1707,8 +1707,8 @@ const timeline = [...qualifications].sort((a, b) =>
             qualification-smile-press 300ms ease-out both,
             qualification-fade 230ms ease-out forwards;
         animation-delay:
-            calc(var(--last-step) * var(--beat) + 260ms),
-            calc(var(--last-step) * var(--beat) + 1420ms);
+            calc((var(--last-step) + 1) * var(--beat)),
+            calc(var(--last-step) * var(--beat) + 1750ms);
     }
 
     @keyframes qualification-smile-press {
