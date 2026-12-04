@@ -383,8 +383,9 @@ body:has(.press) .site-header #main-menu {
     padding: clamp(16px, 2.5vw, 42px)
 }
 
-.press-ledger h2 {
-    font-size: clamp(17px, 3vw, 48px)
+.press-ledger h2,
+.press listening-notes h2 {
+    font-size: clamp(17px, 3vw, 48px);
 }
 
 .press-ledger dl>div {

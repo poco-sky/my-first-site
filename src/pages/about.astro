@@ -250,34 +250,45 @@ const timeline = [...qualifications].sort((a, b) =>
                     aria-label="お気に入りの写真。左右にスクロールできます"
                 >
                     {favorites.map((item, index) => (
-                        <button
-                            class="favorite-card"
-                            type="button"
-                            data-favorite={index}
-                            aria-haspopup="dialog"
-                            aria-controls="favorite-dialog"
-                            aria-label={`${item.title}の写真と説明を開く`}
-                        >
-                            <>
-                                <img
-                                    src={item.image}
-                                    alt={item.alt}
-                                    width="600"
-                                    height="750"
-                                    loading="lazy"
-                                />
-                                <span class="card-shade" />
-                                <span class="card-copy">
-                                    <>
+                        <div class="favorite-slot">
+                            <button
+                                class="favorite-card"
+                                type="button"
+                                data-favorite={index}
+                                aria-haspopup="dialog"
+                                aria-controls="favorite-dialog"
+                                aria-label={`${item.title}の写真と説明を開く`}
+                            >
+                                <>
+                                    <img
+                                        src={item.image}
+                                        alt={item.alt}
+                                        width="600"
+                                        height="600"
+                                        loading="lazy"
+                                    />
+
+                                    <span class="card-copy">
                                         <small>{item.category}</small>
                                         <strong>{item.title}</strong>
-                                    </>
-                                </span>
-                                <span class="card-open" aria-hidden="true">
-                                    ↗
-                                </span>
-                            </>
-                        </button>
+                                    </span>
+
+                                    <svg
+                                        class="card-open"
+                                        viewBox="0 0 32 32"
+                                        fill="none"
+                                        stroke="currentColor"
+                                        stroke-width="2.6"
+                                        stroke-linecap="round"
+                                        stroke-linejoin="round"
+                                        aria-hidden="true"
+                                    >
+                                        <path d="M5 26 C11 22 17 14 25 7" />
+                                        <path d="M15 8 Q21 7 26 6 Q25 11 25 17" />
+                                    </svg>
+                                </>
+                            </button>{" "}
+                        </div>
                     ))}
                 </div>
                 <div class="gallery-footer">
@@ -375,10 +386,163 @@ const timeline = [...qualifications].sort((a, b) =>
             };
             prev.addEventListener("click", () => scroll(-1));
             next.addEventListener("click", () => scroll(1));
-            track.addEventListener("scroll", sync, { passive: true });
+            const cards = Array.from(
+                track.querySelectorAll<HTMLButtonElement>(".favorite-card"),
+            );
+            const reducedMotion = window.matchMedia(
+                "(prefers-reduced-motion: reduce)",
+            );
+            const swings = new Map<HTMLButtonElement, Animation>();
+
+            let previousLeft = track.scrollLeft;
+            let lastDirection = 0;
+            const swingCards = (direction: number, reversed: boolean) => {
+                if (reducedMotion.matches) return;
+
+                const viewport = track.getBoundingClientRect();
+
+                cards.forEach((card, index) => {
+                    const slot = card.parentElement;
+                    if (!slot) return;
+
+                    const bounds = slot.getBoundingClientRect();
+                    if (
+                        bounds.right <= viewport.left ||
+                        bounds.left >= viewport.right
+                    ) {
+                        return;
+                    }
+
+                    const previousSwing = swings.get(card);
+
+                    // 同じ方向へ送っている間は、各チェキのひと揺れを最後まで見せる
+                    if (previousSwing && !reversed) return;
+
+                    // 途中で逆向きに送った場合も、今見えている角度から切り返す
+                    const current = getComputedStyle(card).rotate;
+                    const start = current === "none" ? "0deg" : current;
+                    previousSwing?.cancel();
+
+                    const angle = -direction * (2.4 + (index % 3) * 0.55);
+
+                    const swing = card.animate(
+                        [
+                            { rotate: start, offset: 0 },
+                            { rotate: `${angle}deg`, offset: 0.28 },
+                            { rotate: `${-angle * 0.55}deg`, offset: 0.62 },
+                            { rotate: "0deg", offset: 1 },
+                        ],
+                        {
+                            duration: 460 + (index % 3) * 45,
+                            delay: reversed ? 0 : (index % 4) * 22,
+                            easing: "ease-in-out",
+                            fill: "backwards",
+                        },
+                    );
+
+                    swings.set(card, swing);
+                    swing.onfinish = () => {
+                        if (swings.get(card) === swing) swings.delete(card);
+                    };
+                });
+            };
+
+            const touchEvents = new AbortController();
+            const touchOptions = { passive: true, signal: touchEvents.signal };
+            const supportsScrollEnd = "onscrollend" in track;
+
+            let touchScrolling = false;
+            let fingerDown = false;
+            let touchDirection = 0;
+            let settleTimer = 0;
+
+            const finishTouchScroll = () => {
+                if (!touchScrolling || fingerDown) return;
+
+                window.clearTimeout(settleTimer);
+                touchScrolling = false;
+
+                const direction = touchDirection;
+                touchDirection = 0;
+
+                if (direction !== 0) swingCards(direction, false);
+            };
+
+            const waitForSettle = () => {
+                window.clearTimeout(settleTimer);
+                settleTimer = window.setTimeout(finishTouchScroll, 160);
+            };
+
+            const onTrackScroll = () => {
+                sync();
+
+                // scrollend に未対応のブラウザでは、最後の横移動から停止を判定する
+                if (touchScrolling && !fingerDown && !supportsScrollEnd) {
+                    waitForSettle();
+                }
+
+                const left = track.scrollLeft;
+                const delta = left - previousLeft;
+                if (Math.abs(delta) < 2) return;
+                previousLeft = left;
+
+                const direction = Math.sign(delta);
+                const reversed =
+                    lastDirection !== 0 && direction !== lastDirection;
+                lastDirection = direction;
+
+                if (touchScrolling) {
+                    touchDirection = direction;
+                    return;
+                }
+
+                // 矢印ボタン・マウス・キーボードは従来どおり
+                swingCards(direction, reversed);
+            };
+
+            track.addEventListener(
+                "touchstart",
+                () => {
+                    window.clearTimeout(settleTimer);
+                    touchScrolling = true;
+                    fingerDown = true;
+                    touchDirection = 0;
+                    previousLeft = track.scrollLeft;
+                },
+                touchOptions,
+            );
+
+            const onTouchRelease = (event: TouchEvent) => {
+                if (event.touches.length > 0) return;
+                fingerDown = false;
+
+                if (touchDirection === 0) {
+                    // 写真をタップしただけの場合
+                    touchScrolling = false;
+                    return;
+                }
+
+                if (!supportsScrollEnd) waitForSettle();
+            };
+
+            track.addEventListener("touchend", onTouchRelease, touchOptions);
+            track.addEventListener("touchcancel", onTouchRelease, touchOptions);
+            track.addEventListener(
+                "scrollend",
+                finishTouchScroll,
+                touchOptions,
+            );
+            track.addEventListener("scroll", onTrackScroll, { passive: true });
+
             const observer = new ResizeObserver(sync);
             observer.observe(track);
+
             cleanup = () => {
+                touchEvents.abort();
+                window.clearTimeout(settleTimer);
+                track.removeEventListener("scroll", onTrackScroll);
+                for (const swing of swings.values()) swing.cancel();
+                swings.clear();
                 observer.disconnect();
                 if (dialog.open) {
                     dialog.close();
@@ -397,6 +561,98 @@ const timeline = [...qualifications].sort((a, b) =>
             });
             let trigger: HTMLButtonElement | null = null;
             let previousOverflow = "";
+            let printMoving = false;
+
+            function movePrint(card: HTMLButtonElement, opening: boolean) {
+                if (!dialog || printMoving || dialog.open === opening) return;
+
+                const modal = dialog;
+                const root = document.documentElement;
+
+                function changeDialog() {
+                    if (opening) {
+                        previousOverflow = document.body.style.overflow;
+                        document.body.style.overflow = "hidden";
+                        modal.showModal();
+                        modal.querySelector(".dialog-layout")?.scrollTo(0, 0);
+                    } else {
+                        modal.close();
+                    }
+                }
+
+                if (
+                    typeof document.startViewTransition !== "function" ||
+                    matchMedia("(prefers-reduced-motion: reduce)").matches
+                ) {
+                    changeDialog();
+                    return;
+                }
+
+                const parts = [
+                    {
+                        name: "print-paper",
+                        cardPart: card,
+                        modalPart: modal,
+                    },
+                    {
+                        name: "print-photo",
+                        cardPart: card.querySelector<HTMLElement>("img"),
+                        modalPart: modal.querySelector<HTMLElement>(
+                            "#favorite-dialog-image",
+                        ),
+                    },
+                    {
+                        name: "print-caption",
+                        cardPart:
+                            card.querySelector<HTMLElement>(
+                                ".card-copy strong",
+                            ),
+                        modalPart: modal.querySelector<HTMLElement>(
+                            "#favorite-dialog-title",
+                        ),
+                    },
+                ];
+
+                function clearNames() {
+                    for (const { cardPart, modalPart } of parts) {
+                        cardPart?.style.removeProperty("view-transition-name");
+                        modalPart?.style.removeProperty("view-transition-name");
+                    }
+                }
+
+                function nameParts(inModal: boolean) {
+                    clearNames();
+
+                    for (const { name, cardPart, modalPart } of parts) {
+                        const element = inModal ? modalPart : cardPart;
+                        element?.style.setProperty(
+                            "view-transition-name",
+                            name,
+                        );
+                    }
+                }
+
+                printMoving = true;
+                root.setAttribute("data-print-flight", "");
+                nameParts(!opening);
+
+                const transition = document.startViewTransition(() => {
+                    changeDialog();
+                    nameParts(opening);
+                });
+
+                const finish = () => {
+                    clearNames();
+                    root.removeAttribute("data-print-flight");
+                    printMoving = false;
+                };
+
+                transition.finished.then(finish, finish);
+            }
+
+            function returnPrint() {
+                if (trigger) movePrint(trigger, false);
+            }
             track
                 .querySelectorAll<HTMLButtonElement>("[data-favorite]")
                 .forEach((button) =>
@@ -418,37 +674,17 @@ const timeline = [...qualifications].sort((a, b) =>
                         dialog.querySelector(
                             "#favorite-dialog-description",
                         )!.textContent = item.description;
-                        previousOverflow = document.body.style.overflow;
-                        document.body.style.overflow = "hidden";
-                        dialog.showModal();
-
-                        // スマホでは、開くたびに画像がある先頭へ戻す。
-                        if (window.matchMedia("(max-width: 1100px)").matches) {
-                            const layout =
-                                dialog.querySelector<HTMLElement>(
-                                    ".dialog-layout",
-                                );
-
-                            const resetScroll = () => {
-                                if (!dialog.open) return;
-
-                                layout?.scrollTo({
-                                    top: 0,
-                                    left: 0,
-                                    behavior: "instant",
-                                });
-                            };
-
-                            resetScroll();
-
-                            // モーダルが表示された後にも位置を確定する。
-                            requestAnimationFrame(resetScroll);
-                        }
+                        movePrint(button, true);
                     }),
                 );
             dialog
                 .querySelector(".dialog-close")
-                ?.addEventListener("click", () => dialog.close());
+                ?.addEventListener("click", returnPrint);
+
+            dialog.addEventListener("cancel", (event) => {
+                event.preventDefault();
+                returnPrint();
+            });
             dialog.addEventListener("click", (event) => {
                 if (event.target === dialog) {
                     const r = dialog.getBoundingClientRect();
@@ -457,8 +693,9 @@ const timeline = [...qualifications].sort((a, b) =>
                         event.clientX > r.right ||
                         event.clientY < r.top ||
                         event.clientY > r.bottom
-                    )
-                        dialog.close();
+                    ) {
+                        returnPrint();
+                    }
                 }
             });
             dialog.addEventListener("close", () => {
@@ -729,6 +966,8 @@ const timeline = [...qualifications].sort((a, b) =>
     });
 </script>
 <style>
+    @import url("https://fonts.googleapis.com/css2?family=Yusei+Magic&display=swap");
+
     .sora-profile {
         --accent: #4c86c5;
     }
@@ -1759,5 +1998,257 @@ const timeline = [...qualifications].sort((a, b) =>
         .favorites {
             margin-top: 12px;
         }
+    }
+    /* ── Favorites：チェキの一覧 ── */
+
+    #favorites .favorite-track {
+        align-items: flex-start;
+        padding: 8px 5px 16px;
+    }
+
+    #favorites .favorite-card {
+        --print-paper: #faf8f2;
+        --print-ink: #252723;
+
+        box-sizing: border-box;
+        display: block;
+        aspect-ratio: auto;
+        padding: 10px 10px 0;
+        border: 1px solid #d8d5cd;
+        border-radius: 2px;
+        background: var(--print-paper);
+        color: var(--print-ink);
+        box-shadow: 0 2px 5px rgb(0 0 0 / 13%);
+        transform: rotate(-0.8deg);
+        transition:
+            transform 180ms ease,
+            box-shadow 180ms ease;
+    }
+
+    #favorites .favorite-slot:nth-child(even) > .favorite-card {
+        transform: rotate(0.7deg);
+    }
+
+    #favorites .favorite-card:is(:hover, :focus-visible) {
+        transform: translateY(-2px) rotate(0deg);
+        box-shadow: 0 4px 9px rgb(0 0 0 / 19%);
+    }
+
+    #favorites .favorite-card img {
+        display: block;
+        width: 100%;
+        height: auto;
+        aspect-ratio: 1;
+        object-fit: contain;
+        transform: none;
+    }
+
+    #favorites .card-copy {
+        position: static;
+        display: grid;
+        align-content: center;
+        gap: 3px;
+        box-sizing: border-box;
+        min-height: 78px;
+        padding: 10px 30px 14px 4px;
+    }
+
+    #favorites .card-copy small {
+        margin: 0;
+        color: #5b5d56;
+        font-size: 9px;
+        letter-spacing: 0.14em;
+    }
+
+    #favorites .card-copy strong,
+    #favorite-dialog #favorite-dialog-title {
+        font-family: "Yusei Magic", "Noto Sans JP", sans-serif;
+        font-weight: 400;
+        letter-spacing: 0.015em;
+        overflow-wrap: anywhere;
+    }
+
+    #favorites .card-copy strong {
+        font-size: clamp(15px, 1.4vw, 20px);
+        line-height: 1.35;
+    }
+
+    #favorites .card-open {
+        position: absolute;
+        right: 13px;
+        bottom: 19px;
+        width: 24px;
+        height: 24px;
+        color: var(--print-ink);
+    }
+
+    /* ── 詳細：一枚の大きなチェキ ── */
+
+    #favorite-dialog {
+        box-sizing: border-box;
+        width: min(520px, calc(100vw - 32px), 78svh);
+        max-height: none;
+        padding: 0;
+        overflow: visible;
+        border: 1px solid #d8d5cd;
+        border-radius: 2px;
+        background: #faf8f2;
+        color: #252723;
+        box-shadow: 0 16px 60px rgb(0 0 0 / 32%);
+    }
+
+    #favorite-dialog .dialog-layout {
+        box-sizing: border-box;
+        display: block;
+        min-height: 0;
+        max-height: 80svh;
+        padding: 14px;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+    }
+
+    #favorite-dialog .dialog-image-wrap {
+        display: block;
+        background: transparent;
+    }
+
+    #favorite-dialog .dialog-image-wrap img {
+        display: block;
+        width: 100%;
+        height: auto;
+        max-height: none;
+        aspect-ratio: 1;
+        object-fit: contain;
+    }
+
+    #favorite-dialog .dialog-copy {
+        display: block;
+        padding: 16px 8px 12px;
+    }
+
+    #favorite-dialog #favorite-dialog-category {
+        margin: 0 0 5px;
+        color: #5b5d56;
+    }
+
+    #favorite-dialog #favorite-dialog-title {
+        margin: 0 0 12px;
+        color: #252723;
+        font-size: clamp(23px, 3vw, 32px);
+        line-height: 1.35;
+    }
+
+    #favorite-dialog #favorite-dialog-description {
+        margin: 0;
+        color: #353731;
+        line-height: 1.85;
+    }
+
+    #favorite-dialog .dialog-note {
+        display: none;
+    }
+
+    #favorite-dialog .dialog-close {
+        background: #faf8f2;
+        color: #252723;
+        border-color: #c7c4bb;
+    }
+
+    #favorite-dialog .dialog-hint {
+        position: absolute;
+        top: calc(100% + 10px);
+        bottom: auto;
+        left: 0;
+        width: 100%;
+    }
+
+    @media (max-width: 1100px) {
+        #favorites .favorite-card {
+            padding: 8px 8px 0;
+        }
+
+        #favorites .card-copy {
+            min-height: 70px;
+        }
+
+        #favorite-dialog .dialog-layout {
+            padding: 10px;
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        #favorites .favorite-card {
+            transition: none;
+        }
+    }
+    @media (width > 1100px) {
+        #favorite-dialog {
+            width: min(1040px, calc(100vw - 80px));
+        }
+
+        #favorite-dialog .dialog-layout {
+            display: grid;
+            grid-template-columns: min(48%, 60dvh) minmax(0, 1fr);
+            align-items: center;
+            gap: clamp(24px, 3vw, 44px);
+            padding: 18px 28px 18px 18px;
+            max-height: calc(100dvh - 100px);
+            overflow-y: auto;
+        }
+
+        #favorite-dialog .dialog-copy {
+            padding: 32px 12px 24px 0;
+        }
+
+        #favorite-dialog #favorite-dialog-description {
+            margin: 0;
+            font-size: 14px;
+            line-height: 1.85;
+            overflow-wrap: anywhere;
+        }
+    }
+    @media (max-width: 1100px) {
+        #favorites .card-copy strong {
+            font-size: 18px;
+        }
+    }
+    /* 横送りの停止位置とカード幅は、動かない外枠で決める */
+    #favorites .favorite-slot {
+        flex: 0 0 30%;
+        min-width: 230px;
+        scroll-snap-align: start;
+    }
+
+    #favorites .favorite-slot > .favorite-card {
+        width: 100%;
+        min-width: 0;
+        scroll-snap-align: none;
+        transform-origin: 50% 18%;
+    }
+
+    @media (max-width: 1100px) {
+        #favorites .favorite-slot {
+            flex-basis: 78%;
+            min-width: 0;
+        }
+    }
+
+    :global(html[data-print-flight]::view-transition-group(print-paper)),
+    :global(html[data-print-flight]::view-transition-group(print-photo)),
+    :global(html[data-print-flight]::view-transition-group(print-caption)) {
+        animation-duration: 600ms;
+        animation-timing-function: cubic-bezier(0.22, 0.75, 0.25, 1);
+    }
+
+    :global(html[data-print-flight]::view-transition-group(print-paper)) {
+        z-index: 1;
+    }
+
+    :global(html[data-print-flight]::view-transition-group(print-photo)) {
+        z-index: 2;
+    }
+
+    :global(html[data-print-flight]::view-transition-group(print-caption)) {
+        z-index: 3;
     }
 </style>
