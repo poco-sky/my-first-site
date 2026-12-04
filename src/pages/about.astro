@@ -1548,7 +1548,7 @@ const timeline = [...qualifications].sort((a, b) =>
     }
 
     .qualification-section {
-        --beat: 450ms;
+        --beat: 320ms;
     }
 
     .qualification-timeline {
@@ -1612,7 +1612,7 @@ const timeline = [...qualifications].sort((a, b) =>
 
         animation-delay:
             calc(var(--step) * var(--beat)),
-            calc(var(--last-step) * var(--beat) + 1420ms);
+            calc(var(--last-step) * var(--beat) + 1500ms);
     }
 
     @keyframes qualification-travel {
@@ -1697,7 +1697,7 @@ const timeline = [...qualifications].sort((a, b) =>
         height: 100px;
         color: #4c86c5;
         opacity: 0;
-        transform: translateY(-50%) rotate(-12deg);
+        transform: translateY(-50%) rotate(12deg);
         pointer-events: none;
     }
 
@@ -1714,19 +1714,19 @@ const timeline = [...qualifications].sort((a, b) =>
     @keyframes qualification-smile-press {
         0% {
             opacity: 0;
-            transform: translateY(-65%) rotate(-20deg) scale(1.4);
+            transform: translateY(-65%) rotate(20deg) scale(1.4);
         }
         55% {
             opacity: 1;
-            transform: translateY(-48%) rotate(-12deg) scale(0.9);
+            transform: translateY(-48%) rotate(12deg) scale(0.9);
         }
         78% {
             opacity: 1;
-            transform: translateY(-51%) rotate(-12deg) scale(1.04);
+            transform: translateY(-51%) rotate(12deg) scale(1.04);
         }
         100% {
             opacity: 1;
-            transform: translateY(-50%) rotate(-12deg) scale(1);
+            transform: translateY(-50%) rotate(12deg) scale(1);
         }
     }
 

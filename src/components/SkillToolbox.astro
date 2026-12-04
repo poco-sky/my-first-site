@@ -120,6 +120,21 @@
                 if (returning || !motions.size) return;
                 returning = true;
                 resetButton.disabled = true;
+
+                if (!reduced.matches) {
+                    resetButton
+                        .querySelector("svg")
+                        ?.animate(
+                            [
+                                { transform: "rotate(0deg)" },
+                                { transform: "rotate(-360deg)" },
+                            ],
+                            {
+                                duration: 460,
+                                easing: "ease-out",
+                            },
+                        );
+                }
                 for (const card of motions.keys()) {
                     const start = getComputedStyle(card).transform;
                     const motion = move(
