@@ -14,8 +14,9 @@
     stroke="currentColor"
     stroke-width="1.5"
     aria-hidden="true"
-    ><path d="M20.8 13.1A9 9 0 0 1 10.9 3.2 9 9 0 1 0 20.8 13.1Z"></path></svg
   >
+    <path d="M20.8 13.1A9 9 0 0 1 10.9 3.2 9 9 0 1 0 20.8 13.1Z"></path>
+  </svg>
   <svg
     class="theme-sun"
     width="20"
@@ -25,10 +26,10 @@
     stroke="currentColor"
     stroke-width="1.5"
     aria-hidden="true"
-    ><circle cx="12" cy="12" r="4"></circle><path
-      d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"
-    ></path></svg
   >
+    <circle cx="12" cy="12" r="4"></circle>
+    <path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"></path>
+  </svg>
   <span class="theme-label">THEME</span>
 </button>
 <script>
@@ -46,12 +47,58 @@
       ?.setAttribute("content", darkTheme ? "#101112" : "#ffffff");
   };
   document.addEventListener("click", (event) => {
-    if (!(event.target as Element).closest(".theme-toggle")) return;
-    darkTheme = !darkTheme;
-    applyTheme();
-    try {
-      localStorage.setItem("my-site-theme", darkTheme ? "dark" : "light");
-    } catch {}
+    if (!(event.target instanceof Element)) return;
+
+    const button = event.target.closest(".theme-toggle");
+    if (!button) return;
+
+    const root = document.documentElement;
+    if (root.hasAttribute("data-theme-ripple")) return;
+
+    const switchTheme = () => {
+      darkTheme = !darkTheme;
+      applyTheme();
+
+      try {
+        localStorage.setItem("my-site-theme", darkTheme ? "dark" : "light");
+      } catch {}
+    };
+
+    if (
+      typeof document.startViewTransition !== "function" ||
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
+      switchTheme();
+      return;
+    }
+
+    // マウス・タップは押した位置、キーボード操作はボタンの中心から広げる
+    const rect = button.getBoundingClientRect();
+    const x = event.detail === 0 ? rect.left + rect.width / 2 : event.clientX;
+    const y = event.detail === 0 ? rect.top + rect.height / 2 : event.clientY;
+
+    const radius = Math.ceil(
+      Math.hypot(
+        Math.max(x, window.innerWidth - x),
+        Math.max(y, window.innerHeight - y),
+      ),
+    );
+
+    root.style.setProperty("--theme-ripple-x", `${x}px`);
+    root.style.setProperty("--theme-ripple-y", `${y}px`);
+    root.style.setProperty("--theme-ripple-radius", `${radius}px`);
+    root.setAttribute("data-theme-ripple", "");
+
+    const transition = document.startViewTransition(switchTheme);
+
+    const cleanup = () => {
+      root.removeAttribute("data-theme-ripple");
+      root.style.removeProperty("--theme-ripple-x");
+      root.style.removeProperty("--theme-ripple-y");
+      root.style.removeProperty("--theme-ripple-radius");
+    };
+
+    transition.finished.then(cleanup, cleanup);
   });
   document.addEventListener("astro:after-swap", applyTheme);
   document.addEventListener("astro:page-load", applyTheme);
@@ -63,3 +110,32 @@
   });
   applyTheme();
 </script>
+
+<style is:global>
+  html[data-theme-ripple] {
+    view-transition-name: root;
+  }
+
+  html[data-theme-ripple]::view-transition-old(root) {
+    animation: none;
+    mix-blend-mode: normal;
+  }
+
+  html[data-theme-ripple]::view-transition-new(root) {
+    mix-blend-mode: normal;
+    animation: theme-circle-reveal 600ms cubic-bezier(0.22, 0.75, 0.25, 1) both;
+  }
+
+  @keyframes theme-circle-reveal {
+    from {
+      clip-path: circle(0px at var(--theme-ripple-x) var(--theme-ripple-y));
+    }
+
+    to {
+      clip-path: circle(
+        var(--theme-ripple-radius) at var(--theme-ripple-x)
+          var(--theme-ripple-y)
+      );
+    }
+  }
+</style>
