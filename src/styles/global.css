@@ -295,7 +295,7 @@ button:focus-visible {
 #site-shell .footer-brand::after {
     content: ".";
     display: inline-block;
-    width: 0;
+    margin-left: -0.16em;
     color: #4c86c5;
     font-size: 1.5em;
     line-height: 0;
@@ -1258,9 +1258,14 @@ html {
     font-style: normal;
 }
 
+.site-header .wordmark {
+    padding-left: 0;
+}
+
 .site-header .wordmark-dot {
     display: inline-block;
-    width: 0;
+    margin-left: -0.16em;
+    letter-spacing: 0;
     text-align: left;
     color: #4c86c5;
     font-size: 1.5em;
