@@ -269,7 +269,10 @@ const timeline = [...qualifications].sort((a, b) =>
                                     />
 
                                     <span class="card-copy">
-                                        <small>{item.category}</small>
+                                        {item.category.trim().toLowerCase() !==
+                                            "scenery" && (
+                                            <small>{item.category}</small>
+                                        )}
                                         <strong>{item.title}</strong>
                                     </span>
 
@@ -456,6 +459,13 @@ const timeline = [...qualifications].sort((a, b) =>
             let touchDirection = 0;
             let settleTimer = 0;
 
+            let touchHasSwung = false;
+            let lastSampleTime = 0;
+            let peakSpeed = 0;
+
+            // この速さまで減速したら、停止を待たずに揺らす（px / ミリ秒）
+            const swaySpeed = 0.24;
+
             const finishTouchScroll = () => {
                 if (!touchScrolling || fingerDown) return;
 
@@ -465,7 +475,10 @@ const timeline = [...qualifications].sort((a, b) =>
                 const direction = touchDirection;
                 touchDirection = 0;
 
-                if (direction !== 0) swingCards(direction, false);
+                if (direction !== 0 && !touchHasSwung) {
+                    touchHasSwung = true;
+                    swingCards(direction, false);
+                }
             };
 
             const waitForSettle = () => {
@@ -492,7 +505,30 @@ const timeline = [...qualifications].sort((a, b) =>
                 lastDirection = direction;
 
                 if (touchScrolling) {
+                    const now = performance.now();
+                    const elapsed = Math.max(1, now - lastSampleTime);
+                    const speed = Math.abs(delta) / elapsed;
+
+                    // 途中で逆向きに動かしたら、その方向の速さを測り直す
+                    if (touchDirection !== direction) {
+                        peakSpeed = 0;
+                    }
+
                     touchDirection = direction;
+                    lastSampleTime = now;
+                    peakSpeed = Math.max(peakSpeed, speed);
+
+                    // 指を離し、最高速の65%以下まで落ちた止まり際に1回だけ揺らす
+                    if (
+                        !fingerDown &&
+                        !touchHasSwung &&
+                        speed <= swaySpeed &&
+                        speed <= peakSpeed * 0.65
+                    ) {
+                        touchHasSwung = true;
+                        swingCards(direction, false);
+                    }
+
                     return;
                 }
 
@@ -508,6 +544,10 @@ const timeline = [...qualifications].sort((a, b) =>
                     fingerDown = true;
                     touchDirection = 0;
                     previousLeft = track.scrollLeft;
+
+                    touchHasSwung = false;
+                    lastSampleTime = performance.now();
+                    peakSpeed = 0;
                 },
                 touchOptions,
             );
@@ -668,9 +708,13 @@ const timeline = [...qualifications].sort((a, b) =>
                         dialog.querySelector(
                             "#favorite-dialog-title",
                         )!.textContent = item.title;
-                        dialog.querySelector(
+                        const categoryLabel = dialog.querySelector<HTMLElement>(
                             "#favorite-dialog-category",
-                        )!.textContent = item.category;
+                        )!;
+
+                        categoryLabel.textContent = item.category;
+                        categoryLabel.hidden =
+                            item.category.trim().toLowerCase() === "scenery";
                         dialog.querySelector(
                             "#favorite-dialog-description",
                         )!.textContent = item.description;
@@ -2034,14 +2078,16 @@ const timeline = [...qualifications].sort((a, b) =>
         box-shadow: 0 4px 9px rgb(0 0 0 / 19%);
     }
 
-    #favorites .favorite-card img {
-        display: block;
-        width: 100%;
-        height: auto;
-        aspect-ratio: 1;
-        object-fit: contain;
-        transform: none;
-    }
+#favorites .favorite-card img {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1;
+    object-fit: contain;
+    transform: none;
+    scale: 0.93;
+    translate: 0 6px;
+}
 
     #favorites .card-copy {
         position: static;
@@ -2050,7 +2096,7 @@ const timeline = [...qualifications].sort((a, b) =>
         gap: 3px;
         box-sizing: border-box;
         min-height: 78px;
-        padding: 10px 30px 14px 4px;
+        padding: 10px 30px 14px 3.5%;
     }
 
     #favorites .card-copy small {
