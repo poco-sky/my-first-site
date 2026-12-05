@@ -274,21 +274,19 @@ const timeline = [...qualifications].sort((a, b) =>
                                             <small>{item.category}</small>
                                         )}
                                         <strong>{item.title}</strong>
+                                        <span
+                                            class="favorite-tap-hint"
+                                            aria-hidden="true"
+                                        >
+                                            タップして
+                                        </span>
+                                        <span
+                                            class="favorite-click-hint"
+                                            aria-hidden="true"
+                                        >
+                                            クリックして
+                                        </span>
                                     </span>
-
-                                    <svg
-                                        class="card-open"
-                                        viewBox="0 0 32 32"
-                                        fill="none"
-                                        stroke="currentColor"
-                                        stroke-width="2.6"
-                                        stroke-linecap="round"
-                                        stroke-linejoin="round"
-                                        aria-hidden="true"
-                                    >
-                                        <path d="M5 26 C11 22 17 14 25 7" />
-                                        <path d="M15 8 Q21 7 26 6 Q25 11 25 17" />
-                                    </svg>
                                 </>
                             </button>{" "}
                         </div>
@@ -614,8 +612,16 @@ const timeline = [...qualifications].sort((a, b) =>
                         previousOverflow = document.body.style.overflow;
                         document.body.style.overflow = "hidden";
                         modal.showModal();
-                        modal.querySelector(".dialog-layout")?.scrollTo(0, 0);
-                    } else {
+                    }
+
+                    // 開くときも閉じるときも、ウィンドウが表示されている間に戻す
+                    const top = { top: 0, behavior: "instant" } as const;
+                    modal
+                        .querySelector<HTMLElement>(".dialog-layout")
+                        ?.scrollTo(top);
+                    modal.scrollTo(top);
+
+                    if (!opening) {
                         modal.close();
                     }
                 }
@@ -2069,7 +2075,7 @@ const timeline = [...qualifications].sort((a, b) =>
             box-shadow 180ms ease;
     }
 
-    #favorites .favorite-slot:nth-child(even) > .favorite-card {
+    #favorites :where(.favorite-slot:nth-child(even)) > .favorite-card {
         transform: rotate(0.7deg);
     }
 
@@ -2078,16 +2084,16 @@ const timeline = [...qualifications].sort((a, b) =>
         box-shadow: 0 4px 9px rgb(0 0 0 / 19%);
     }
 
-#favorites .favorite-card img {
-    display: block;
-    width: 100%;
-    height: auto;
-    aspect-ratio: 1;
-    object-fit: contain;
-    transform: none;
-    scale: 0.93;
-    translate: 0 6px;
-}
+    #favorites .favorite-card img {
+        display: block;
+        width: 100%;
+        height: auto;
+        aspect-ratio: 1;
+        object-fit: contain;
+        transform: none;
+        scale: 0.93;
+        translate: 0 6px;
+    }
 
     #favorites .card-copy {
         position: static;
@@ -2115,7 +2121,7 @@ const timeline = [...qualifications].sort((a, b) =>
     }
 
     #favorites .card-copy strong {
-        font-size: clamp(15px, 1.4vw, 20px);
+        font-size: clamp(15px, 1.6vw, 20px);
         line-height: 1.35;
     }
 
@@ -2253,9 +2259,87 @@ const timeline = [...qualifications].sort((a, b) =>
             overflow-wrap: anywhere;
         }
     }
+    #favorites .favorite-tap-hint,
+    #favorites .favorite-click-hint {
+        display: none;
+    }
+
+    @media (width > 1100px) {
+        #favorites .card-copy {
+            text-align: center;
+            min-height: 0;
+
+            padding-top: 8px; /* 写真とタイトルの間 */
+            row-gap: 2px; /* タイトルと「クリックして」の間 */
+            padding-bottom: 14px; /* 「クリックして」とチェキの下端の間 */
+            padding-inline: 1px; /* タイトル左右の余白 */
+        }
+
+        #favorites .favorite-click-hint {
+            display: block;
+            color: #625e56;
+            font-family: "Yusei Magic", "Noto Sans JP", sans-serif;
+            font-size: 15px;
+            font-weight: 400;
+            line-height: 1.2;
+            letter-spacing: 0.06em;
+            transform: rotate(-3deg);
+        }
+    }
+
     @media (max-width: 1100px) {
+        #favorites .card-copy {
+            /* 文字の大きさ */
+            --title-size: 18px;
+            --hint-size: 13px;
+
+            /* チェキ内の余白 */
+            --space-above-title: 6px;
+            --space-beside-title: 1px;
+            --space-between-lines: 4px;
+            --space-below-hint: 12px;
+
+            display: grid;
+            grid-template-columns: minmax(0, 1fr);
+            min-height: 0;
+            padding: var(--space-above-title) var(--space-beside-title)
+                var(--space-below-hint);
+            row-gap: var(--space-between-lines);
+            text-align: center;
+        }
+
+        #favorites .card-open {
+            display: none;
+        }
+
         #favorites .card-copy strong {
-            font-size: 18px;
+            font-size: var(--title-size);
+            line-height: 1.25;
+            letter-spacing: 0;
+            white-space: normal;
+            overflow-wrap: anywhere;
+        }
+
+        #favorites .favorite-tap-hint {
+            display: block;
+            color: #625e56;
+            font-family: "Yusei Magic", "Noto Sans JP", sans-serif;
+            font-size: var(--hint-size);
+            font-weight: 400;
+            line-height: 1.2;
+            letter-spacing: 0.06em;
+            transform: rotate(-3deg);
+        }
+    }
+    @media (min-width: 701px) and (max-width: 1100px) {
+        #favorites .card-copy {
+            --title-size: 32px; /* タイトルの文字サイズ */
+            --hint-size: 20px; /* 「タップして」の文字サイズ */
+
+            --space-above-title: 2px; /* 写真とタイトルの間 */
+            --space-beside-title: 1px; /* タイトル左右の余白 */
+            --space-between-lines: 6px; /* タイトルと「タップして」の間 */
+            --space-below-hint: 28px; /* 「タップして」とチェキ下端の間 */
         }
     }
     /* 横送りの停止位置とカード幅は、動かない外枠で決める */
@@ -2296,5 +2380,8 @@ const timeline = [...qualifications].sort((a, b) =>
 
     :global(html[data-print-flight]::view-transition-group(print-caption)) {
         z-index: 3;
+    }
+    #favorite-dialog .dialog-layout {
+        overflow-anchor: none;
     }
 </style>
