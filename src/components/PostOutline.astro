@@ -1,0 +1,273 @@
+---
+import type { MarkdownHeading } from "astro";
+const { headings } = Astro.props as { headings: MarkdownHeading[] };
+---
+
+<post-outline>
+    <div class="outline-stack">
+        <details open>
+            <summary>Contents</summary>
+            <nav aria-label="記事の目次">
+                {headings.map(({ slug, text }) => (
+                    <a href={`#${encodeURIComponent(slug)}`}>{text}</a>
+                ))}
+            </nav>
+        </details>
+
+        <slot />
+    </div>
+</post-outline>
+
+<style>
+    post-outline {
+        display: block;
+        font-family: "Noto Sans", "Noto Sans JP", sans-serif;
+        --outline-ink: #000;
+        --outline-muted: #62676d;
+        --outline-fill: #eef0f2;
+    }
+    :global(html[data-theme="dark"]) post-outline {
+        --outline-ink: #fff;
+        --outline-muted: #adb2b7;
+        --outline-fill: #303438;
+    }
+    .outline-stack > details > summary {
+        font-family: "Noto Sans", sans-serif;
+        font-style: normal;
+        font-weight: 600;
+        cursor: pointer;
+    }
+    nav {
+        display: grid;
+        margin-top: 0.5rem;
+        overflow-y: auto;
+        max-height: 40dvh;
+    }
+    a {
+        display: block;
+        padding: 0.35rem 0.75rem;
+        border-radius: 4px;
+        color: var(--outline-muted);
+        font-size: 0.94rem;
+        line-height: 1.5;
+        text-decoration: none;
+        overflow-wrap: anywhere;
+    }
+    a[data-visible] {
+        background: var(--outline-fill);
+    }
+    a[aria-current="location"] {
+        color: var(--outline-ink);
+        font-weight: 600;
+    }
+    a:hover {
+        text-decoration: underline;
+    }
+    @media (width > 1100px) {
+        :global(#main.post-page:has(post-outline)) {
+            --rail: clamp(185px, 17vw, 245px);
+            --gutter: clamp(32px, 4vw, 68px);
+            box-sizing: border-box;
+            position: relative;
+            max-width: 1420px;
+            padding-inline-end: calc(30px + var(--rail) + var(--gutter));
+        }
+        post-outline {
+            position: absolute;
+            inset: 0 30px 0 auto;
+            width: var(--rail);
+            padding-top: 2.6rem;
+        }
+        .outline-stack {
+            position: sticky;
+            top: var(--outline-offset, 76px);
+            max-height: calc(
+                100dvh - var(--outline-offset, 76px) -
+                    var(--music-bar-clearance, 0px) - 16px
+            );
+            overflow-y: auto;
+        }
+
+        .outline-stack > details {
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 12px;
+        }
+
+        nav {
+            max-height: none;
+        }
+
+        .outline-stack :global(sora-reactions[data-kind="blog"]) {
+            margin: 18px 0 0;
+        }
+        summary {
+            font-size: 1.3rem;
+            list-style: none;
+        }
+
+        summary::-webkit-details-marker {
+            display: none;
+        }
+
+        summary::before {
+            content: "▶";
+            display: inline-block;
+            margin-right: 0.45em;
+            font-size: 0.7em;
+            vertical-align: 0.08em;
+        }
+    }
+    @media (max-width: 1100px) {
+        post-outline details {
+            display: none;
+        }
+    }
+    :global(.post-page .article-body h2) {
+        scroll-margin-top: var(--outline-offset, 76px);
+    }
+</style>
+
+<script>
+    class PostOutline extends HTMLElement {
+        private cleanup?: () => void;
+
+        connectedCallback() {
+            this.cleanup?.();
+            const article =
+                this.closest("main")?.querySelector<HTMLElement>(
+                    ".article-body",
+                );
+            const main = this.closest("main");
+            const details = this.querySelector("details");
+            if (!main || !article || !details) return;
+            const rows = Array.from(
+                this.querySelectorAll<HTMLAnchorElement>("nav a"),
+            ).flatMap((link) => {
+                const heading = document.getElementById(
+                    decodeURIComponent(link.hash.slice(1)),
+                );
+                return heading && article.contains(heading)
+                    ? [{ heading, link }]
+                    : [];
+            });
+            const controller = new AbortController();
+            const options = { signal: controller.signal };
+
+            details.open = true;
+
+            details
+                .querySelector("summary")
+                ?.addEventListener(
+                    "click",
+                    (event) => event.preventDefault(),
+                    options,
+                );
+
+            let frame = 0;
+            const update = () => {
+                frame = 0;
+                const pinned = document.querySelector(
+                    ".site-header nav.is-pinned",
+                );
+                const top =
+                    Math.max(0, pinned?.getBoundingClientRect().bottom ?? 0) +
+                    12;
+                const music =
+                    document.documentElement.dataset.musicActive === "true"
+                        ? parseFloat(
+                              getComputedStyle(
+                                  document.documentElement,
+                              ).getPropertyValue("--music-bar-height"),
+                          ) || 76
+                        : 0;
+                main.style.setProperty("--outline-offset", top + "px");
+                main.style.setProperty("--music-bar-clearance", music + "px");
+                const bottom = innerHeight - music;
+                const starts = rows.map(
+                    ({ heading }) => heading.getBoundingClientRect().top,
+                );
+                const end = article.getBoundingClientRect().bottom;
+                let found = false;
+                rows.forEach(({ link }, index) => {
+                    const visible =
+                        starts[index] < bottom &&
+                        (starts[index + 1] ?? end) > top;
+                    link.toggleAttribute("data-visible", visible);
+                    if (visible && !found) {
+                        link.setAttribute("aria-current", "location");
+                        found = true;
+                    } else {
+                        link.removeAttribute("aria-current");
+                    }
+                });
+            };
+            const schedule = () => {
+                if (!frame) frame = requestAnimationFrame(update);
+            };
+            window.addEventListener("scroll", schedule, {
+                ...options,
+                passive: true,
+            });
+            window.addEventListener("resize", schedule, options);
+            const resize = new ResizeObserver(schedule);
+            resize.observe(article);
+            resize.observe(main);
+            const state = new MutationObserver(schedule);
+            state.observe(document.documentElement, {
+                attributes: true,
+                attributeFilter: ["data-music-active", "style"],
+            });
+            update();
+            this.cleanup = () => {
+                controller.abort();
+                resize.disconnect();
+                state.disconnect();
+                cancelAnimationFrame(frame);
+            };
+        }
+        disconnectedCallback() {
+            this.cleanup?.();
+        }
+    }
+    if (!customElements.get("post-outline"))
+        customElements.define("post-outline", PostOutline);
+</script>
+<style is:global>
+    /* 通常時の記事。タイトル・本文・目次をまとめて内側に寄せる */
+    #site-shell #main.post-page {
+        --article-side-space: clamp(40px, 6vw, 100px);
+
+        box-sizing: border-box;
+        width: 90%;
+        max-width: 1420px;
+        margin-inline: auto;
+        padding-inline: var(--article-side-space);
+    }
+
+    /* スマホ・タブレットの通常時の余白 */
+    @media (max-width: 1100px) {
+        #site-shell #main.post-page {
+            --article-side-space: clamp(16px, 4vw, 32px);
+        }
+    }
+
+    /* 歌詞パネルを開いたら、残った記事エリアを端まで使う */
+    html[data-music-panel="true"] #site-shell #main.post-page {
+        --article-side-space: 0px;
+        max-width: none;
+    }
+
+    /* PCの目次あり記事では、右側に目次の場所を確保する */
+    @media (width > 1100px) {
+        #site-shell #main.post-page:has(post-outline) {
+            padding-inline-end: calc(
+                var(--article-side-space) + var(--rail) + var(--gutter)
+            );
+        }
+
+        #site-shell #main.post-page post-outline {
+            right: var(--article-side-space);
+        }
+    }
+</style>

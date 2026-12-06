@@ -384,3 +384,21 @@ body:has(.press) .site-header .notice-toggle[aria-expanded="true"] {
     background: #4c86c5;
     color: #fff;
 }
+
+@media (max-width: 1100px) {
+
+    /* ベルの下から画面下端まで、お知らせパネルを広げる */
+    .site-header .notice-panel {
+        top: calc(var(--notice-top, 80px) - 1px);
+        bottom: 0;
+        height: auto;
+        max-height: none;
+        border-radius: 0;
+        padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    body:has(.site-header .notice-panel:not([hidden])) blog-scroll-buttons,
+    body:has(.site-header .notice-panel:not([hidden])) article-scroll-top {
+        display: none;
+    }
+}

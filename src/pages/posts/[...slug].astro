@@ -20,10 +20,11 @@ export async function getStaticPaths() {
 }
 
 const { post, previousPost, nextPost } = Astro.props;
-const { Content } = await render(post);
+const { Content, headings } = await render(post);
 ---
 
 <MarkdownPostLayout
+    headings={headings.filter(({ depth }) => depth === 2)}
     frontmatter={post.data}
     postId={post.id}
     previousPost={previousPost}

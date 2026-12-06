@@ -891,6 +891,7 @@ html {
 
 .page-content.post-page>h1 {
     font-family: "Noto Sans JP", sans-serif;
+    font-size: clamp(22px, 2.6vw, 30px);
 }
 
 /* 本文も、その領域いっぱいに揃える */

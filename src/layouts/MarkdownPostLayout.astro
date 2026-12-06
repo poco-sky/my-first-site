@@ -1,8 +1,10 @@
 ---
+import PostOutline from "../components/PostOutline.astro";
 import ContentShare from "../components/ContentShare.astro";
 import Reactions from "../components/Reactions.astro";
 import BaseLayout from "./BaseLayout.astro";
 const {
+  headings = [],
   frontmatter,
   postId,
   previousPost = null,
@@ -12,65 +14,78 @@ const {
 
 <BaseLayout pageTitle={frontmatter.title}>
   <div slot="before-title" class="article-back">
-    <a class="text-link" href="/blog/">← ブログ一覧へ</a>
+    <a class="text-link" href="/blog/">
+      ← ブログ一覧へ
+    </a>
   </div>
-  <p><em>{frontmatter.description}</em></p>
   <p>
-    {
-      frontmatter.pubDate.toLocaleDateString("ja-JP", {
-        year: "numeric",
-        month: "2-digit",
-        day: "2-digit",
-        timeZone: "Asia/Tokyo",
-      })
-    }
+    <em>{frontmatter.description}</em>
   </p>
-  <p>著者: {frontmatter.author}</p>
-  {
-    frontmatter.image && (
-      <img
-        class="post-cover"
-        src={frontmatter.image.url}
-        alt={frontmatter.image.alt}
-      />
-    )
-  }
-
-  <div class="tags">
-    {
-      frontmatter.tags.map((tag: string) => (
-        <p class="tag">
-          <a href={`/blog/?tag=${encodeURIComponent(tag)}`}>{tag}</a>
-        </p>
-      ))
-    }
+  <p>
+    {frontmatter.pubDate.toLocaleDateString("ja-JP", {
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+      timeZone: "Asia/Tokyo",
+    })}
+  </p>
+  <div class="article-byline">
+    <span>著者: {frontmatter.author}</span>
+    <div class="tags">
+      {frontmatter.tags.map((tag: string) => (
+        <a class="tag" href={`/blog/?tag=${encodeURIComponent(tag)}`}>
+          {tag}
+        </a>
+      ))}
+    </div>
   </div>
+  {frontmatter.image && (
+    <img
+      class="post-cover"
+      src={frontmatter.image.url}
+      alt={frontmatter.image.alt}
+    />
+  )}
 
   <article class="article-body">
     <slot />
   </article>
-  <Reactions kind="blog" contentId={postId} />
-  <ContentShare title={frontmatter.title} path={Astro.url.pathname} label="この記事を共有↗" />
+
+  {headings.length > 0 ? (
+    <PostOutline headings={headings}>
+      <Reactions kind="blog" contentId={postId} />
+      <ContentShare
+        title={frontmatter.title}
+        path={Astro.url.pathname}
+        label="この記事を共有↗"
+      />
+    </PostOutline>
+  ) : (
+    <>
+      <Reactions kind="blog" contentId={postId} />
+      <ContentShare
+        title={frontmatter.title}
+        path={Astro.url.pathname}
+        label="この記事を共有↗"
+      />
+    </>
+  )}
 
   <nav
     class="article-navigation article-navigation-bottom"
     aria-label="記事末尾の前後の記事"
   >
-    {
-      previousPost && (
-        <a class="previous-post" href={`/posts/${previousPost.id}/`} rel="prev">
-          ← 前の記事を読む
-        </a>
-      )
-    }
+    {previousPost && (
+      <a class="previous-post" href={`/posts/${previousPost.id}/`} rel="prev">
+        ← 前の記事を読む
+      </a>
+    )}
 
-    {
-      nextPost && (
-        <a class="next-post" href={`/posts/${nextPost.id}/`} rel="next">
-          次の記事を読む →
-        </a>
-      )
-    }
+    {nextPost && (
+      <a class="next-post" href={`/posts/${nextPost.id}/`} rel="next">
+        次の記事を読む →
+      </a>
+    )}
   </nav>
   <article-scroll-top>
     <button type="button" aria-label="記事の一番上へ戻る" hidden>
@@ -85,18 +100,35 @@ const {
     color: var(--link);
   }
 
+  .article-byline {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75em;
+    margin: 1em 0;
+    color: var(--body-text);
+  }
+  .article-byline > span {
+    flex: none;
+  }
   .tags {
     display: flex;
-    flex-wrap: wrap;
+    gap: 0.4em;
+    min-width: 0;
+    overflow-x: auto;
   }
-
   .tag {
-    margin: 0.25em;
-    border: dotted 1px var(--border);
-    border-radius: 0.5em;
-    padding: 0.2em 0.8em;
-    font-size: 1em;
-    background-color: var(--tag-bg);
+    flex: none;
+    padding: 0.12em 0.7em;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    font-size: 0.8em;
+    line-height: 1.5;
+    text-decoration: none;
+    background: var(--tag-bg);
+  }
+  .tag:hover {
+    text-decoration: underline;
   }
   /* 記事内の前後の記事遷移ボタン */
   .article-navigation {
@@ -129,7 +161,7 @@ const {
     margin-left: auto;
   }
 
-  @media (max-width: 1100px) {
+  @media (max-width: 700px) {
     .article-navigation {
       gap: 8px;
     }
