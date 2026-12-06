@@ -9,14 +9,28 @@ const {
   postId,
   previousPost = null,
   nextPost = null,
+  neighborsByTag = {},
 } = Astro.props;
 ---
 
 <BaseLayout pageTitle={frontmatter.title}>
   <div slot="before-title" class="article-back">
-    <a class="text-link" href="/blog/">
+    <a class="text-link" href="/blog/" data-back-to-blog>
       ← ブログ一覧へ
     </a>
+
+    <script is:inline data-astro-rerun>
+      {
+        const link = document.querySelector("[data-back-to-blog]");
+        const tag = new URLSearchParams(window.location.search).get("fromTag");
+
+        if (link && tag) {
+          const url = new URL("/blog/", window.location.origin);
+          url.searchParams.set("tag", tag);
+          link.href = url.href;
+        }
+      }
+    </script>
   </div>
   <p>
     <em>{frontmatter.description}</em>
@@ -74,6 +88,7 @@ const {
   <nav
     class="article-navigation article-navigation-bottom"
     aria-label="記事末尾の前後の記事"
+    data-neighbors-by-tag={JSON.stringify(neighborsByTag)}
   >
     {previousPost && (
       <a class="previous-post" href={`/posts/${previousPost.id}/`} rel="prev">
@@ -87,6 +102,43 @@ const {
       </a>
     )}
   </nav>
+
+  <script is:inline data-astro-rerun>
+    {
+      const nav = document.querySelector("nav[data-neighbors-by-tag]");
+      const tag = new URLSearchParams(window.location.search).get("fromTag");
+
+      if (nav && tag) {
+        const byTag = JSON.parse(nav.dataset.neighborsByTag);
+
+        if (Object.hasOwn(byTag, tag)) {
+          const neighbors = byTag[tag];
+
+          for (const direction of ["prev", "next"]) {
+            const link = nav.querySelector(`a[rel="${direction}"]`);
+            if (!link) continue;
+
+            const id = neighbors[direction];
+
+            if (id === null) {
+              link.remove();
+              continue;
+            }
+
+            const url = new URL(`/posts/${id}/`, window.location.origin);
+            url.searchParams.set("fromTag", tag);
+            link.href = url.href;
+          }
+
+          // そのタグの記事が1件だけなら、ボタン欄の余白も消す
+          if (!nav.querySelector("a")) {
+            nav.style.display = "none";
+          }
+        }
+      }
+    }
+  </script>
+
   <article-scroll-top>
     <button type="button" aria-label="記事の一番上へ戻る" hidden>
       ページTOPへ

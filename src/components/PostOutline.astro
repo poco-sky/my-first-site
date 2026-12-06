@@ -123,7 +123,14 @@ const { headings } = Astro.props as { headings: MarkdownHeading[] };
             display: none;
         }
     }
-    :global(.post-page .article-body h2) {
+    /* 左余白に1emを足すと、折り返した2行目も同じ位置に揃う */
+    nav a[data-outline-subitem] {
+        padding-inline-start: calc(0.75rem + 1em);
+    }
+
+    /* 目次から移動したとき、項目名が固定ヘッダーの下に隠れないようにする */
+    :global(.post-page .article-body h2),
+    :global(.post-page .article-body ol > li[id]) {
         scroll-margin-top: var(--outline-offset, 76px);
     }
 </style>
@@ -141,16 +148,82 @@ const { headings } = Astro.props as { headings: MarkdownHeading[] };
             const main = this.closest("main");
             const details = this.querySelector("details");
             if (!main || !article || !details) return;
-            const rows = Array.from(
-                this.querySelectorAll<HTMLAnchorElement>("nav a"),
-            ).flatMap((link) => {
-                const heading = document.getElementById(
-                    decodeURIComponent(link.hash.slice(1)),
-                );
-                return heading && article.contains(heading)
-                    ? [{ heading, link }]
-                    : [];
+            const nav = details.querySelector("nav");
+            if (!nav) return;
+
+            // 再接続された場合も、小項目を重複して追加しない
+            nav.querySelectorAll("[data-outline-subitem]").forEach((link) => {
+                link.remove();
             });
+
+            const mainLinks = new Map(
+                Array.from(
+                    nav.querySelectorAll<HTMLAnchorElement>("a[href]"),
+                    (link) =>
+                        [decodeURIComponent(link.hash.slice(1)), link] as const,
+                ),
+            );
+
+            const rows: { heading: HTMLElement; link: HTMLAnchorElement }[] =
+                [];
+            let lastLink: HTMLAnchorElement | undefined;
+            let subitemIndex = 0;
+
+            for (const element of article.querySelectorAll<HTMLElement>(
+                "h2, ol > li",
+            )) {
+                if (element.matches("h2")) {
+                    lastLink = mainLinks.get(element.id);
+                    if (lastLink)
+                        rows.push({ heading: element, link: lastLink });
+                    continue;
+                }
+
+                if (!lastLink || !(element instanceof HTMLLIElement)) continue;
+
+                // Markdownでは、空行の有無により太字が li 直下か p の中に入る
+                const paragraph = element.firstElementChild;
+                const container = paragraph?.matches("p") ? paragraph : element;
+                const first = Array.from(container.childNodes).find(
+                    (node) =>
+                        node.nodeType === Node.ELEMENT_NODE ||
+                        node.textContent?.trim(),
+                );
+
+                if (!(first instanceof HTMLElement) || !first.matches("strong"))
+                    continue;
+
+                const title = first.textContent?.trim();
+                const list = element.parentElement;
+                if (!title || !(list instanceof HTMLOListElement)) continue;
+
+                // 「2.」から再開するリストでも、本文と同じ番号を表示する
+                const items = Array.from(list.children).filter(
+                    (child): child is HTMLLIElement =>
+                        child instanceof HTMLLIElement,
+                );
+                const number = list.start + items.indexOf(element);
+
+                if (!element.id) {
+                    let id: string;
+                    do {
+                        id = `outline-item-${++subitemIndex}`;
+                    } while (document.getElementById(id));
+                    element.id = id;
+                }
+
+                // 既存の目次リンクを複製し、Astroのフォント・色・強調CSSも引き継ぐ
+                const link = lastLink.cloneNode(false) as HTMLAnchorElement;
+                link.removeAttribute("aria-current");
+                link.removeAttribute("data-visible");
+                link.dataset.outlineSubitem = "";
+                link.href = `#${encodeURIComponent(element.id)}`;
+                link.textContent = `${number}. ${title}`;
+
+                lastLink.after(link);
+                lastLink = link;
+                rows.push({ heading: element, link });
+            }
             const controller = new AbortController();
             const options = { signal: controller.signal };
 

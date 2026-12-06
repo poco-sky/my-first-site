@@ -7,7 +7,7 @@ const posts = (await getCollection("blog")).sort(
     (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf(),
 );
 // 表示したい順番。順番を変える場合はここを編集
-const tagOrder = ["Memory", "Small talk","Update"];
+const tagOrder = ["Memory", "Small talk", "Update"];
 
 // 実際の記事に使われているタグ
 const existingTags = [...new Set(posts.flatMap((p) => p.data.tags))];
@@ -30,74 +30,67 @@ function getThumbnail(post: (typeof posts)[number]) {
 }
 ---
 
-<BaseLayout pageTitle="Blog"
-    ><nav class="tag-list blog-tags" aria-label="記事のタグ" data-blog-filters>
-    <a
-        href="/blog/"
-        class="is-selected"
-        aria-current="true"
-        data-blog-filter=""
-    >
-        <span class="filter-label">All</span>
-    </a>
+<BaseLayout pageTitle="Blog">
+    <nav class="tag-list blog-tags" aria-label="記事のタグ" data-blog-filters>
+        <a
+            href="/blog/"
+            class="is-selected"
+            aria-current="true"
+            data-blog-filter=""
+        >
+            <span class="filter-label">All</span>
+        </a>
 
-    {
-        tags.map((tag) => (
+        {tags.map((tag) => (
             <a
                 href={`/blog/?tag=${encodeURIComponent(tag)}`}
                 data-blog-filter={tag}
             >
                 <span class="filter-label">{tag}</span>
             </a>
-        ))
-    }
-</nav><ul class="post-list">
-        {
-            posts.map((post) => (
-                <li data-blog-tags={JSON.stringify(post.data.tags)}>
-                    <a
-                        href={`/posts/${post.id}/`}
-                        class:list={{
-                            "post-row": true,
-                            "has-thumbnail": Boolean(getThumbnail(post)),
-                        }}
-                    >
-                        <>
-                            <div class="post-meta">
-                                <time
-                                    datetime={post.data.pubDate.toISOString()}
-                                >
-                                    {post.data.pubDate
-                                        .toISOString()
-                                        .slice(0, 10)
-                                        .replaceAll("-", ".")}
-                                </time>
+        ))}
+    </nav>
+    <ul class="post-list">
+        {posts.map((post) => (
+            <li data-blog-tags={JSON.stringify(post.data.tags)}>
+                <a
+                    href={`/posts/${post.id}/`}
+                    class:list={{
+                        "post-row": true,
+                        "has-thumbnail": Boolean(getThumbnail(post)),
+                    }}
+                >
+                    <>
+                        <div class="post-meta">
+                            <time datetime={post.data.pubDate.toISOString()}>
+                                {post.data.pubDate
+                                    .toISOString()
+                                    .slice(0, 10)
+                                    .replaceAll("-", ".")}
+                            </time>
 
-                                <span class="post-meta-tags">
-                                    {post.data.tags.map((tag) => (
-                                        <span class="post-meta-tag">
-                                            #{tag}
-                                        </span>
-                                    ))}
-                                </span>
-                            </div>
-                            <h2>{post.data.title}</h2>
-                            <p>{post.data.description}</p>
-                            {getThumbnail(post) && (
-                                <img
-                                    class="post-thumbnail"
-                                    src={getThumbnail(post)}
-                                    alt=""
-                                    width="64"
-                                    height="64"
-                                    loading="lazy"
-                                />
-                            )}
-                        </>
-                    </a>
-                </li>
-            ))
-        }
+                            <span class="post-meta-tags">
+                                {post.data.tags.map((tag) => (
+                                    <span class="post-meta-tag">#{tag}</span>
+                                ))}
+                            </span>
+                        </div>
+                        <h2>{post.data.title}</h2>
+                        <p>{post.data.description}</p>
+                        {getThumbnail(post) && (
+                            <img
+                                class="post-thumbnail"
+                                src={getThumbnail(post)}
+                                alt=""
+                                width="64"
+                                height="64"
+                                loading="lazy"
+                            />
+                        )}
+                    </>
+                </a>
+            </li>
+        ))}
     </ul>
     <BlogScrollButtons />
 </BaseLayout>
@@ -131,138 +124,147 @@ function getThumbnail(post: (typeof posts)[number]) {
         let selectedTag = "";
 
         function applyFilter(tag: string, updateUrl: boolean) {
-    // アニメーションの長さ（ミリ秒）
-    const duration = 350;
+            // アニメーションの長さ（ミリ秒）
+            const duration = 350;
 
-    // 初回表示・動きを減らす設定ではアニメーションしない
-    const animate =
-        updateUrl &&
-        !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+            // 初回表示・動きを減らす設定ではアニメーションしない
+            const animate =
+                updateUrl &&
+                !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-    // 切り替え前の表示位置を記録
-    const previousPositions = new Map<HTMLElement, DOMRect>();
+            // 切り替え前の表示位置を記録
+            const previousPositions = new Map<HTMLElement, DOMRect>();
 
-    posts.forEach(({ element }) => {
-        if (!element.hidden) {
-            previousPositions.set(
-                element,
-                element.getBoundingClientRect(),
-            );
-        }
+            posts.forEach(({ element }) => {
+                if (!element.hidden) {
+                    previousPositions.set(
+                        element,
+                        element.getBoundingClientRect(),
+                    );
+                }
 
-        // 素早く切り替えた場合は、前の動きを止める
-        element.getAnimations().forEach((animation) => {
-            animation.cancel();
-        });
-    });
+                // 素早く切り替えた場合は、前の動きを止める
+                element.getAnimations().forEach((animation) => {
+                    animation.cancel();
+                });
+            });
 
-    // 存在しないタグならAll
-    selectedTag = links.some(
-        (link) => link.dataset.blogFilter === tag,
-    )
-        ? tag
-        : "";
+            // 存在しないタグならAll
+            selectedTag = links.some((link) => link.dataset.blogFilter === tag)
+                ? tag
+                : "";
 
-    // 選択中のボタンを更新
-    links.forEach((link) => {
-        const selected = link.dataset.blogFilter === selectedTag;
+            // 選択中のボタンを更新
+            links.forEach((link) => {
+                const selected = link.dataset.blogFilter === selectedTag;
 
-        link.classList.toggle("is-selected", selected);
+                link.classList.toggle("is-selected", selected);
 
-        if (selected) {
-            link.setAttribute("aria-current", "true");
-        } else {
-            link.removeAttribute("aria-current");
-        }
-    });
+                if (selected) {
+                    link.setAttribute("aria-current", "true");
+                } else {
+                    link.removeAttribute("aria-current");
+                }
+            });
 
-    // 記事の表示・非表示を切り替える
-    posts.forEach(({ element, tags }) => {
-        element.hidden =
-            selectedTag !== "" && !tags.includes(selectedTag);
-    });
+            // 記事の表示と、記事から戻るときのタグを更新する
+            posts.forEach(({ element, tags }) => {
+                element.hidden =
+                    selectedTag !== "" && !tags.includes(selectedTag);
 
-    if (animate) {
-        // アニメーションを始める前に、全記事の移動先を計測
-        const movements = posts
-            .filter(({ element }) => !element.hidden)
-            .map(({ element }) => ({
-                element,
-                before: previousPositions.get(element),
-                after: element.getBoundingClientRect(),
-            }));
+                const link =
+                    element.querySelector<HTMLAnchorElement>("a.post-row");
+                if (!link) return;
 
-        movements.forEach(({ element, before, after }) => {
-            if (before) {
-                // 残る記事：元の位置から新しい位置へ移動
-                const x = before.left - after.left;
-                const y = before.top - after.top;
+                const url = new URL(link.href);
 
-                if (Math.abs(x) < 1 && Math.abs(y) < 1) return;
+                if (selectedTag) {
+                    url.searchParams.set("fromTag", selectedTag);
+                } else {
+                    url.searchParams.delete("fromTag");
+                }
 
-                element.animate(
-                    [
-                        {
-                            transform: `translate(${x}px, ${y}px)`,
-                        },
-                        {
-                            transform: "translate(0, 0)",
-                        },
-                    ],
-                    {
-                        duration,
-                        easing: "cubic-bezier(0.22, 1, 0.36, 1)",
-                    },
-                );
-            } else {
-                // 新しく表示する記事：少し下からふわっと表示
-                element.animate(
-                    [
-                        {
-                            opacity: 0,
-                            transform: "translateY(14px)",
-                        },
-                        {
-                            opacity: 1,
-                            transform: "translateY(0)",
-                        },
-                    ],
-                    {
-                        duration,
-                        easing: "ease-out",
-                    },
-                );
+                link.href = url.href;
+            });
+
+            if (animate) {
+                // アニメーションを始める前に、全記事の移動先を計測
+                const movements = posts
+                    .filter(({ element }) => !element.hidden)
+                    .map(({ element }) => ({
+                        element,
+                        before: previousPositions.get(element),
+                        after: element.getBoundingClientRect(),
+                    }));
+
+                movements.forEach(({ element, before, after }) => {
+                    if (before) {
+                        // 残る記事：元の位置から新しい位置へ移動
+                        const x = before.left - after.left;
+                        const y = before.top - after.top;
+
+                        if (Math.abs(x) < 1 && Math.abs(y) < 1) return;
+
+                        element.animate(
+                            [
+                                {
+                                    transform: `translate(${x}px, ${y}px)`,
+                                },
+                                {
+                                    transform: "translate(0, 0)",
+                                },
+                            ],
+                            {
+                                duration,
+                                easing: "cubic-bezier(0.22, 1, 0.36, 1)",
+                            },
+                        );
+                    } else {
+                        // 新しく表示する記事：少し下からふわっと表示
+                        element.animate(
+                            [
+                                {
+                                    opacity: 0,
+                                    transform: "translateY(14px)",
+                                },
+                                {
+                                    opacity: 1,
+                                    transform: "translateY(0)",
+                                },
+                            ],
+                            {
+                                duration,
+                                easing: "ease-out",
+                            },
+                        );
+                    }
+                });
             }
-        });
-    }
 
-    if (updateUrl) {
-        const url = new URL(window.location.href);
+            if (updateUrl) {
+                const url = new URL(window.location.href);
 
-        if (selectedTag) {
-            url.searchParams.set("tag", selectedTag);
-        } else {
-            url.searchParams.delete("tag");
+                if (selectedTag) {
+                    url.searchParams.set("tag", selectedTag);
+                } else {
+                    url.searchParams.delete("tag");
+                }
+
+                window.history.replaceState(window.history.state, "", url);
+            }
+
+            document.dispatchEvent(new CustomEvent("blog:filter"));
         }
-
-        window.history.replaceState(
-            window.history.state,
-            "",
-            url,
-        );
-    }
-
-    document.dispatchEvent(new CustomEvent("blog:filter"));
-}
 
         filters.addEventListener(
             "click",
             (event) => {
                 if (!(event.target instanceof Element)) return;
 
-                const link = event.target.closest<HTMLAnchorElement>(
-                    "[data-blog-filter]",
-                );
+                const link =
+                    event.target.closest<HTMLAnchorElement>(
+                        "[data-blog-filter]",
+                    );
 
                 if (!link || !filters.contains(link)) return;
 
@@ -282,10 +284,7 @@ function getThumbnail(post: (typeof posts)[number]) {
                 const clickedTag = link.dataset.blogFilter || "";
 
                 // 選択中のタグをもう一度押すとAllへ
-                applyFilter(
-                    clickedTag === selectedTag ? "" : clickedTag,
-                    true,
-                );
+                applyFilter(clickedTag === selectedTag ? "" : clickedTag, true);
             },
             { signal },
         );
@@ -328,6 +327,6 @@ function getThumbnail(post: (typeof posts)[number]) {
         }
     }
     .post-list > li[hidden] {
-    display: none;
-}
+        display: none;
+    }
 </style>

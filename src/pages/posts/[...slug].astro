@@ -9,17 +9,46 @@ export async function getStaticPaths() {
             a.id.localeCompare(b.id),
     );
 
-    return posts.map((post, index) => ({
-        params: { slug: post.id },
-        props: {
-            post,
-            previousPost: posts[index - 1] ?? null,
-            nextPost: posts[index + 1] ?? null,
-        },
-    }));
+    // タグごとに、記事IDを既存の並び順でまとめる
+    const idsByTag = new Map<string, string[]>();
+
+    for (const post of posts) {
+        for (const tag of new Set(post.data.tags)) {
+            const ids = idsByTag.get(tag) ?? [];
+            ids.push(post.id);
+            idsByTag.set(tag, ids);
+        }
+    }
+
+    return posts.map((post, index) => {
+        const neighborsByTag = Object.fromEntries(
+            post.data.tags.map((tag) => {
+                const ids = idsByTag.get(tag)!;
+                const position = ids.indexOf(post.id);
+
+                return [
+                    tag,
+                    {
+                        prev: ids[position - 1] ?? null,
+                        next: ids[position + 1] ?? null,
+                    },
+                ];
+            }),
+        );
+
+        return {
+            params: { slug: post.id },
+            props: {
+                post,
+                previousPost: posts[index - 1] ?? null,
+                nextPost: posts[index + 1] ?? null,
+                neighborsByTag,
+            },
+        };
+    });
 }
 
-const { post, previousPost, nextPost } = Astro.props;
+const { post, previousPost, nextPost, neighborsByTag } = Astro.props;
 const { Content, headings } = await render(post);
 ---
 
@@ -29,6 +58,7 @@ const { Content, headings } = await render(post);
     postId={post.id}
     previousPost={previousPost}
     nextPost={nextPost}
+    neighborsByTag={neighborsByTag}
 >
     <Content />
 </MarkdownPostLayout>
