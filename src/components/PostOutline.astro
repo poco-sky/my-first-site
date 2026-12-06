@@ -342,5 +342,9 @@ const { headings } = Astro.props as { headings: MarkdownHeading[] };
         #site-shell #main.post-page post-outline {
             right: var(--article-side-space);
         }
+
+        #site-shell #main.post-page:has(post-outline) > .shared-socials {
+            width: calc(100% + var(--gutter) + var(--rail));
+        }
     }
 </style>
