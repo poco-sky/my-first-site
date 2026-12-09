@@ -892,6 +892,7 @@ html {
 .page-content.post-page>h1 {
     font-family: "Noto Sans JP", sans-serif;
     font-size: clamp(22px, 2.6vw, 30px);
+    font-weight: 600;
 }
 
 /* 本文も、その領域いっぱいに揃える */
@@ -907,10 +908,10 @@ html {
 
 /* 記事の1枚目と本文中の画像を同じ幅にする */
 .post-cover,
-.article-body img {
+.article-body img:not(.related-icon) {
     display: block;
     width: 100%;
-    max-width: 740px;
+    max-width: 500px;
     height: auto;
     margin: 24px auto;
 }
@@ -932,7 +933,7 @@ html {
     width: 195px;
     height: 115px;
     object-fit: cover;
-    border-radius: 3px;
+    border-radius: 8px;
 }
 
 @media (max-width: 1100px) {
@@ -941,8 +942,8 @@ html {
     }
 
     .post-thumbnail {
-        width: 96px;
-        height: 60px;
+        width: 106px;
+        height: 76px;
     }
 }
 
@@ -1381,5 +1382,315 @@ html[data-theme="dark"] .post-page .article-body {
 
 /* サイト全体で、フォーカス時の輪郭を「Sora.」のドットと同じ青にする */
 :focus-visible {
-    outline-color: #4c86c5 !important;
+    outline-color: transparent !important;
+}
+
+.post-page .article-body h2 {
+    font-weight: 600;
+}
+
+/* 記事冒頭のサムネイルと本文中の画像 */
+.post-page .post-cover,
+.post-page .article-body img:not(.related-icon) {
+    box-sizing: border-box;
+    border: 1px solid #000;
+    border-radius: 8px;
+}
+
+html[data-theme="dark"] .post-page .post-cover,
+html[data-theme="dark"] .post-page .article-body img:not(.related-icon) {
+    border-color: #fff;
+}
+
+/* ブログ本文に埋め込んだInstagram・Xの投稿 */
+.post-page .article-body .social-embed {
+    width: 100%;
+    max-width: 350px;
+    /* 投稿の大きさはここで調整 */
+    margin: 24px auto;
+}
+
+/* 公式の埋め込みが生成された後も本文幅に収める */
+.post-page .article-body .social-embed> :is(.instagram-media, .twitter-tweet) {
+    box-sizing: border-box;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    margin-inline: auto !important;
+}
+
+
+.post-page .article-body .article-mv {
+    display: block;
+    width: 100%;
+    max-width: 320px;
+    aspect-ratio: 16 / 9;
+    height: auto;
+    margin: 10px 0 14px;
+    padding: 0;
+    border: 0;
+    border-radius: 6px;
+}
+
+/* 歌詞パネルやContentsを除いた、記事本文の幅を基準にする */
+.post-page .article-body {
+    container: blog-article / inline-size;
+}
+
+/* 基本は「MV → 紹介文」の縦並び */
+.post-page .song-review {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+    gap: 12px;
+}
+
+.post-page .song-review .article-mv {
+    display: block;
+    width: 100%;
+    max-width: 320px;
+    height: auto;
+    aspect-ratio: 16 / 9;
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+
+.post-page .song-review-copy {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.post-page .song-review-copy>p {
+    margin: 0;
+}
+
+.post-page .song-review-copy>p+p {
+    margin-top: 0.75em;
+}
+
+@media (width > 1100px) {
+    .post-page .song-review {
+        --mv-width: 420px;
+        /* PCでのMVの最大幅 */
+        grid-template-columns: minmax(0, 1fr);
+        row-gap: 16px;
+        /* MVと紹介文の間隔 */
+    }
+
+    .post-page .song-review>.article-mv {
+        width: 100%;
+        max-width: var(--mv-width);
+        justify-self: center;
+    }
+}
+
+@media (max-width: 1100px) {
+
+    /* 曲紹介のリストだけ、通常の本文と左右の端を揃える */
+    .post-page .article-body ol:has(> li > .song-review) {
+        padding-inline-start: 0;
+        list-style-position: inside;
+    }
+
+    /* 曲名が段落になっている場合も、番号と曲名を同じ行に並べる */
+    .post-page .article-body li:has(> .song-review)>p:first-child {
+        display: inline;
+    }
+
+    /* 曲名とMVの間に余白を確保する */
+    .post-page .article-body li>.song-review {
+        margin-block-start: 12px;
+    }
+
+    /* MVを紹介文と同じ横幅で表示する */
+    .post-page .song-review>.article-mv {
+        width: 100%;
+        max-width: none;
+    }
+}
+
+@media (width > 1100px) {
+
+    /* 曲名の番号を、通常の本文の左端に揃える */
+    .post-page .article-body ol:has(> li > .song-review) {
+        padding-inline-start: 0;
+        list-style-position: inside;
+    }
+
+    /* 番号と太字の曲名を同じ行に並べる */
+    .post-page .article-body li:has(> .song-review)>p:first-child {
+        display: inline;
+    }
+
+    /* MVと紹介文だけ、曲名の番号より少し内側に置く */
+    .post-page .article-body li>.song-review {
+        margin-inline-start: 1.5em;
+        margin-block-start: 12px;
+    }
+}
+
+@media (width > 1100px) {
+
+    /* 曲の詳細を開いている間は、曲紹介リストを本文と同じ幅にする */
+    html[data-music-panel="true"] .article-body ol:has(> li > .song-review) {
+        margin-inline: 0;
+        padding-inline: 0;
+        list-style-position: inside;
+    }
+
+    /* 通常時の曲紹介用インデントを外し、MVと説明文を縦に並べる */
+    html[data-music-panel="true"] .article-body li>.song-review {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        width: auto;
+        max-width: none;
+        margin-inline: 0;
+        padding-inline: 0;
+        row-gap: 1rem;
+    }
+
+    /* MVだけを本文の中央に配置する */
+    html[data-music-panel="true"] .article-body .song-review>.article-mv {
+        display: block;
+        justify-self: center;
+        width: 100%;
+        max-width: var(--mv-width);
+        height: auto;
+        aspect-ratio: 16 / 9;
+        margin-inline: 0;
+    }
+}
+
+/* PCのブログ記事は、服の詳細ページと同じ高さのヘッダーで始める */
+@media (width > 1100px) {
+    #site-shell:has(#main.post-page .article-body) .site-header {
+        position: relative;
+        display: block;
+        height: 56px;
+        min-height: 56px;
+        padding: 0;
+        background: var(--page-bg);
+    }
+
+    #site-shell:has(#main.post-page .article-body) .site-header .wordmark,
+    #site-shell:has(#main.post-page .article-body) .site-header .menu-toggle {
+        display: none;
+    }
+
+    #site-shell:has(#main.post-page .article-body) .navigation-anchor {
+        height: 56px;
+        min-height: 56px;
+        margin: 0;
+    }
+}
+
+.related-links {
+    display: grid;
+    gap: 10px;
+    margin-block: 32px;
+    font-family: "Noto Sans JP", sans-serif;
+}
+
+/* 記事本文の画像用CSSがSpotifyアイコンを拡大するのを防ぐ */
+.article-body .related-card>.related-icon {
+    width: 48px;
+    height: 48px;
+    margin: 0;
+    object-fit: contain;
+}
+
+.related-links>h2 {
+    margin: 0 0 2px;
+    color: var(--text);
+    font-size: 18px;
+    font-weight: 600;
+    line-height: 1.5;
+}
+
+.related-card {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    min-width: 0;
+    padding: 16px 20px;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    background: var(--page-bg);
+    color: var(--text);
+    text-decoration: none;
+}
+
+.related-card:hover {
+    background: var(--surface-hover);
+}
+
+.related-card:focus-visible {
+    outline: 2px solid #4c86c5;
+    outline-offset: 2px;
+}
+
+.related-icon {
+    flex: none;
+    width: 48px;
+    height: 48px;
+    object-fit: contain;
+    border-radius: 8px;
+}
+
+.related-copy {
+    flex: 1;
+    display: grid;
+    gap: 3px;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.related-copy strong {
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 1.5;
+}
+
+.related-url {
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.related-arrow {
+    flex: none;
+    font-size: 20px;
+    line-height: 1;
+}
+
+/* ブログ記事の関連リンク：白テーマ */
+.post-page .related-links .related-card,
+.post-page .related-links .related-copy strong,
+.post-page .related-links .related-arrow {
+    color: #000;
+}
+
+/* URLの文字色 */
+.post-page .related-links .related-url {
+    color: #666;
+}
+
+/* ブログ記事の関連リンク：黒テーマ */
+html[data-theme="dark"] .post-page .related-links .related-card,
+html[data-theme="dark"] .post-page .related-links .related-copy strong,
+html[data-theme="dark"] .post-page .related-links .related-url,
+html[data-theme="dark"] .post-page .related-links .related-arrow {
+    color: #fff;
+}
+
+@media (max-width: 1100px) {
+    .related-card {
+        gap: 10px;
+        padding: 12px;
+    }
+
+    .related-image {
+        width: clamp(60px, 16vw, 96px);
+    }
 }

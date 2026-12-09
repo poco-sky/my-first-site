@@ -15,10 +15,19 @@ const {
   music = false,
   fashion = false,
   fashionDetail = false,
+  shareBrand = "",
 } = Astro.props;
 
-const shareTitle = "IN THE SKY";
-const shareDescription = "Sora's collection of POCO DI TINI, music and blog.";
+let shareTitle = "IN THE SKY";
+let shareDescription = "Sora's collection of POCO DI TINI, music and blog.";
+
+if (isPostPage) {
+  shareTitle = "Blog | IN THE SKY";
+  shareDescription = pageTitle;
+} else if (fashionDetail) {
+  shareTitle = "Fashion | IN THE SKY";
+  shareDescription = shareBrand ? `${pageTitle} (${shareBrand})` : pageTitle;
+}
 
 const canonicalUrl = new URL(Astro.url.pathname, Astro.site!);
 const shareImageUrl = new URL("/images/ogp.jpg", Astro.site!);

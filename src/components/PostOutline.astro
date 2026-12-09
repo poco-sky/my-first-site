@@ -76,26 +76,56 @@ const { headings } = Astro.props as { headings: MarkdownHeading[] };
             position: absolute;
             inset: 0 30px 0 auto;
             width: var(--rail);
-            padding-top: 2.6rem;
+            padding-top: 0rem;
         }
         .outline-stack {
             position: sticky;
             top: var(--outline-offset, 76px);
+            display: flex;
+            flex-direction: column;
+            box-sizing: border-box;
             max-height: calc(
                 100dvh - var(--outline-offset, 76px) -
-                    var(--music-bar-clearance, 0px) - 16px
+                    var(--music-bar-clearance, 0px) - 24px
             );
-            overflow-y: auto;
         }
 
+        /* リアクション・共有・TOPボタンの高さを確保 */
+        .outline-stack > :global(.article-share-row),
+        .outline-stack > :global(sora-reactions) {
+            flex: 0 0 auto;
+        }
+
+        /* リアクションと共有ボタンは、表示に必要な高さを確保する */
+        .outline-stack > :global(*) {
+            flex: 0 0 auto;
+        }
+
+        /* 長い目次は、ボタンの上に収まる高さでスクロールする */
         .outline-stack > details {
+            flex: 0 1 auto;
+            min-height: 0;
+             max-height: 62dvh; /* Contentsの最大の高さ */
+            overflow-y: auto;
+            overscroll-behavior-y: contain;
             border: 1px solid var(--border);
-            border-radius: 12px;
-            padding: 12px;
+            border-radius: 8px;
+            padding: 0 12px 12px;
         }
 
-        nav {
+        /* 項目をスクロールしても「▶ Contents」は枠の上端に残す */
+        .outline-stack > details > summary {
+            position: sticky;
+            top: 0;
+            z-index: 1;
+            padding-block: 12px 6px;
+            background-color: var(--page-bg);
+        }
+
+        .outline-stack > details > nav {
             max-height: none;
+            overflow: visible;
+            margin-top: 0.125rem;
         }
 
         .outline-stack :global(sora-reactions[data-kind="blog"]) {
@@ -130,7 +160,8 @@ const { headings } = Astro.props as { headings: MarkdownHeading[] };
 
     /* 目次から移動したとき、項目名が固定ヘッダーの下に隠れないようにする */
     :global(.post-page .article-body h2),
-    :global(.post-page .article-body ol > li[id]) {
+    :global(.post-page .article-body ol > li[id]),
+    :global(.post-page #related-links-title) {
         scroll-margin-top: var(--outline-offset, 76px);
     }
 </style>
@@ -224,6 +255,15 @@ const { headings } = Astro.props as { headings: MarkdownHeading[] };
                 lastLink = link;
                 rows.push({ heading: element, link });
             }
+            const relatedHeading = main.querySelector<HTMLElement>(
+                ".related-links > #related-links-title",
+            );
+            const relatedLink = mainLinks.get("related-links-title");
+
+            if (relatedHeading && relatedLink) {
+                rows.push({ heading: relatedHeading, link: relatedLink });
+            }
+
             const controller = new AbortController();
             const options = { signal: controller.signal };
 
@@ -260,7 +300,9 @@ const { headings } = Astro.props as { headings: MarkdownHeading[] };
                 const starts = rows.map(
                     ({ heading }) => heading.getBoundingClientRect().top,
                 );
-                const end = article.getBoundingClientRect().bottom;
+                const end = (
+                    relatedHeading?.parentElement ?? article
+                ).getBoundingClientRect().bottom;
                 let found = false;
                 rows.forEach(({ link }, index) => {
                     const visible =
@@ -274,6 +316,51 @@ const { headings } = Astro.props as { headings: MarkdownHeading[] };
                         link.removeAttribute("aria-current");
                     }
                 });
+
+                // PCで、Contentsの枠内にスクロールが生じているときだけ追従する
+                if (
+                    !window.matchMedia("(width > 1100px)").matches ||
+                    details.scrollHeight <= details.clientHeight
+                )
+                    return;
+
+                const highlighted =
+                    nav.querySelectorAll<HTMLAnchorElement>("a[data-visible]");
+                if (highlighted.length === 0) return;
+
+                const first = highlighted[0].getBoundingClientRect();
+                const last =
+                    highlighted[highlighted.length - 1].getBoundingClientRect();
+
+                // 固定表示される「▶ Contents」の下が、項目の見える範囲
+                const frameTop =
+                    details.getBoundingClientRect().top + details.clientTop;
+                const summary = details.querySelector("summary");
+                const visibleTop = Math.max(
+                    frameTop,
+                    summary?.getBoundingClientRect().bottom ?? frameTop,
+                );
+                const visibleBottom = frameTop + details.clientHeight;
+                const availableHeight = visibleBottom - visibleTop;
+                if (availableHeight <= 0) return;
+
+                // 記事の最後の項目が表示範囲に入ったら、目次の下余白まで見せる
+                const lastHighlighted = highlighted[highlighted.length - 1];
+                if (lastHighlighted === nav.lastElementChild) {
+                    details.scrollTop =
+                        details.scrollHeight - details.clientHeight;
+                    return;
+                }
+
+                // 全項目が収まらない場合は、現在地を示す先頭の項目を優先する
+                if (
+                    last.bottom - first.top > availableHeight ||
+                    first.top < visibleTop
+                ) {
+                    details.scrollTop += first.top - visibleTop;
+                } else if (last.bottom > visibleBottom) {
+                    details.scrollTop += last.bottom - visibleBottom;
+                }
             };
             const schedule = () => {
                 if (!frame) frame = requestAnimationFrame(update);

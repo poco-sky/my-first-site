@@ -14,9 +14,17 @@ const blog = defineCollection({
         author: z.string(),
         image: z.object({
             url: z.string(),
-            alt: z.string()
+            alt: z.string(),
+            showInArticle: z.boolean().default(true),
         }).optional(),
-        tags: z.array(z.string())
+        tags: z.array(z.string()),
+        relatedLinks: z.array(
+            z.object({
+                title: z.string().trim().min(1),
+                url: z.string().url().regex(/^https?:\/\//i),
+                image: z.string().trim().min(1).optional(),
+            }),
+        ).default([]),
     })
 });
 // コレクションを登録するため、collections オブジェクトをエクスポートする

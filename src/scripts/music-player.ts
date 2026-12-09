@@ -255,10 +255,10 @@ class SoraMusicPlayer extends HTMLElement {
             image.src = this.active.cover;
             image.alt = `${this.active.title}のジャケット`;
         }
-        const sharePath = `/music/?${new URLSearchParams({ track: this.active.id, genre: this.active.genre })}`;
+        const sharePath = `/music/${encodeURIComponent(this.active.id)}/`;
         this.querySelectorAll<HTMLElement>('content-share[data-music-share]').forEach(share => {
             share.dataset.sharePath = sharePath;
-            share.dataset.shareTitle = `${this.active!.title} | IN THE SKY`;
+            share.dataset.shareTitle = "Music | IN THE SKY";
             share.querySelector<HTMLButtonElement>('button')!.disabled = false;
         });
         this.text('.bar-title', this.active.title);

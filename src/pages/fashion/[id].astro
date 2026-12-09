@@ -21,6 +21,7 @@ const { Content } = await render(item);
 <BaseLayout
     pageTitle={item.data.title}
     description={item.data.description}
+    shareBrand={item.data.brand}
     fashionDetail
 >
     <article class="fashion-detail">
@@ -133,8 +134,7 @@ const { Content } = await render(item);
         const button = event.target.closest<HTMLButtonElement>(
             "[data-fashion-photo]",
         );
-        if (!button || !window.matchMedia("(width > 1100px)").matches)
-            return;
+        if (!button || !window.matchMedia("(width > 1100px)").matches) return;
 
         const media = button.closest(".fashion-media");
         const gallery = media?.querySelector<HTMLElement>(".fashion-gallery");

@@ -1,7 +1,7 @@
 ---
 title: 'サイトのホーム画面を刷新'
 pubDate: 2026-11-30
-description: 'ホーム画面を見るだけで各ページの掲載物が閲覧可能に．'
+description: 'ホーム画面で各ページの掲載が閲覧可能に'
 author: 'Sora'
 image:
     url: '/images/home2.png'

@@ -1,0 +1,61 @@
+---
+import { tracks } from "../../data/music";
+
+export function getStaticPaths() {
+    return tracks.map((track) => ({
+        params: { id: track.id },
+        props: {
+            title: track.title,
+            genre: track.genre,
+        },
+    }));
+}
+
+const { title, genre } = Astro.props;
+const id = Astro.params.id!;
+
+const shareTitle = "Music | IN THE SKY";
+
+const shareDescription =
+    genre === "Live audio"
+        ? title
+        : `${title} (${genre})`;
+
+const shareImageUrl = new URL("/images/ogp.jpg", Astro.site!);
+const canonicalUrl = new URL(Astro.url.pathname, Astro.site!);
+
+const destination = `/music/?${new URLSearchParams({
+    track: id,
+    genre,
+})}`;
+---
+
+<!doctype html>
+<html lang="ja">
+    <head>
+        <meta charset="UTF-8" />
+        <meta
+            name="viewport"
+            content="width=device-width, initial-scale=1"
+        />
+
+        <title>{shareTitle}</title>
+
+        <meta name="description" content={shareDescription} />
+
+        <meta property="og:type" content="website" />
+        <meta property="og:title" content={shareTitle} />
+        <meta property="og:description" content={shareDescription} />
+        <meta property="og:image" content={shareImageUrl.href} />
+        <meta property="og:url" content={canonicalUrl.href} />
+        <meta property="og:site_name" content="IN THE SKY" />
+
+        <script is:inline define:vars={{ destination }}>
+            window.location.replace(destination);
+        </script>
+    </head>
+
+    <body>
+        <a href={destination}>Musicページを開く</a>
+    </body>
+</html>

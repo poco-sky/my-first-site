@@ -1,7 +1,7 @@
 ---
 title: '釣りをするには寒いと感じる季節になってしまった'
 pubDate: 2026-12-02
-description: '今年は私史上，一番魚釣りをした年でした．'
+description: '今年は史上，一番魚釣りをした年でした'
 author: 'Sora'
 image:
     url: '/images/アジつかみ.jpg'

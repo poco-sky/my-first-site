@@ -371,6 +371,13 @@ body:has(.press) .site-header #main-menu {
     margin-top: 8px
 }
 
+@media (max-width: 1100px) {
+    .press-stories h3 {
+        font-size: 15px;
+        font-weight: 600;
+    }
+}
+
 .press-bottom {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -550,7 +557,9 @@ body:has(.press) .site-header .notice-unread-bubble {
     display: grid;
     grid-template-columns: clamp(76px, 22vw, 290px) minmax(0, 1fr);
     align-items: center;
-    gap: 8px clamp(14px, 3vw, 56px);
+    column-gap: clamp(14px, 3vw, 56px);
+    row-gap: 0px;
+    /* PC：紹介文と View All の間隔 */
     /* .press-profile 内 */
     padding: clamp(12px, 1.5vw, 24px) 0 clamp(8px, 1vw, 16px);
 }
@@ -593,10 +602,30 @@ body:has(.press) .site-header .notice-unread-bubble {
     text-underline-offset: 0.2em;
 }
 
-.press-profile .press-all {
-    grid-column: 2;
-    justify-self: end;
-    margin: 0
+@media (width > 1100px) {
+    .press-profile {
+        /* 左余白｜フグ｜間隔｜紹介文｜右余白 */
+        grid-template-columns:
+            minmax(0, 0.7fr) clamp(76px, 22vw, 290px) clamp(14px, 3vw, 56px) minmax(0, 56em) minmax(0, 1fr);
+        column-gap: 0;
+    }
+
+    .press-profile>.press-portrait {
+        grid-column: 2;
+        grid-row: 1;
+    }
+
+    .press-profile>.press-bio {
+        grid-column: 4;
+        grid-row: 1;
+        min-width: 0;
+    }
+
+    .press-profile>.press-all {
+        grid-column: 1 / -1;
+        grid-row: 2;
+        justify-self: end;
+    }
 }
 
 .press-fashion {
@@ -610,8 +639,10 @@ body:has(.press) .site-header .notice-unread-bubble {
 
 @media(max-width: 1100px) {
     .press-profile {
-        align-items: start
-    }
+    align-items: start;
+    row-gap: 0px; /* スマホ：紹介文と View All の間隔 */
+    column-gap: 6px; /* フグと紹介文の横の間隔 */
+}
 
     .press-portrait {
         aspect-ratio: 1;

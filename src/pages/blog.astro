@@ -319,13 +319,25 @@ function getThumbnail(post: (typeof posts)[number]) {
 
     .post-meta-tag {
         font-size: 12px;
-        color: var(--link);
+        color: #4c86c5;
     }
     @media (max-width: 1100px) {
         .post-list .post-row h2 {
-            font-size: 18px;
+            font-size: 14px;
+            font-weight: 600;
+            line-height: 1.4;
         }
     }
+
+    .post-list .post-thumbnail {
+        box-sizing: border-box;
+        border: 1px solid #000;
+    }
+
+    :global(html[data-theme="dark"]) .post-list .post-thumbnail {
+        border-color: #fff;
+    }
+
     .post-list > li[hidden] {
         display: none;
     }

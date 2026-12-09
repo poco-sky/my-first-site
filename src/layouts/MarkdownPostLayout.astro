@@ -11,8 +11,19 @@ const {
   nextPost = null,
   neighborsByTag = {},
 } = Astro.props;
+
+const outlineHeadings = [...headings];
+
+if (frontmatter.relatedLinks?.length > 0) {
+  outlineHeadings.push({
+    depth: 2,
+    slug: "related-links-title",
+    text: "関連リンク",
+  });
+}
 ---
 
+---
 <BaseLayout pageTitle={frontmatter.title}>
   <div slot="before-title" class="article-back">
     <a class="text-link" href="/blog/" data-back-to-blog>
@@ -53,7 +64,7 @@ const {
       ))}
     </div>
   </div>
-  {frontmatter.image && (
+  {frontmatter.image && frontmatter.image.showInArticle !== false && (
     <img
       class="post-cover"
       src={frontmatter.image.url}
@@ -65,14 +76,133 @@ const {
     <slot />
   </article>
 
-  {headings.length > 0 ? (
-    <PostOutline headings={headings}>
+  <script>
+    const social = window as Window & {
+      instgrm?: { Embeds: { process(): void } };
+      twttr?: { widgets: { load(element: HTMLElement): void } };
+    };
+
+    const scripts = new Map<string, Promise<void>>();
+
+    function loadScript(src: string) {
+      const existing = scripts.get(src);
+      if (existing) return existing;
+
+      const loaded = new Promise<void>((resolve, reject) => {
+        const script = document.createElement("script");
+        script.src = src;
+        script.async = true;
+        script.onload = () => resolve();
+        script.onerror = () => {
+          scripts.delete(src);
+          script.remove();
+          reject();
+        };
+        document.head.append(script);
+      });
+
+      scripts.set(src, loaded);
+      return loaded;
+    }
+
+    function renderSocialPosts() {
+      const article = document.querySelector<HTMLElement>(
+        ".post-page .article-body",
+      );
+      if (!article) return;
+
+      if (article.querySelector("blockquote.instagram-media")) {
+        loadScript("https://www.instagram.com/embed.js")
+          .then(() => {
+            if (article.isConnected) social.instgrm?.Embeds.process();
+          })
+          .catch(() => {
+            /* 読み込めない場合は元投稿へのリンクを表示 */
+          });
+      }
+
+      const tweets = article.querySelectorAll<HTMLElement>(
+        "blockquote.twitter-tweet",
+      );
+
+      if (article.querySelector("blockquote.twitter-tweet")) {
+        loadScript("https://platform.twitter.com/widgets.js")
+          .then(() => {
+            if (article.isConnected) social.twttr?.widgets.load(article);
+          })
+          .catch(() => {
+            /* 読み込めない場合は元投稿へのリンクを表示 */
+          });
+      }
+    }
+
+    document.addEventListener("astro:page-load", renderSocialPosts);
+  </script>
+
+  {frontmatter.relatedLinks?.length > 0 && (
+    <section class="related-links" aria-labelledby="related-links-title">
+      <h2 id="related-links-title">関連リンク</h2>
+
+      {frontmatter.relatedLinks.map(
+        (link: { title: string; url: string; image?: string }) => (
+          <a class="related-card" href={link.url}>
+            {link.image && (
+              <img
+                class="related-icon"
+                src={link.image}
+                alt=""
+                width="48"
+                height="48"
+                loading="lazy"
+              />
+            )}
+
+            <span class="related-copy">
+              <strong>{link.title}</strong>
+              <span class="related-url">{link.url}</span>
+            </span>
+
+            <span class="related-arrow" aria-hidden="true">
+              ↗
+            </span>
+          </a>
+        ),
+      )}
+    </section>
+  )}
+
+  {outlineHeadings.length > 0 ? (
+    <PostOutline headings={outlineHeadings}>
       <Reactions kind="blog" contentId={postId} />
-      <ContentShare
-        title={frontmatter.title}
-        path={Astro.url.pathname}
-        label="この記事を共有↗"
-      />
+
+      <div class="article-share-row">
+        <ContentShare
+          title={frontmatter.title}
+          path={Astro.url.pathname}
+          label="この記事を共有↗"
+        />
+
+        <a
+          class="article-top-circle"
+          href="#top"
+          aria-label="ページの一番上へ戻る"
+          title="ページTOPへ"
+        >
+          <svg
+            width="28"
+            height="28"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M5 15L12 8L19 15" />
+          </svg>
+        </a>
+      </div>
     </PostOutline>
   ) : (
     <>
@@ -145,7 +275,6 @@ const {
     </button>
   </article-scroll-top>
 </BaseLayout>
-
 <style>
   /* 記事内のタグのスタイル */
   a {
@@ -228,7 +357,25 @@ const {
     margin-bottom: 0;
   }
   .article-back {
-    margin-bottom: 28px;
+    margin-bottom: 16px;
+  }
+
+  /* 戻るリンクと、著者横のジャンルボタンの文字色 */
+  .article-back > a[data-back-to-blog],
+  .tags > a.tag {
+    color: #4c86c5;
+  }
+
+  /* 「← ブログ一覧へ」の下線も文字と同じ青にする */
+  .article-back > a[data-back-to-blog] {
+    font-weight: 600;
+    text-decoration-line: none;
+  }
+
+  .article-back > a[data-back-to-blog]:hover {
+    text-decoration-line: underline;
+    text-decoration-color: currentColor;
+    text-decoration-thickness: 1px;
   }
   article-scroll-top button {
     position: fixed;
@@ -253,6 +400,58 @@ const {
 
   article-scroll-top button[hidden] {
     display: none;
+  }
+
+  /* スマホでは新しいTOPボタンを非表示 */
+  .article-top-circle {
+    display: none;
+  }
+
+  @media (width > 1100px) {
+    /* PCでは従来の画面下のページTOPボタンを非表示 */
+    article-scroll-top {
+      display: none;
+    }
+
+    /* 共有ボタンとTOPボタンを横並びにする */
+    .article-share-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 12px;
+      width: 100%;
+      flex-shrink: 0;
+    }
+
+    .article-share-row :global(content-share) {
+      margin: 0;
+    }
+
+    /* 丸いTOPボタン */
+    .article-top-circle {
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      width: 60px; /* 丸いボタンの直径 */
+      height: 60px;
+      border: 1.5px solid var(--border);
+      border-radius: 50%;
+      background: var(--page-bg);
+      color: var(--text);
+      text-decoration: none;
+      cursor: pointer;
+      transition: background-color 0.2s ease;
+    }
+
+    .article-top-circle:hover {
+      background: var(--surface-hover);
+    }
+
+    .article-top-circle:focus-visible {
+      outline: 2px solid #4c86c5;
+      outline-offset: 3px;
+    }
   }
 
   article-scroll-top button:hover {

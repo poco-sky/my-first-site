@@ -1,7 +1,7 @@
 ---
 title: '【第1回】セ〇キンクイズ！'
 pubDate: 2026-11-15
-description: 'セ〇キンを知らなくても回答できるほぼダジャレのクイズです．'
+description: 'セ〇キンを知らずとも回答できるダジャレのクイズです'
 author: 'Sora'
 
 tags: ["Small talk"]
