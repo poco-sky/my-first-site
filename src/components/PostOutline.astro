@@ -84,7 +84,7 @@ const { headings } = Astro.props as { headings: MarkdownHeading[] };
             display: flex;
             flex-direction: column;
             box-sizing: border-box;
-            max-height: calc(
+            height: calc(
                 100dvh - var(--outline-offset, 76px) -
                     var(--music-bar-clearance, 0px) - 24px
             );
@@ -105,7 +105,7 @@ const { headings } = Astro.props as { headings: MarkdownHeading[] };
         .outline-stack > details {
             flex: 0 1 auto;
             min-height: 0;
-             max-height: 62dvh; /* Contentsの最大の高さ */
+            max-height: 62dvh; /* Contentsの最大の高さ */
             overflow-y: auto;
             overscroll-behavior-y: contain;
             border: 1px solid var(--border);

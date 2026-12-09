@@ -413,15 +413,19 @@ if (frontmatter.relatedLinks?.length > 0) {
       display: none;
     }
 
-    /* 共有ボタンとTOPボタンを横並びにする */
     .article-share-row {
       display: flex;
-      align-items: center;
+      align-items: flex-start;
       justify-content: space-between;
       gap: 8px;
       margin-top: 12px;
       width: 100%;
-      flex-shrink: 0;
+      min-height: 38px;
+      flex: 1 0 38px !important;
+    }
+
+    .article-share-row .article-top-circle {
+      align-self: flex-end;
     }
 
     .article-share-row :global(content-share) {
