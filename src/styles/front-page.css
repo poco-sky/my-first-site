@@ -267,10 +267,15 @@ body:has(.press) .site-header #main-menu {
     animation: press-spin 22s linear infinite paused
 }
 
+/* 再生中のみジャケットを回転させる */
 .press-group button[aria-pressed=true] img {
     animation-play-state: running;
+}
+
+/* 再生中・一時停止中のジャケットを青線で囲む */
+.press-group button[data-current] img {
     outline: 2px solid #4c86c5;
-    outline-offset: 7px
+    outline-offset: 7px;
 }
 
 .press-group .press-track-title {
