@@ -195,6 +195,11 @@ const { headings } = Astro.props as { headings: MarkdownHeading[] };
             font-weight: 600;
             cursor: pointer;
         }
+        .mobile-outline-toggle[aria-expanded="true"] {
+            font-size: 28px;
+            line-height: 1;
+        }
+
         post-outline details {
             position: fixed;
             z-index: 21;
