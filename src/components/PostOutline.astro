@@ -166,7 +166,7 @@ const { headings } = Astro.props as { headings: MarkdownHeading[] };
 
     @media (max-width: 1100px) {
         post-outline {
-            --toggle-top: min(var(--mobile-outline-y, 6rem), 35dvh);
+            --toggle-top: min(var(--mobile-outline-y, 6rem), 35lvh);
             --panel-top: calc(var(--toggle-top) + 48px);
         }
         post-outline[data-mobile-open] > .mobile-outline-backdrop {
@@ -212,7 +212,7 @@ const { headings } = Astro.props as { headings: MarkdownHeading[] };
             --top-button-bottom: 40px;
 
             max-height: calc(
-                100dvh - var(--panel-top) - var(--top-button-bottom) -
+                100lvh - var(--panel-top) - var(--top-button-bottom) -
                     env(safe-area-inset-bottom, 0px) -
                     var(--top-button-height) - var(--toc-top-button-gap)
             );
