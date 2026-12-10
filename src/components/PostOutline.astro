@@ -4,8 +4,18 @@ const { headings } = Astro.props as { headings: MarkdownHeading[] };
 ---
 
 <post-outline>
+    <button
+        type="button"
+        class="mobile-outline-toggle"
+        aria-expanded="false"
+        aria-controls="article-contents"
+        aria-label="目次を開く"
+        hidden
+    >
+        目次
+    </button>
     <div class="outline-stack">
-        <details open>
+        <details id="article-contents" open>
             <summary>Contents</summary>
             <nav aria-label="記事の目次">
                 {headings.map(({ slug, text }) => (
@@ -148,9 +158,77 @@ const { headings } = Astro.props as { headings: MarkdownHeading[] };
             vertical-align: 0.08em;
         }
     }
+    .mobile-outline-toggle {
+        display: none;
+    }
+
     @media (max-width: 1100px) {
+        post-outline {
+            --toggle-top: min(var(--mobile-outline-y, 6rem), 35dvh);
+            --panel-top: calc(var(--toggle-top) + 48px);
+        }
+        .mobile-outline-toggle:not([hidden]) {
+            display: block;
+            position: fixed;
+            top: var(--toggle-top);
+            right: 0;
+            z-index: 9;
+            height: 44px;
+            min-width: 64px;
+            padding-inline: 14px max(14px, env(safe-area-inset-right));
+            border: 1px solid var(--border);
+            border-right: 0;
+            border-radius: 22px 0 0 22px;
+            background: var(--page-bg);
+            color: var(--text);
+            font: inherit;
+            font-weight: 600;
+            cursor: pointer;
+        }
         post-outline details {
+            position: fixed;
+            z-index: 9;
+            top: var(--panel-top);
+            right: 0;
+            box-sizing: border-box;
+            width: 80vw;
+            max-height: calc(
+                100dvh - var(--panel-top) - var(--music-bar-clearance, 0px) -
+                    env(safe-area-inset-bottom) - 8px
+            );
+            overflow-y: auto;
+            overscroll-behavior: contain;
+            padding: 12px max(12px, env(safe-area-inset-right)) 16px 12px;
+            border: 1px solid var(--border);
+            border-radius: 12px 0 0 12px;
+            background: var(--page-bg);
+            box-shadow: -4px 6px 18px #0002;
+            transform: translateX(105%);
+            visibility: hidden;
+            transition:
+                transform 240ms ease,
+                visibility 0s 240ms;
+        }
+        post-outline[data-mobile-open] details {
+            visibility: visible;
+            transform: translateX(0);
+            transition-delay: 0s;
+        }
+        .outline-stack > details > summary {
+            list-style: none;
+            cursor: default;
+        }
+        summary::-webkit-details-marker {
             display: none;
+        }
+        details nav {
+            max-height: none;
+            overflow: visible;
+        }
+    }
+    @media (prefers-reduced-motion: reduce) {
+        post-outline details {
+            transition: none;
         }
     }
     /* 左余白に1emを足すと、折り返した2行目も同じ位置に揃う */
@@ -267,6 +345,76 @@ const { headings } = Astro.props as { headings: MarkdownHeading[] };
             const controller = new AbortController();
             const options = { signal: controller.signal };
 
+            const toggle = this.querySelector<HTMLButtonElement>(
+                ".mobile-outline-toggle",
+            );
+            const back = main.querySelector<HTMLElement>("[data-back-to-blog]");
+            const mobile = matchMedia("(max-width: 1100px)");
+            if (toggle && back) {
+                const setOpen = (open: boolean) => {
+                    this.toggleAttribute("data-mobile-open", open);
+                    details.inert = mobile.matches && !open;
+                    toggle.setAttribute("aria-expanded", String(open));
+                    toggle.setAttribute(
+                        "aria-label",
+                        open ? "目次を閉じる" : "目次を開く",
+                    );
+                    toggle.textContent = open ? "×" : "目次";
+                };
+                const positionToggle = () => {
+                    if (!mobile.matches || !this.isConnected) return;
+                    const rect = back.getBoundingClientRect();
+                    const top = Math.max(
+                        0,
+                        rect.top + window.scrollY + rect.height / 2 - 22,
+                    );
+                    this.style.setProperty("--mobile-outline-y", top + "px");
+                };
+                const reset = () => {
+                    toggle.hidden = !mobile.matches;
+                    setOpen(false);
+                    positionToggle();
+                };
+                reset();
+                window.addEventListener("resize", positionToggle, options);
+                window.addEventListener("load", positionToggle, options);
+                document.fonts.ready.then(positionToggle);
+                mobile.addEventListener("change", reset, options);
+                toggle.addEventListener(
+                    "click",
+                    () => {
+                        setOpen(!this.hasAttribute("data-mobile-open"));
+                    },
+                    options,
+                );
+                nav.addEventListener(
+                    "click",
+                    (event) => {
+                        if (
+                            mobile.matches &&
+                            event.target instanceof Element &&
+                            event.target.closest("a")
+                        ) {
+                            toggle.focus({ preventScroll: true });
+                            setOpen(false);
+                        }
+                    },
+                    options,
+                );
+                document.addEventListener(
+                    "keydown",
+                    (event) => {
+                        if (
+                            event.key === "Escape" &&
+                            this.hasAttribute("data-mobile-open")
+                        ) {
+                            setOpen(false);
+                            toggle.focus({ preventScroll: true });
+                        }
+                    },
+                    options,
+                );
+            }
             details.open = true;
 
             details
