@@ -207,9 +207,14 @@ const { headings } = Astro.props as { headings: MarkdownHeading[] };
             right: 0;
             box-sizing: border-box;
             width: 80vw;
+            --toc-top-button-gap: 16px;
+            --top-button-height: 40px;
+            --top-button-bottom: 40px;
+
             max-height: calc(
-                100dvh - var(--panel-top) - var(--music-bar-clearance, 0px) -
-                    env(safe-area-inset-bottom) - 8px
+                100dvh - var(--panel-top) - var(--top-button-bottom) -
+                    env(safe-area-inset-bottom, 0px) -
+                    var(--top-button-height) - var(--toc-top-button-gap)
             );
             overflow-y: auto;
             overscroll-behavior: contain;
@@ -224,6 +229,11 @@ const { headings } = Astro.props as { headings: MarkdownHeading[] };
                 transform 240ms ease,
                 visibility 0s 240ms;
         }
+
+        :global(html[data-music-active="true"]) post-outline details {
+            --top-button-bottom: calc(var(--music-bar-height, 76px) + 24px);
+        }
+
         post-outline[data-mobile-open] details {
             visibility: visible;
             transform: translateX(0);
