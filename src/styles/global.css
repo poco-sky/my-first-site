@@ -800,6 +800,12 @@ html {
     z-index: 10;
 }
 
+@media (max-width: 1100px) {
+    #site-shell:has(#main.post-page) .site-header:has(.menu-toggle[aria-expanded="true"]) {
+        z-index: 22;
+    }
+}
+
 .navigation-anchor {
     width: 100%;
     min-height: 32px;
