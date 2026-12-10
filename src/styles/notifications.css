@@ -401,4 +401,9 @@ body:has(.press) .site-header .notice-toggle[aria-expanded="true"] {
     body:has(.site-header .notice-panel:not([hidden])) article-scroll-top {
         display: none;
     }
+
+    /* お知らせを開いている間は、目次ボタン・Contents・透明なタップ領域を隠す */
+    body:has(.site-header .notice-panel:not([hidden])) post-outline :is(.mobile-outline-toggle, .outline-stack > details, .mobile-outline-backdrop) {
+        display: none !important;
+    }
 }
