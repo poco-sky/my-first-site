@@ -167,12 +167,6 @@ import BaseLayout from "../layouts/BaseLayout.astro";
         background: var(--404-button-hover-bg) !important;
     }
     @media (width > 1100px) {
-        /* 404ページのお知らせボタンを丸い枠線で囲む */
-        :global(body:has(.not-found-hero) .site-header .notice-toggle) {
-            --notice-ring-color: #d9d9d9; /* 枠線の色 */
-            border: 1px solid var(--notice-ring-color);
-            border-radius: 50%;
-        }
 
         /* 黒テーマでは白い枠線 */
         :global(

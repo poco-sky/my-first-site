@@ -1369,6 +1369,12 @@ sora-music-player[data-playing="true"] .icon-pause {
     color: var(--playing-blue);
 }
 
+/* 再生中・一時停止中の曲はタイトル全体の再生色を優先する */
+.music-grid .music-card:not(.is-current) .record-title .music-search-hit {
+    color: #4c86c5;
+    background-color: #dceeff;
+}
+
 /* 選択中の曲だけ、タイトルの左に4本のメーターを表示 */
 .record-meter {
     display: none;

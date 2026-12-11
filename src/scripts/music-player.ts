@@ -4,6 +4,43 @@ import { shuffledIds } from './music-queue';
 
 let playerOwner: SoraMusicPlayer | undefined;
 
+// 検索用に正規化した文字位置を、元の曲名の位置に戻して表示する。
+function highlightMusicTitle(label: HTMLElement, title: string, query: string) {
+    if (!query) {
+        if (label.childElementCount) label.textContent = title;
+        return;
+    }
+
+    const normalized = normalizeMusicSearch(title);
+    const offsets: { start: number; end: number }[] = [];
+    const segmenter = new Intl.Segmenter('ja', { granularity: 'grapheme' });
+    for (const { segment, index } of segmenter.segment(title)) {
+        const length = normalizeMusicSearch(segment).length;
+        for (let i = 0; i < length; i++) {
+            offsets.push({ start: index, end: index + segment.length });
+        }
+    }
+
+    const fragment = document.createDocumentFragment();
+    let cursor = 0;
+    let from = 0;
+    while (from < normalized.length) {
+        const match = normalized.indexOf(query, from);
+        if (match < 0) break;
+        const start = offsets[match].start;
+        const end = offsets[match + query.length - 1].end;
+        const hit = document.createElement('span');
+        hit.className = 'music-search-hit';
+        hit.textContent = title.slice(start, end);
+        fragment.append(title.slice(cursor, start), hit);
+        cursor = end;
+        from = match + query.length;
+        while (from < offsets.length && offsets[from].start < cursor) from++;
+    }
+    fragment.append(title.slice(cursor));
+    label.replaceChildren(fragment);
+}
+
 // ひとつのaudio要素を全ページで共有する。再生位置がUIと回転の唯一の基準。
 class SoraMusicPlayer extends HTMLElement {
     private initialized = false;
@@ -593,12 +630,18 @@ class SoraMusicPlayer extends HTMLElement {
         }
     }
     private filter() {
+        const query = normalizeMusicSearch(this.searchQuery);
         const cards = document.querySelectorAll<HTMLElement>('[data-track-card]');
         let count = 0;
         cards.forEach(card => {
             const track = this.tracks.find(item => item.id === card.dataset.trackCard);
             card.hidden = card.dataset.trackGenre !== this.genre || !track || !matchesMusicTitle(track.title, this.searchQuery);
-            if (!card.hidden) count++;
+            if (card.hidden || !track) return;
+            count++;
+
+            // メーターは残し、Music一覧の曲名だけを更新する。
+            const label = card.querySelector<HTMLElement>('.record-title > span:not(.record-meter)');
+            if (label) highlightMusicTitle(label, track.title, query);
         });
         const input = document.querySelector<HTMLInputElement>('[data-music-search]');
         if (input && input.value !== this.searchQuery) input.value = this.searchQuery;
