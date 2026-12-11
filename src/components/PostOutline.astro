@@ -167,7 +167,7 @@ const { headings } = Astro.props as { headings: MarkdownHeading[] };
     @media (max-width: 1100px) {
         post-outline {
             --toggle-top: min(var(--mobile-outline-y, 6rem), 35lvh);
-            --panel-top: calc(var(--toggle-top) + 48px);
+            --panel-top: var(--toggle-top);
         }
         post-outline[data-mobile-open] > .mobile-outline-backdrop {
             display: block;
@@ -182,7 +182,7 @@ const { headings } = Astro.props as { headings: MarkdownHeading[] };
             position: fixed;
             top: var(--toggle-top);
             right: 0;
-            z-index: 21;
+            z-index: 22;
             height: 44px;
             min-width: 64px;
             padding-inline: 14px max(14px, env(safe-area-inset-right));
@@ -198,6 +198,12 @@ const { headings } = Astro.props as { headings: MarkdownHeading[] };
         .mobile-outline-toggle[aria-expanded="true"] {
             font-size: 28px;
             line-height: 1;
+            background: transparent;
+            border: none;
+            border-radius: 0;
+            box-shadow: none;
+            color: var(--text);
+            transform: translateY(5px);
         }
 
         post-outline details {
@@ -207,14 +213,11 @@ const { headings } = Astro.props as { headings: MarkdownHeading[] };
             right: 0;
             box-sizing: border-box;
             width: 80vw;
-            --toc-top-button-gap: 16px;
-            --top-button-height: 40px;
-            --top-button-bottom: 40px;
+            --toc-bottom-gap: 30px;
 
             max-height: calc(
-                100lvh - var(--panel-top) - var(--top-button-bottom) -
-                    env(safe-area-inset-bottom, 0px) -
-                    var(--top-button-height) - var(--toc-top-button-gap)
+                100lvh - var(--panel-top) - var(--music-bar-clearance, 0px) -
+                    env(safe-area-inset-bottom, 0px) - var(--toc-bottom-gap)
             );
             overflow-y: auto;
             overscroll-behavior: contain;
@@ -228,10 +231,6 @@ const { headings } = Astro.props as { headings: MarkdownHeading[] };
             transition:
                 transform 240ms ease,
                 visibility 0s 240ms;
-        }
-
-        :global(html[data-music-active="true"]) post-outline details {
-            --top-button-bottom: calc(var(--music-bar-height, 76px) + 24px);
         }
 
         post-outline[data-mobile-open] details {
@@ -416,7 +415,12 @@ const { headings } = Astro.props as { headings: MarkdownHeading[] };
                 toggle.addEventListener(
                     "click",
                     () => {
-                        setOpen(!this.hasAttribute("data-mobile-open"));
+                        const open = !this.hasAttribute("data-mobile-open");
+                        setOpen(open);
+
+                        if (open) {
+                            schedule();
+                        }
                     },
                     options,
                 );
@@ -508,9 +512,10 @@ const { headings } = Astro.props as { headings: MarkdownHeading[] };
                     }
                 });
 
-                // PCで、Contentsの枠内にスクロールが生じているときだけ追従する
+                // PC版と、スマホ版でContentsを開いているときに追従する
                 if (
-                    !window.matchMedia("(width > 1100px)").matches ||
+                    (mobile.matches &&
+                        !this.hasAttribute("data-mobile-open")) ||
                     details.scrollHeight <= details.clientHeight
                 )
                     return;

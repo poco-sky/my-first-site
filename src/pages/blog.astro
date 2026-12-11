@@ -49,8 +49,29 @@ function getThumbnail(post: (typeof posts)[number]) {
                 <span class="filter-label">{tag}</span>
             </a>
         ))}
+        <div class="blog-search-slot" role="search" aria-label="ブログ記事">
+            <div class="music-search">
+                <input
+                    type="text"
+                    data-blog-search
+                    aria-label="タイトルとサブタイトルを検索"
+                    placeholder="記事を検索"
+                    aria-controls="blog-results"
+                    autocomplete="off"
+                    spellcheck="false"
+                />
+                <button
+                    type="button"
+                    data-blog-search-clear
+                    aria-label="検索文字をすべて消す"
+                    hidden
+                >
+                    ×
+                </button>
+            </div>
+        </div>
     </nav>
-    <ul class="post-list">
+    <ul class="post-list" id="blog-results">
         {posts.map((post) => (
             <li data-blog-tags={JSON.stringify(post.data.tags)}>
                 <a
@@ -92,9 +113,50 @@ function getThumbnail(post: (typeof posts)[number]) {
             </li>
         ))}
     </ul>
+    <p class="blog-empty" role="status" hidden>
+        一致する記事はありません。
+    </p>
     <BlogScrollButtons />
 </BaseLayout>
 <script>
+    import { normalizeMusicSearch } from "../scripts/music-search";
+
+    // 正規化した文字の位置を、元の表記の位置に対応させる。
+    function indexField(node: HTMLElement, segmenter: Intl.Segmenter) {
+        const text = node.textContent ?? "";
+        const normalized = normalizeMusicSearch(text);
+        const offsets: { start: number; end: number }[] = [];
+        for (const { segment, index } of segmenter.segment(text)) {
+            const length = normalizeMusicSearch(segment).length;
+            for (let i = 0; i < length; i++) {
+                offsets.push({ start: index, end: index + segment.length });
+            }
+        }
+        return { node, text, normalized, offsets };
+    }
+
+    function highlight(field: ReturnType<typeof indexField>, query: string) {
+        const { node, text, normalized, offsets } = field;
+        const fragment = document.createDocumentFragment();
+        let cursor = 0;
+        let from = 0;
+        while (query) {
+            const index = normalized.indexOf(query, from);
+            if (index < 0) break;
+            const start = offsets[index].start;
+            const end = offsets[index + query.length - 1].end;
+            const mark = document.createElement("mark");
+            mark.textContent = text.slice(start, end);
+            fragment.append(text.slice(cursor, start), mark);
+            cursor = end;
+            from = index + query.length;
+            while (from < offsets.length && offsets[from].start < cursor)
+                from++;
+        }
+        fragment.append(text.slice(cursor));
+        node.replaceChildren(fragment);
+    }
+
     let filterController: AbortController | undefined;
 
     function initializeBlogFilters() {
@@ -103,7 +165,13 @@ function getThumbnail(post: (typeof posts)[number]) {
         const filters = document.querySelector<HTMLElement>(
             "[data-blog-filters]",
         );
-        if (!filters) return;
+        const search =
+            filters?.querySelector<HTMLInputElement>("[data-blog-search]");
+        const clear = filters?.querySelector<HTMLButtonElement>(
+            "[data-blog-search-clear]",
+        );
+        const empty = document.querySelector<HTMLElement>("#main .blog-empty");
+        if (!filters || !search || !clear || !empty) return;
 
         filterController = new AbortController();
         const { signal } = filterController;
@@ -112,16 +180,52 @@ function getThumbnail(post: (typeof posts)[number]) {
             filters.querySelectorAll<HTMLAnchorElement>("[data-blog-filter]"),
         );
 
+        const segmenter = new Intl.Segmenter("ja", { granularity: "grapheme" });
         const posts = Array.from(
             document.querySelectorAll<HTMLElement>(
                 "#main .post-list > li[data-blog-tags]",
             ),
         ).map((element) => ({
             element,
+            fields: Array.from(
+                element.querySelectorAll<HTMLElement>(
+                    ".post-row > h2, .post-row > p",
+                ),
+                (node) => indexField(node, segmenter),
+            ),
             tags: JSON.parse(element.dataset.blogTags || "[]") as string[],
         }));
 
         let selectedTag = "";
+
+        const applySearch = () => {
+            const query = normalizeMusicSearch(search.value);
+            clear.hidden = search.value.length === 0;
+            let count = 0;
+            for (const { element, tags, fields } of posts) {
+                const inTag = !selectedTag || tags.includes(selectedTag);
+                const matches =
+                    !query ||
+                    fields.some((field) => field.normalized.includes(query));
+                element.hidden = !inTag || !matches;
+                if (element.hidden) continue;
+                count++;
+                for (const field of fields) highlight(field, query);
+            }
+            empty.hidden = count > 0;
+            document.dispatchEvent(new CustomEvent("blog:filter"));
+        };
+
+        search.addEventListener("input", applySearch, { signal });
+        clear.addEventListener(
+            "click",
+            () => {
+                search.value = "";
+                applySearch();
+                search.focus();
+            },
+            { signal },
+        );
 
         function applyFilter(tag: string, updateUrl: boolean) {
             // アニメーションの長さ（ミリ秒）
@@ -167,11 +271,11 @@ function getThumbnail(post: (typeof posts)[number]) {
                 }
             });
 
-            // 記事の表示と、記事から戻るときのタグを更新する
-            posts.forEach(({ element, tags }) => {
-                element.hidden =
-                    selectedTag !== "" && !tags.includes(selectedTag);
+            // Musicと同様にジャンルの切り替えで検索をリセットする。
+            if (updateUrl) search.value = "";
+            applySearch();
 
+            posts.forEach(({ element }) => {
                 const link =
                     element.querySelector<HTMLAnchorElement>("a.post-row");
                 if (!link) return;
@@ -252,8 +356,6 @@ function getThumbnail(post: (typeof posts)[number]) {
 
                 window.history.replaceState(window.history.state, "", url);
             }
-
-            document.dispatchEvent(new CustomEvent("blog:filter"));
         }
 
         filters.addEventListener(
@@ -304,6 +406,30 @@ function getThumbnail(post: (typeof posts)[number]) {
     initializeBlogFilters();
 </script>
 <style>
+    .blog-search-slot {
+        margin-inline-start: auto;
+        min-width: 0;
+    }
+
+    @media (max-width: 1100px) {
+        .blog-search-slot {
+            flex: 0 0 100%;
+            margin-inline-start: 0;
+        }
+    }
+
+    .post-list .post-row :global(mark) {
+        color: #4c86c5;
+        background-color: #dceeff;
+        padding: 0;
+        border-radius: 0;
+    }
+
+    .blog-empty {
+        padding: 50px 0;
+        font-size: 13px;
+    }
+
     .post-meta {
         display: flex;
         align-items: baseline;
