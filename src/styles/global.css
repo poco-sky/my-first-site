@@ -801,8 +801,12 @@ html {
 }
 
 @media (max-width: 1100px) {
-    #site-shell:has(#main.post-page) .site-header:has(.menu-toggle[aria-expanded="true"]) {
-        z-index: 22;
+    #site-shell:has(> #main.post-page)>.site-header:has(.menu-toggle[aria-expanded="true"]) {
+        z-index: 23;
+    }
+
+    #site-shell>.site-header:has(.menu-toggle[aria-expanded="true"])~#main.post-page {
+        isolation: isolate;
     }
 }
 
