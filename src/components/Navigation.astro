@@ -103,4 +103,97 @@ const links = [
             top: -1px;
         }
     }
+    /* PC版：ナビゲーションのアイコンが跳ねる演出 */
+    @media (width > 1100px) {
+        .nav-icon.is-jumping {
+            animation: nav-icon-jump 460ms ease-in-out 1;
+            transform-origin: center bottom;
+        }
+
+        @keyframes nav-icon-jump {
+            0% {
+                transform: translateY(0) scale(1);
+            }
+
+            15% {
+                transform: translateY(1px) scale(1.08, 0.9);
+            }
+
+            45% {
+                transform: translateY(-7px) scale(0.97, 1.05);
+            }
+
+            80% {
+                transform: translateY(0) scale(1.06, 0.94);
+            }
+
+            100% {
+                transform: translateY(0) scale(1);
+            }
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .nav-icon.is-jumping {
+            animation: none;
+        }
+    }
 </style>
+<script>
+    let pendingNavJump: string | null = null;
+
+    function jumpNavIcon(link: HTMLAnchorElement) {
+        const icon = link.querySelector<SVGElement>(".nav-icon");
+        if (!icon) return;
+
+        icon.classList.remove("is-jumping");
+        void icon.getBoundingClientRect();
+        icon.classList.add("is-jumping");
+
+        icon.addEventListener(
+            "animationend",
+            () => icon.classList.remove("is-jumping"),
+            { once: true },
+        );
+    }
+
+    document.addEventListener("click", (event) => {
+        if (!window.matchMedia("(width > 1100px)").matches) return;
+        if (!(event.target instanceof Element)) return;
+        if (
+            event.button !== 0 ||
+            event.ctrlKey ||
+            event.metaKey ||
+            event.shiftKey ||
+            event.altKey
+        ) return;
+
+        const link = event.target.closest<HTMLAnchorElement>(
+            "#main-menu a",
+        );
+
+        if (!link) return;
+
+        if (link.href === window.location.href) {
+            pendingNavJump = null;
+            jumpNavIcon(link);
+            return;
+        }
+
+        pendingNavJump = link.href;
+    });
+
+    // ページ遷移後に選択したアイコンを跳ねさせる
+    document.addEventListener("astro:page-load", () => {
+        const destination = pendingNavJump;
+        pendingNavJump = null;
+
+        if (!destination || destination !== window.location.href) return;
+
+        const link = document.querySelector<HTMLAnchorElement>(
+            '#main-menu a[aria-current="page"]',
+        );
+
+        if (link) jumpNavIcon(link);
+    });
+</script>

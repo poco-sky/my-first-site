@@ -286,7 +286,7 @@ button:focus-visible {
 
 #site-shell .footer-brand {
     font-family: "Noto Serif JP", serif;
-    font-weight: 400;
+    font-weight: 600;
     letter-spacing: .15em;
     font-size: 19px;
     text-decoration: none;
@@ -851,12 +851,37 @@ html {
         height: 0;
     }
 
+    /* スマホ版：ハンバーガーメニューの開閉演出 */
     .site-header .navigation-anchor>nav:not(.is-pinned) {
         top: 0;
+        display: flex;
+        visibility: hidden;
+        pointer-events: none;
+
+        clip-path: inset(0 0 100% 0);
+
+        transition:
+            clip-path 350ms cubic-bezier(0.4, 0, 0.2, 1),
+            visibility 0s 350ms;
     }
 
-    .site-header .menu-toggle[aria-expanded="true"]+.navigation-anchor nav {
-        display: flex;
+    /* メニューを開いたとき */
+    .site-header .menu-toggle[aria-expanded="true"]+.navigation-anchor>nav:not(.is-pinned) {
+        visibility: visible;
+        pointer-events: auto;
+
+        clip-path: inset(0 0 -20px 0);
+
+        transition:
+            clip-path 450ms cubic-bezier(0.22, 1, 0.36, 1),
+            visibility 0s;
+    }
+
+    /* 端末の「視差効果を減らす」設定に対応 */
+    @media (prefers-reduced-motion: reduce) {
+        .site-header .navigation-anchor>nav:not(.is-pinned) {
+            transition: none;
+        }
     }
 
     .home-page .site-header .navigation-anchor>nav:not(.is-pinned) {
@@ -1261,7 +1286,7 @@ html {
 /* ヘッダーの「IN THE SKY」 */
 .site-header .wordmark {
     font-family: "Noto Serif JP", serif;
-    font-weight: 400;
+    font-weight: 600;
     font-size: 33px;
     font-style: normal;
 }
@@ -1294,7 +1319,7 @@ html {
     #site-shell .site-header #main-menu:not(.is-pinned) a {
         font-size: 15px;
         /* 文字の大きさ */
-        font-weight: 400;
+        font-weight: 500;
         /* 太さ */
         letter-spacing: 0.08em;
         /* 文字同士の間隔 */
@@ -1384,6 +1409,7 @@ html[data-theme="dark"] .post-page .article-body {
 /* ナビゲーションのフォント：PC・スマホ共通 */
 .site-header #main-menu a {
     font-family: "Noto Sans JP", sans-serif;
+    font-weight: 500;
 }
 
 /* サイト全体で、フォーカス時の輪郭を「Sora.」のドットと同じ青にする */
