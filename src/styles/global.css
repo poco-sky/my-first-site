@@ -1730,3 +1730,13 @@ html[data-theme="dark"] .post-page .related-links .related-arrow {
         width: clamp(60px, 16vw, 96px);
     }
 }
+/* Profile・Music・Blogのページ内タイトル */
+#site-shell #main > h1.arial-page-title {
+    font-weight: 700;
+    color: #000;
+}
+
+/* ダークテーマ */
+html[data-theme="dark"] #site-shell #main > h1.arial-page-title {
+    color: #fff;
+}

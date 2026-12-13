@@ -29,6 +29,7 @@ import Notifications from "./Notifications.astro";
 
         // ハンバーガーボタンを押したら開閉
         if (button) {
+            button.closest(".site-header")?.removeAttribute("data-menu-navigating");
             button.setAttribute(
                 "aria-expanded",
                 String(button.getAttribute("aria-expanded") !== "true"),
@@ -38,6 +39,7 @@ import Notifications from "./Notifications.astro";
 
         // ナビゲーションのリンクを押したら閉じる
         if (target.closest("#main-menu a")) {
+            target.closest(".site-header")?.setAttribute("data-menu-navigating", "");
             closeMenu();
             return;
         }
@@ -98,3 +100,37 @@ import Notifications from "./Notifications.astro";
     document.addEventListener("astro:page-load", updateNavigation);
     updateNavigation();
 </script>
+
+<style is:global>
+    @media (max-width: 1100px) {
+        .site-header::before {
+            content: "";
+            position: fixed;
+            inset: 0;
+            z-index: -1;
+            pointer-events: none;
+            visibility: hidden;
+            -webkit-backdrop-filter: blur(0px);
+            backdrop-filter: blur(0px);
+            transition: -webkit-backdrop-filter 280ms ease, backdrop-filter 280ms ease,
+                visibility 0s 280ms;
+        }
+
+        .site-header:has(.menu-toggle[aria-expanded="true"]):not(:has(nav.is-pinned))::before {
+            visibility: visible;
+            -webkit-backdrop-filter: blur(6px);
+            backdrop-filter: blur(6px);
+            transition-delay: 0s;
+        }
+
+        .site-header[data-menu-navigating]::before {
+            transition: none;
+        }
+    }
+
+    @media (max-width: 1100px) and (prefers-reduced-motion: reduce) {
+        .site-header::before {
+            transition: none;
+        }
+    }
+</style>

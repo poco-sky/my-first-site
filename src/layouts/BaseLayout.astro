@@ -125,6 +125,9 @@ const shareImageUrl = new URL("/images/ogp.jpg", Astro.site!);
         {!home && !fashion && !fashionDetail && (
           <h1
             class:list={{
+              "arial-page-title": ["/about", "/music", "/blog"].includes(
+                Astro.url.pathname.replace(/\/$/, ""),
+              ),
               "custom-page-title":
                 ["/about", "/music", "/blog"].includes(
                   Astro.url.pathname.replace(/\/+$/, ""),
