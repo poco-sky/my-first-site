@@ -1445,3 +1445,9 @@ sora-music-player[data-playing="true"] .icon-pause {
 .music-filters .music-shuffle[aria-pressed="true"] {
     background-color: var(--surface-hover);
 }
+@media (max-width: 1100px) {
+    .music-grid.is-compact .record-action {
+        right: 2px;  /* 小さいほど右へ */
+        bottom: 2px; /* 小さいほど下へ */
+    }
+}

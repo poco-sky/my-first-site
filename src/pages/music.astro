@@ -1,5 +1,6 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
+import { REACTIONS_API_URL } from "../config/reactions";
 import PlayerIcon from "../components/PlayerIcon.astro";
 import { tracks } from "../data/music";
 
@@ -138,6 +139,7 @@ for (const track of tracks) {
                         data-track-play={track.id}
                         aria-label={`${track.title}を再生`}
                         aria-pressed="false"
+                        aria-describedby={`reaction-sticker-${track.id}`}
                     >
                         <span class="record-image">
                             <img
@@ -148,6 +150,17 @@ for (const track of tracks) {
                                 loading={index < 4 ? "eager" : "lazy"}
                             />
                         </span>
+                        <music-reaction-sticker
+                            data-api={REACTIONS_API_URL}
+                            data-track={track.id}
+                            hidden
+                        >
+                            <span aria-hidden="true"></span>
+                            <span
+                                class="sr-only"
+                                id={`reaction-sticker-${track.id}`}
+                            ></span>
+                        </music-reaction-sticker>
                         <span class="record-action">
                             <>
                                 <PlayerIcon name="play" class="record-play" />
@@ -304,3 +317,30 @@ for (const track of tracks) {
         });
     });
 </script>
+
+<style>
+    music-reaction-sticker:not([hidden]) {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        position: absolute;
+        top: 8%;
+        right: 4%;
+        z-index: 1;
+        pointer-events: none;
+        min-width: 1.9em;
+        height: 1.9em;
+        padding-inline: 0.32em;
+        border: 1px solid var(--border);
+        border-radius: 999px;
+        background: var(--page-bg);
+        box-shadow: 0 2px 6px #0003;
+        font-size: clamp(12px, 1.2vw, 17px);
+        line-height: 1;
+    }
+    @media (max-width: 1100px) {
+        .music-grid:not(.is-compact) music-reaction-sticker:not([hidden]) {
+            font-size: clamp(16px, 1.4vw, 18px);
+        }
+    }
+</style>

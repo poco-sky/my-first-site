@@ -1,5 +1,6 @@
 ---
 import { getCollection } from "astro:content";
+import { REACTIONS_API_URL } from "../config/reactions";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import BlogScrollButtons from "../components/BlogScrollButtons.astro";
 
@@ -94,6 +95,14 @@ function getThumbnail(post: (typeof posts)[number]) {
                                 {post.data.tags.map((tag) => (
                                     <span class="post-meta-tag">#{tag}</span>
                                 ))}
+                                <blog-reaction-sticker
+                                    data-api={REACTIONS_API_URL}
+                                    data-post={post.id}
+                                    hidden
+                                >
+                                    <span aria-hidden="true"></span>
+                                    <span class="sr-only"></span>
+                                </blog-reaction-sticker>
                             </span>
                         </div>
                         <h2>{post.data.title}</h2>
@@ -119,6 +128,7 @@ function getThumbnail(post: (typeof posts)[number]) {
     <BlogScrollButtons />
 </BaseLayout>
 <script>
+    import "../scripts/reactions";
     import { normalizeMusicSearch } from "../scripts/music-search";
 
     // 正規化した文字の位置を、元の表記の位置に対応させる。
@@ -272,7 +282,7 @@ function getThumbnail(post: (typeof posts)[number]) {
             });
 
             // Musicと同様にジャンルの切り替えで検索をリセットする。
-            if (updateUrl) search.value = "";
+            if (updateUrl && search) search.value = "";
             applySearch();
 
             posts.forEach(({ element }) => {
@@ -428,6 +438,25 @@ function getThumbnail(post: (typeof posts)[number]) {
     .blog-empty {
         padding: 50px 0;
         font-size: 13px;
+    }
+
+    blog-reaction-sticker {
+        display: none;
+    }
+
+    @media (width > 1100px) {
+        blog-reaction-sticker:not([hidden]) {
+            display: inline-flex;
+            align-self: center;
+            padding: 1px 6px;
+            border: 1px solid var(--border);
+            border-radius: 999px;
+            background: var(--page-bg);
+            font-size: 13px;
+            line-height: 1.25;
+            letter-spacing: 0;
+            white-space: nowrap;
+        }
     }
 
     .post-meta {

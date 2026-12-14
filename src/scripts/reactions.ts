@@ -1,5 +1,5 @@
 type Kind = 'music' | 'blog';
-type Emoji = 'like' | 'love' | 'moved' ;
+type Emoji = 'like' | 'love' | 'moved';
 type Snapshot = { counts: Record<Emoji, number>; selected: Emoji[] };
 type State = { snapshot?: Snapshot; pending: boolean; loading: boolean; error: string; version: number; updated: number; message?: string };
 const keys: Emoji[] = ['like', 'love', 'moved'];
@@ -247,4 +247,71 @@ window.addEventListener('storage', event => {
         const [api, kind, id] = JSON.parse(key); void load(key, api, kind, id, true);
     }
 });
-export {};
+export { };
+
+const stickerLabels: Record<Emoji, string> = { like: 'いいね', love: '大好き', moved: '感動した' };
+
+class ReactionSticker extends HTMLElement {
+    private controller?: AbortController;
+    private observer?: IntersectionObserver;
+
+    connectedCallback() {
+        const kind: Kind = this.localName === 'blog-reaction-sticker' ? 'blog' : 'music';
+        const anchor = this.closest(kind === 'blog' ? '.post-row' : 'button');
+        const api = this.dataset.api;
+        const id = kind === 'blog' ? this.dataset.post : this.dataset.track;
+        const symbols = this.querySelector('span');
+        const description = this.querySelector('.sr-only');
+        if (!anchor || !api || !id || !symbols || !description) return;
+
+        const key = JSON.stringify([api, kind, id]);
+        let previous: Emoji[] | undefined;
+        const draw = () => {
+            const selected = state(key).snapshot?.selected;
+            const active = keys.filter(emoji => selected?.includes(emoji));
+            this.hidden = active.length === 0;
+            symbols.textContent = active.map(emoji => reactionSymbols[emoji]).join('');
+            description.textContent = active.length
+                ? 'あなたのリアクション：' + active.map(emoji => stickerLabels[emoji]).join('、')
+                : '';
+            if (previous && active.some(emoji => !previous!.includes(emoji)) &&
+                !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                this.animate([{ transform: 'scale(.8)' }, { transform: 'scale(1.1)' },
+                { transform: 'scale(1)' }], { duration: 220, easing: 'ease-out' });
+            }
+            previous = selected ? active : undefined;
+        };
+
+        this.controller = new AbortController();
+        changes.addEventListener('change', event => {
+            if ((event as CustomEvent).detail === key) draw();
+        }, { signal: this.controller.signal });
+        draw();
+        this.observer = new IntersectionObserver(entries => {
+            if (entries.some(entry => entry.isIntersecting)) void load(key, api, kind, id);
+        }, { rootMargin: '160px' });
+        const observe = () => this.observer?.observe(anchor);
+        if (kind === 'blog') {
+            const desktop = matchMedia('(width > 1100px)');
+            const update = () => {
+                if (desktop.matches) observe();
+                else this.observer?.disconnect();
+            };
+            desktop.addEventListener('change', update, { signal: this.controller.signal });
+            update();
+        } else {
+            observe();
+        }
+    }
+
+    disconnectedCallback() {
+        this.controller?.abort();
+        this.observer?.disconnect();
+    }
+}
+if (!customElements.get('music-reaction-sticker')) {
+    customElements.define('music-reaction-sticker', ReactionSticker);
+}
+if (!customElements.get('blog-reaction-sticker')) {
+    customElements.define('blog-reaction-sticker', class extends ReactionSticker { });
+}
