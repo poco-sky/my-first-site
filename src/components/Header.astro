@@ -6,16 +6,20 @@ import Notifications from "./Notifications.astro";
 
 <header class="site-header">
     <ThemeToggle />
-    <a class="wordmark" href="/" aria-label="マイサイト ホーム">IN THE SKY<b class="wordmark-dot">.</b></a>
+    <a class="wordmark" href="/" aria-label="マイサイト ホーム">
+        IN THE SKY<b class="wordmark-dot">.</b>
+    </a>
     <Notifications />
-    <button class="menu-toggle" aria-expanded="false" aria-controls="main-menu"
-        ><span class="menu-label">MENU</span><span
-            class="menu-lines"
-            aria-hidden="true"></span></button
-    >
-    <div class="navigation-anchor"><Navigation /></div>
+    <button class="menu-toggle" aria-expanded="false" aria-controls="main-menu">
+        <span class="menu-label">MENU</span>
+        <span class="menu-lines" aria-hidden="true"></span>
+    </button>
+    <div class="navigation-anchor">
+        <Navigation />
+    </div>
 </header>
 <script>
+    const desktop = window.matchMedia("(width > 1100px)");
     // ページ移動でDOMが入れ替わるため、その都度現在のナビを参照する。
     const closeMenu = () =>
         document
@@ -29,7 +33,6 @@ import Notifications from "./Notifications.astro";
 
         // ハンバーガーボタンを押したら開閉
         if (button) {
-            button.closest(".site-header")?.removeAttribute("data-menu-navigating");
             button.setAttribute(
                 "aria-expanded",
                 String(button.getAttribute("aria-expanded") !== "true"),
@@ -37,18 +40,16 @@ import Notifications from "./Notifications.astro";
             return;
         }
 
-        // ナビゲーションのリンクを押したら閉じる
-        if (target.closest("#main-menu a")) {
-            target.closest(".site-header")?.setAttribute("data-menu-navigating", "");
-            closeMenu();
+        // 別ページへ移動する間は、元のヘッダーとぼかしを一緒に残す。
+        const link = target.closest<HTMLAnchorElement>("#main-menu a");
+        if (link) {
+            if (desktop.matches || link.href === window.location.href)
+                closeMenu();
             return;
         }
 
         // スマホでは、メニューの外側をタップしても閉じる
-        if (
-            window.matchMedia("(max-width: 1100px)").matches &&
-            !target.closest("#main-menu")
-        ) {
+        if (!desktop.matches && !target.closest("#main-menu")) {
             closeMenu();
         }
     });
@@ -63,20 +64,24 @@ import Notifications from "./Notifications.astro";
             button.focus();
         }
     });
-    window
-        .matchMedia("(width > 1100px)")
-        .addEventListener("change", closeMenu);
+    desktop.addEventListener("change", closeMenu);
     const updateNavigation = () => {
+        const header = document.querySelector(".site-header");
+        header?.toggleAttribute(
+            "data-mobile-scrolled",
+            !desktop.matches && window.scrollY > 0,
+        );
         const anchor =
             document.querySelector<HTMLElement>(".navigation-anchor");
         const navigation = document.querySelector<HTMLElement>("#main-menu");
-                const isDetailPage =
+        const isDetailPage =
             document.body.classList.contains("fashion-detail-page") ||
             document.querySelector("#main.post-page .article-body") !== null;
 
         const pinned =
-            (isDetailPage && window.matchMedia("(width > 1100px)").matches) ||
-            (!!anchor && anchor.getBoundingClientRect().top <= 0);
+            desktop.matches &&
+            (isDetailPage ||
+                (!!anchor && anchor.getBoundingClientRect().top <= 0));
         if (navigation?.classList.contains("is-pinned") !== pinned) {
             navigation?.classList.toggle("is-pinned", pinned);
             closeMenu();
@@ -96,13 +101,131 @@ import Notifications from "./Notifications.astro";
         { passive: true },
     );
     window.addEventListener("resize", updateNavigation);
-    window.addEventListener("pageshow", updateNavigation);
+    window.addEventListener("pageshow", (event) => {
+        if (event.persisted) closeMenu();
+        updateNavigation();
+    });
+    document.addEventListener("astro:after-swap", () => {
+        closeMenu();
+        updateNavigation();
+    });
     document.addEventListener("astro:page-load", updateNavigation);
     updateNavigation();
 </script>
 
 <style is:global>
     @media (max-width: 1100px) {
+        #site-shell > .site-header {
+            position: sticky;
+            top: 0;
+        }
+
+        /* 写真にヘッダーを重ねるページは、写真の開始位置を保つ。 */
+        body.home-page:not(:has(.press)) #site-shell > .site-header {
+            margin-bottom: -98px;
+        }
+
+        #site-shell > .site-header[data-mobile-scrolled] {
+            background: var(--page-bg);
+            color: var(--text);
+            text-shadow: none;
+        }
+
+        body.fashion-page
+            #site-shell
+            .site-header[data-mobile-scrolled]
+            :is(
+                .theme-toggle,
+                .menu-toggle,
+                .notice-toggle[aria-expanded="false"]
+            ) {
+            color: var(--text);
+        }
+
+        /* スクロール後 */
+        body.fashion-page
+            .site-header[data-mobile-scrolled]
+            #main-menu:not(.is-pinned) {
+            background: var(--page-bg);
+            color: var(--text);
+            text-shadow: none;
+            box-shadow: 0 8px 12px #142a3010;
+        }
+
+        /* ページの一番上 */
+        body.fashion-page .site-header:not([data-mobile-scrolled]) #main-menu {
+            background: transparent;
+            color: #fff;
+            text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9);
+            box-shadow: none;
+        }
+
+        /* テーマ切り替え・お知らせボタンの枠線と影を常に非表示 */
+        body.fashion-page
+            #site-shell
+            .site-header
+            :is(.theme-toggle, .notice-toggle) {
+            border-color: transparent !important;
+            box-shadow: none !important;
+        }
+
+        /* ヒーロー画像を通過するまではヘッダーを完全な黒背景にする */
+        html[data-theme="light"]
+            body.fashion-page:not(.fashion-hero-passed)
+            #site-shell
+            .site-header[data-mobile-scrolled] {
+            background: #000;
+        }
+
+        /* ハンバーガーメニューも黒背景・白文字 */
+        html[data-theme="light"]
+            body.fashion-page:not(.fashion-hero-passed)
+            #site-shell
+            .site-header[data-mobile-scrolled]
+            #main-menu {
+            background: #000;
+            color: #f0efec;
+        }
+
+        /* ロゴ・テーマ切り替え・ハンバーガー・お知らせベル */
+        html[data-theme="light"]
+            body.fashion-page:not(.fashion-hero-passed)
+            #site-shell
+            .site-header[data-mobile-scrolled]
+            :is(
+                .wordmark,
+                .theme-toggle,
+                .menu-toggle,
+                .notice-toggle[aria-expanded="false"]
+            ) {
+            color: #f0efec;
+        }
+
+        /* お知らせパネルは白テーマ本来の文字色 */
+        html[data-theme="light"]
+            body.fashion-page
+            #site-shell
+            .site-header
+            #notice-panel {
+            color: var(--text);
+        }
+
+        /* ホーム画面のスクロール後のロゴ */
+        body:has(.press) .site-header[data-mobile-scrolled] .wordmark {
+            display: block;
+            font-family: "Noto Serif JP", serif;
+        }
+
+        body:has(.press)
+            .site-header[data-mobile-scrolled]
+            .notice-unread-bubble {
+            display: none;
+        }
+
+        html:not(:has(.press)) {
+            scroll-padding-top: 98px;
+        }
+
         .site-header::before {
             content: "";
             position: fixed;
@@ -112,19 +235,19 @@ import Notifications from "./Notifications.astro";
             visibility: hidden;
             -webkit-backdrop-filter: blur(0px);
             backdrop-filter: blur(0px);
-            transition: -webkit-backdrop-filter 280ms ease, backdrop-filter 280ms ease,
+            transition:
+                -webkit-backdrop-filter 280ms ease,
+                backdrop-filter 280ms ease,
                 visibility 0s 280ms;
         }
 
-        .site-header:has(.menu-toggle[aria-expanded="true"]):not(:has(nav.is-pinned))::before {
+        .site-header:has(.menu-toggle[aria-expanded="true"]):not(
+                :has(nav.is-pinned)
+            )::before {
             visibility: visible;
-            -webkit-backdrop-filter: blur(6px);
-            backdrop-filter: blur(6px);
+            -webkit-backdrop-filter: blur(5px);
+            backdrop-filter: blur(5px);
             transition-delay: 0s;
-        }
-
-        .site-header[data-menu-navigating]::before {
-            transition: none;
         }
     }
 
