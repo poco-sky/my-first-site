@@ -505,9 +505,15 @@ sora-music-player[data-playing="true"] .icon-pause {
         font-size: 17px;
     }
 
-    /* 歌詞パネルで左領域が狭くなった場合も、プロフィール等を閲覧できるようにする */
-    #site-shell .sora-profile .profile-intro,
-    #site-shell .sora-profile .experience-grid,
+    @media (max-width: 1100px) {
+
+        #site-shell .sora-profile .profile-intro,
+        #site-shell .sora-profile .experience-grid {
+            grid-template-columns: 1fr;
+            gap: 28px;
+        }
+    }
+
     #site-shell .empty-state {
         grid-template-columns: 1fr;
         gap: 28px;
