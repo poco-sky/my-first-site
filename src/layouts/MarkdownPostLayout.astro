@@ -22,10 +22,14 @@ if (frontmatter.relatedLinks?.length > 0) {
   });
 }
 ---
+
 <BaseLayout pageTitle={frontmatter.title}>
   <div slot="before-title" class="article-back">
     <a class="text-link" href="/blog/" data-back-to-blog>
-      ← ブログ一覧へ
+      <span class="article-back-arrow" aria-hidden="true">
+        ←
+      </span>{" "}
+      ブログ一覧へ
     </a>
 
     <script is:inline data-astro-rerun>
@@ -374,6 +378,23 @@ if (frontmatter.relatedLinks?.length > 0) {
     text-decoration-line: underline;
     text-decoration-color: currentColor;
     text-decoration-thickness: 1px;
+  }
+  .article-back-arrow {
+    display: inline-block;
+    transform-origin: right center;
+    transition: transform 180ms ease-out;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .article-back > a[data-back-to-blog]:hover .article-back-arrow {
+      transform: scaleX(1.4);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .article-back-arrow {
+      transition: none;
+    }
   }
   article-scroll-top button {
     position: fixed;
