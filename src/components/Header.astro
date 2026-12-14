@@ -120,6 +120,14 @@ import Notifications from "./Notifications.astro";
             top: 0;
         }
 
+        /* 開閉メニューを少し上に寄せ、ヘッダーの下端に重ねる */
+        #site-shell
+            > .site-header
+            .navigation-anchor
+            > #main-menu:not(.is-pinned) {
+            top: -10px;
+        }
+
         /* 写真にヘッダーを重ねるページは、写真の開始位置を保つ。 */
         body.home-page:not(:has(.press)) #site-shell > .site-header {
             margin-bottom: -98px;
