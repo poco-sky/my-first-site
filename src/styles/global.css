@@ -1730,14 +1730,22 @@ html[data-theme="dark"] .post-page .related-links .related-arrow {
         width: clamp(60px, 16vw, 96px);
     }
 }
+
 /* Profile・Music・Blogのページ内タイトル */
-#site-shell #main > h1.arial-page-title {
+#site-shell #main>h1.arial-page-title {
     font-family: Arial, Helvetica, sans-serif;
     font-weight: 900;
     color: #000;
 }
 
 /* ダークテーマ */
-html[data-theme="dark"] #site-shell #main > h1.arial-page-title {
+html[data-theme="dark"] #site-shell #main>h1.arial-page-title {
     color: #fff;
+}
+
+@media (max-width: 1100px) {
+    #site-shell #main>h1.arial-page-title {
+        font-weight: 700;
+        /* スマホ用の太さ */
+    }
 }

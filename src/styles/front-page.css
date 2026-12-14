@@ -724,3 +724,9 @@ body:has(.press) .site-header .notice-unread-bubble {
         transition: none;
     }
 }
+@media (max-width: 1100px) {
+    .press-mast h1 {
+        padding-top: 6px;                  /* 日付の下の線と文字の間 */
+        padding-bottom: calc(.12em + 6px); /* 文字と下の二重線の間 */
+    }
+}
