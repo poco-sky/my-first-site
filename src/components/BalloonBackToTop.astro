@@ -1,0 +1,229 @@
+<button
+    type="button"
+    class="back-top"
+    data-balloon-top
+    aria-label="ページの先頭へ戻る"
+>
+    BACK TO TOP
+    <svg
+        class="balloon"
+        width="24"
+        height="30"
+        viewBox="0 0 80 120"
+        aria-hidden="true"
+        focusable="false"
+    >
+        <path
+            d="M40 63c-13 16 13 21 1 37-4 6-4 12-1 17"
+            fill="none"
+            stroke="var(--balloon-string, currentColor)"
+            stroke-width="0.6"
+            stroke-linecap="round"
+        />
+        <path
+            d="M40 61C27 61 9 43 9 28 9 12 22 3 40 3s31 10 31 25c0 16-18 33-31 33Z"
+            fill="currentColor"
+        />
+        <path d="m40 59-3.6 6.6q3.6 1.5 7.2 0Z" fill="currentColor" />
+        <path
+            d="M40 61C28 60 18 50 14 42c10 12 26 17 42 3-4 8-10 14-16 16Z"
+            fill="#000"
+            opacity=".1"
+        />
+        <path
+            d="M19 25q1-10 11-14"
+            fill="none"
+            stroke="#fff"
+            opacity=".72"
+            stroke-width="4"
+            stroke-linecap="round"
+        />
+    </svg>
+</button>
+
+<style>
+    .back-top {
+        appearance: none;
+        border: 0;
+        background: transparent;
+        font-family: inherit;
+        line-height: inherit;
+        padding: 0;
+        cursor: pointer;
+        position: relative;
+        justify-self: end;
+        white-space: nowrap;
+        color: var(--text);
+        padding-inline-end: 27px;
+    }
+    .balloon {
+        position: absolute;
+        right: 0;
+        top: 50%;
+        transform: translateY(-50%);
+        pointer-events: none;
+    }
+    :global(.site-footer) .back-top:hover {
+        text-decoration: underline;
+        text-underline-offset: 4px;
+    }
+</style>
+
+<script>
+    let cancelFlight: (() => void) | undefined;
+
+    document.addEventListener(
+        "click",
+        (event) => {
+            if (
+                !(event.target instanceof Element) ||
+                event.button !== 0 ||
+                event.ctrlKey ||
+                event.metaKey ||
+                event.altKey ||
+                event.shiftKey
+            )
+                return;
+            const link =
+                event.target.closest<HTMLButtonElement>("[data-balloon-top]");
+            const icon = link?.querySelector<SVGSVGElement>("svg");
+            if (!link || !icon) return;
+            cancelFlight?.();
+
+            const startY = window.scrollY;
+            const finish = () => {
+                window.scrollTo({ top: 0, behavior: "instant" });
+                document
+                    .querySelector<HTMLElement>(
+                        ".site-header a.wordmark:not([hidden])",
+                    )
+                    ?.focus({ preventScroll: true });
+            };
+            const layer = document.createElement("div");
+            layer.setAttribute("aria-hidden", "true");
+            Object.assign(layer.style, {
+                position: "fixed",
+                inset: "0",
+                overflow: "hidden",
+                pointerEvents: "none",
+                zIndex: "2147483646",
+            });
+            layer.style.setProperty("--balloon-string", "var(--text)");
+            document.body.append(layer);
+
+            const colors = [
+                "#4c86c5",
+                "#A0D8EF",
+                "#6495ED",
+                "#4169E1",
+                "#EAF4FC",
+                "#F7FCFE",
+                "#CCCCFF",
+                "#4D5AAF",
+            ];
+            const count = Math.min(
+                16,
+                Math.max(7, Math.ceil(innerWidth / 110)),
+            );
+            const paletteStart = Math.floor(Math.random() * colors.length);
+            const balloons = Array.from({ length: count }, (_, index) => {
+                const node = icon.cloneNode(true) as SVGSVGElement;
+                const mobileScale = window.matchMedia("(max-width: 1100px)")
+                    .matches
+                    ? 1.5
+                    : 1;
+                const width =
+                    Math.min(185, Math.max(98, innerWidth * 0.13)) *
+                    (0.84 + Math.random() * 0.48) *
+                    mobileScale;
+                const height = width * 1.5;
+                Object.assign(node.style, {
+                    position: "absolute",
+                    left:
+                        ((index + 0.25 + Math.random() * 0.5) / count) * 100 +
+                        "%",
+                    top: "100%",
+                    right: "auto",
+                    width: width + "px",
+                    height: height + "px",
+                    transform: "translateX(-50%)",
+                    color: colors[(index + paletteStart) % colors.length],
+                    willChange: "transform",
+                });
+                layer.append(node);
+                const delay =
+                    index === 0
+                        ? 0
+                        : index === count - 1
+                          ? 0.5
+                          : Math.random() * 0.5;
+
+                return {
+                    node,
+                    height,
+                    delay,
+                    end: delay + 0.5,
+                    phase: Math.random() * 2 * Math.PI,
+                };
+            });
+            // 短いページでも風船を見せるための最短時間（ミリ秒）
+            const duration = Math.max(
+                1700,
+                Math.min(2600, 1500 + startY * 0.18),
+            );
+            const started = performance.now();
+            let frame = 0;
+            const controller = new AbortController();
+            const cleanup = () => {
+                controller.abort();
+                cancelAnimationFrame(frame);
+                layer.remove();
+                cancelFlight = undefined;
+            };
+            cancelFlight = cleanup;
+            for (const type of [
+                "wheel",
+                "touchstart",
+                "pointerdown",
+                "keydown",
+                "pagehide",
+            ]) {
+                window.addEventListener(type, cleanup, {
+                    passive: true,
+                    signal: controller.signal,
+                });
+            }
+            document.addEventListener("astro:before-swap", cleanup, {
+                signal: controller.signal,
+            });
+            const tick = (now: number) => {
+                const time = Math.min(
+                    1,
+                    Math.max(0, (now - started) / duration),
+                );
+                const progress = time * time * (3 - 2 * time);
+                window.scrollTo({
+                    top: startY * (1 - progress),
+                    behavior: "instant",
+                });
+                const viewportHeight = layer.clientHeight;
+                for (const { node, height, delay, end, phase } of balloons) {
+                    const flight = Math.max(
+                        0,
+                        Math.min(1, (time - delay) / (end - delay)),
+                    );
+                    const wave = Math.sin(phase + flight * Math.PI * 2);
+                    const rise = (viewportHeight + height + 48) * flight;
+                    node.style.transform = `translate(calc(-50% + ${wave * 13}px), ${16 - rise}px) rotate(${wave * 5}deg)`;
+                }
+                if (time < 1) frame = requestAnimationFrame(tick);
+                else {
+                    cleanup();
+                    finish();
+                }
+            };
+            frame = requestAnimationFrame(tick);
+        },
+        { capture: true },
+    );
+</script>
