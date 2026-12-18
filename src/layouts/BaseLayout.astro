@@ -87,16 +87,18 @@ const shareImageUrl = new URL("/images/ogp.jpg", Astro.site!);
       />
     )}
     <script is:inline>
-      // 描画前に保存したテーマを復元して、ページ移動時の白いちらつきを防ぐ。
-      try {
-        const dark = localStorage.getItem("my-site-theme") === "dark";
+      // 手動設定を優先し、初回は端末の外観を描画前に反映する。
+      (() => {
+        let dark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+        try {
+          const saved = localStorage.getItem("my-site-theme");
+          if (saved === "light" || saved === "dark") dark = saved === "dark";
+        } catch {}
         document.documentElement.dataset.theme = dark ? "dark" : "light";
         document
           .querySelector('meta[name="theme-color"]')
-          .setAttribute("content", dark ? "#101112" : "#ffffff");
-      } catch {
-        document.documentElement.dataset.theme = "light";
-      }
+          ?.setAttribute("content", dark ? "#101112" : "#ffffff");
+      })();
     </script>
   </head>
   <body

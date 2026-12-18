@@ -6,15 +6,30 @@
   title="白・黒のテーマを切り替える"
 >
   <!-- PC用。先端は左向きが基準で、回転の中心は中央の円の中心。 -->
-  <svg class="theme-dial" viewBox="0 0 96 32" width="96" height="32"
-    aria-hidden="true" focusable="false">
-    <g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+  <svg
+    class="theme-dial"
+    viewBox="0 0 96 32"
+    width="96"
+    height="32"
+    aria-hidden="true"
+    focusable="false"
+  >
+    <g
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2"
+      stroke-linecap="round"
+    >
       <circle cx="14" cy="16" r="5.2" />
-      <path d="M14 4.5v2.4 M14 25.1v2.4 M2.5 16h2.4 M23.1 16h2.4
+      <path
+        d="M14 4.5v2.4 M14 25.1v2.4 M2.5 16h2.4 M23.1 16h2.4
                M5.9 7.9l1.7 1.7 M20.4 22.4l1.7 1.7
-               M5.9 24.1l1.7-1.7 M20.4 9.6l1.7-1.7" />
-      <path stroke-linejoin="round"
-        d="M84.5 5.5a10.8 10.8 0 1 0 9 15.2 9.3 9.3 0 0 1-9-15.2Z" />
+               M5.9 24.1l1.7-1.7 M20.4 9.6l1.7-1.7"
+      />
+      <path
+        stroke-linejoin="round"
+        d="M84.5 5.5a10.8 10.8 0 1 0 9 15.2 9.3 9.3 0 0 1-9-15.2Z"
+      />
     </g>
     <g class="theme-dial-rotor" fill="currentColor">
       <path d="M31 16 L44.8 9.4 A7.3 7.3 0 1 1 44.8 22.6 Z" />
@@ -48,8 +63,20 @@
   <span class="theme-label">THEME</span>
 </button>
 <script>
-  let darkTheme = document.documentElement.dataset.theme === "dark";
+  const systemTheme = window.matchMedia("(prefers-color-scheme: dark)");
+  const themeKey = "my-site-theme";
+  const readChoice = () => {
+    try {
+      return localStorage.getItem(themeKey);
+    } catch {
+      return null;
+    }
+  };
+  let choice = readChoice();
+  const isDark = () =>
+    choice === "dark" || (choice !== "light" && systemTheme.matches);
   const applyTheme = () => {
+    const darkTheme = isDark();
     document.documentElement.dataset.theme = darkTheme ? "dark" : "light";
     const toggle = document.querySelector(".theme-toggle");
     toggle?.setAttribute("aria-pressed", String(darkTheme));
@@ -71,11 +98,11 @@
     if (root.hasAttribute("data-theme-ripple")) return;
 
     const switchTheme = () => {
-      darkTheme = !darkTheme;
+      choice = isDark() ? "light" : "dark";
       applyTheme();
 
       try {
-        localStorage.setItem("my-site-theme", darkTheme ? "dark" : "light");
+        localStorage.setItem(themeKey, choice);
       } catch {}
     };
 
@@ -117,9 +144,10 @@
   });
   document.addEventListener("astro:after-swap", applyTheme);
   document.addEventListener("astro:page-load", applyTheme);
+  systemTheme.addEventListener("change", applyTheme);
   window.addEventListener("storage", (event) => {
-    if (event.key === "my-site-theme" || event.key === null) {
-      darkTheme = event.newValue === "dark";
+    if (event.key === themeKey || event.key === null) {
+      choice = readChoice();
       applyTheme();
     }
   });
@@ -172,7 +200,8 @@
       transform-box: view-box;
       transform-origin: 50% 50%;
       transform: rotate(var(--dial-angle)) scale(0.8); /* 中央のダイヤルの倍率 */
-      transition: transform var(--dial-spin-time) cubic-bezier(.24, .04, .16, 1);
+      transition: transform var(--dial-spin-time)
+        cubic-bezier(0.24, 0.04, 0.16, 1);
     }
   }
 
