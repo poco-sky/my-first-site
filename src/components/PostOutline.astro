@@ -216,7 +216,7 @@ const { headings } = Astro.props as { headings: MarkdownHeading[] };
             --toc-bottom-gap: 30px;
 
             max-height: calc(
-                100lvh - var(--panel-top) - var(--music-bar-clearance, 0px) -
+                100svh - var(--panel-top) - var(--music-bar-clearance, 0px) -
                     env(safe-area-inset-bottom, 0px) - var(--toc-bottom-gap)
             );
             overflow-y: auto;
