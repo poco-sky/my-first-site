@@ -1751,3 +1751,7 @@ html[data-theme="dark"] #site-shell #main>h1.arial-page-title {
         /* スマホ用の太さ */
     }
 }
+.post-page .article-body ol > li > strong:first-child,
+.post-page .article-body ol > li > p:first-child > strong:first-child {
+    font-size: 1.15em;
+}
