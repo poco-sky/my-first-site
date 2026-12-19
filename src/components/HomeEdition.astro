@@ -86,29 +86,27 @@ const excerpts = profile.introduction.split("\n");
             View All →
         </a>
     </section>
-    <section class="press-fashion" id="wardrobe">
-        <div class="press-kicker">FASHION</div>
+    <section class="press-blog" id="dispatches">
+        <div class="press-kicker">BLOG</div>
         <h2>
-            <a class="press-heading-link" href="/fashion/">
-                On the <em>rack</em>
+            <a class="press-heading-link" href="/blog/">
+                Field <em>notes</em>
             </a>
         </h2>
-        <div class="press-looks">
-            {looks.map((look, i) => (
-                <a class="press-look" href={`/fashion/${look.id}/`}>
-                    <img
-                        src={
-                            i === 0
-                                ? (look.data.pickup?.image ?? look.data.cover)
-                                : (look.data.images[1]?.src ?? look.data.cover)
-                        }
-                        alt={look.data.title}
-                    />
-                    <span>{look.data.title}</span>
-                </a>
+        <div class="press-stories">
+            {posts.map((post) => (
+                <article>
+                    <a href={`/posts/${post.id}/`}>
+                        <small>
+                            {iso(post.data.pubDate)}　 /　 {post.data.tags[0]}
+                        </small>
+                        <h3>{post.data.title}</h3>
+                        <p>{post.data.description}</p>
+                    </a>
+                </article>
             ))}
         </div>
-        <a class="press-all" href="/fashion/" aria-label="ファッション一覧">
+        <a class="press-all" href="/blog/" aria-label="ブログ一覧">
             View All →
         </a>
     </section>
@@ -168,27 +166,29 @@ const excerpts = profile.introduction.split("\n");
             View All →
         </a>
     </section>
-    <section class="press-blog" id="dispatches">
-        <div class="press-kicker">BLOG</div>
+    <section class="press-fashion" id="wardrobe">
+        <div class="press-kicker">FASHION</div>
         <h2>
-            <a class="press-heading-link" href="/blog/">
-                Field <em>notes</em>
+            <a class="press-heading-link" href="/fashion/">
+                On the <em>rack</em>
             </a>
         </h2>
-        <div class="press-stories">
-            {posts.map((post) => (
-                <article>
-                    <a href={`/posts/${post.id}/`}>
-                        <small>
-                            {iso(post.data.pubDate)}　 /　 {post.data.tags[0]}
-                        </small>
-                        <h3>{post.data.title}</h3>
-                        <p>{post.data.description}</p>
-                    </a>
-                </article>
+        <div class="press-looks">
+            {looks.map((look, i) => (
+                <a class="press-look" href={`/fashion/${look.id}/`}>
+                    <img
+                        src={
+                            i === 0
+                                ? (look.data.pickup?.image ?? look.data.cover)
+                                : (look.data.images[1]?.src ?? look.data.cover)
+                        }
+                        alt={look.data.title}
+                    />
+                    <span>{look.data.title}</span>
+                </a>
             ))}
         </div>
-        <a class="press-all" href="/blog/" aria-label="ブログ一覧">
+        <a class="press-all" href="/fashion/" aria-label="ファッション一覧">
             View All →
         </a>
     </section>
