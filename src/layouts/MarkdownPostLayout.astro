@@ -362,6 +362,13 @@ if (frontmatter.relatedLinks?.length > 0) {
     margin-bottom: 16px;
   }
 
+  @media (max-width: 1100px) {
+    .article-back {
+      margin-top: -6px; /* 上の余白：-10px にするとさらに4px上へ */
+      margin-bottom: 10px; /* 下の余白：小さくすると記事タイトルに近づく */
+    }
+  }
+
   /* 戻るリンクと、著者横のジャンルボタンの文字色 */
   .article-back > a[data-back-to-blog],
   .tags > a.tag {

@@ -183,18 +183,25 @@ const { headings } = Astro.props as { headings: MarkdownHeading[] };
             top: var(--toggle-top);
             right: 0;
             z-index: 22;
-            height: 44px;
-            min-width: 64px;
-            padding-inline: 14px max(14px, env(safe-area-inset-right));
-            border: 1px solid var(--border);
+            height: 36px;
+            min-width: 44px;
+            padding-inline: 6px max(6px, env(safe-area-inset-right));
+            border: 2px solid var(--border);
             border-right: 0;
             border-radius: 22px 0 0 22px;
             background: var(--page-bg);
             color: var(--text);
             font: inherit;
-            font-weight: 600;
+            font-weight: 700;
+            font-size: 14px;
             cursor: pointer;
         }
+        .mobile-outline-toggle[aria-expanded="false"]:not([hidden])::after {
+            content: "";
+            position: absolute;
+            inset: -6px 0 -6px -10px; /* 上・右・下・左 */
+        }
+
         .mobile-outline-toggle[aria-expanded="true"] {
             font-size: 28px;
             line-height: 1;
@@ -398,7 +405,10 @@ const { headings } = Astro.props as { headings: MarkdownHeading[] };
                     const rect = back.getBoundingClientRect();
                     const top = Math.max(
                         0,
-                        rect.top + window.scrollY + rect.height / 2 - 22,
+                        rect.top +
+                            window.scrollY +
+                            rect.height / 2 -
+                            toggle.offsetHeight / 2,
                     );
                     this.style.setProperty("--mobile-outline-y", top + "px");
                 };
@@ -424,6 +434,35 @@ const { headings } = Astro.props as { headings: MarkdownHeading[] };
                     },
                     options,
                 );
+                const header = document.querySelector(".site-header");
+
+                header?.addEventListener(
+                    "click",
+                    (event) => {
+                        if (
+                            !mobile.matches ||
+                            !this.hasAttribute("data-mobile-open")
+                        )
+                            return;
+
+                        const target = event.target;
+                        if (!(target instanceof Element)) return;
+
+                        // ボタン・ロゴ・開いているメニューやお知らせの中は除く
+                        if (
+                            target.closest(
+                                "button, a, [role='button'], nav, .notice-panel",
+                            )
+                        ) {
+                            return;
+                        }
+
+                        setOpen(false);
+                        toggle.focus({ preventScroll: true });
+                    },
+                    options,
+                );
+
                 this.querySelector(
                     ".mobile-outline-backdrop",
                 )?.addEventListener(
