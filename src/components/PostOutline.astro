@@ -183,9 +183,9 @@ const { headings } = Astro.props as { headings: MarkdownHeading[] };
             top: var(--toggle-top);
             right: 0;
             z-index: 22;
-            height: 36px;
-            min-width: 44px;
-            padding-inline: 6px max(6px, env(safe-area-inset-right));
+            height: 40px;
+            min-width: 46px;
+            padding-inline: 7px max(7px, env(safe-area-inset-right));
             border: 2px solid var(--border);
             border-right: 0;
             border-radius: 22px 0 0 22px;
@@ -199,7 +199,7 @@ const { headings } = Astro.props as { headings: MarkdownHeading[] };
         .mobile-outline-toggle[aria-expanded="false"]:not([hidden])::after {
             content: "";
             position: absolute;
-            inset: -6px 0 -6px -10px; /* 上・右・下・左 */
+            inset: -10px 0 -10px -15px; /* 上・右・下・左 */
         }
 
         .mobile-outline-toggle[aria-expanded="true"] {
