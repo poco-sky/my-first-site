@@ -26,11 +26,11 @@ const dates = {
     Favorites: notifications
         .filter((n) => n.kind === "favorite")
         .map((n) => n.date),
+    Blog: blog.map((x) => iso(x.data.pubDate)),
+    Music: music.map((x) => iso(x.data.addedAt)),
     Fashion: fashion.flatMap((x) =>
         x.data.addedAt ? [iso(x.data.addedAt)] : [],
     ),
-    Music: music.map((x) => iso(x.data.addedAt)),
-    Blog: blog.map((x) => iso(x.data.pubDate)),
 };
 const facts = [
     `Sora has published ${music.length} tracks on this site. His music tends to lean toward pop.`,

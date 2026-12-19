@@ -1425,6 +1425,12 @@ html[data-theme="dark"] .post-page .article-body {
     font-weight: 600;
 }
 
+@media (max-width: 1100px) {
+    .post-page .article-body > h2 {
+        font-size: 1.4em;
+    }
+}
+
 /* 記事冒頭のサムネイルと本文中の画像 */
 .post-page .post-cover,
 .post-page .article-body img:not(.related-icon) {

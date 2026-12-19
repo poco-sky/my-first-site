@@ -79,6 +79,15 @@ const links = [
 
     /* PC版 */
     @media (width > 1100px) {
+        /* 現在のページのアイコンを青くする */
+        #main-menu a[aria-current="page"] .nav-icon {
+            color: #4c86c5;
+        }
+
+        /* 現在のページを示す下線を消す */
+        #main-menu a[aria-current="page"]::after {
+            display: none;
+        }
         #main-menu .nav-icon {
             display: inline-block;
             width: 17px;

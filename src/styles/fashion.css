@@ -628,8 +628,23 @@ fashion-collection {
     }
 }
 
-/* FASHION一覧ページ：スクロール後のボタンの視認性 */
-.fashion-page.fashion-hero-passed .site-header .theme-toggle,
+/* Fashion一覧ではベルとテーマ切り替えに同じスクロール状態を使う。 */
+body.fashion-page #site-shell .site-header .theme-toggle {
+    border: 1px solid transparent;
+    border-radius: 999px;
+    background: transparent !important;
+    transition: background .18s, color .18s;
+}
+
+body.fashion-page:not(.fashion-hero-passed) #site-shell .site-header .theme-toggle {
+    color: #fff;
+}
+
+body.fashion-page:not(.fashion-hero-passed) #site-shell .site-header .theme-toggle:hover {
+    background: #ffffff26 !important;
+}
+
+body.fashion-page.fashion-hero-passed #site-shell .site-header .theme-toggle,
 .fashion-page.fashion-hero-passed .site-header .notice-toggle {
     background: var(--page-bg);
     color: var(--text);
@@ -638,10 +653,36 @@ fashion-collection {
     box-shadow: 0 2px 8px rgb(0 0 0 / 12%);
 }
 
-/* カーソルを重ねたとき */
-.fashion-page.fashion-hero-passed .site-header .theme-toggle:hover,
+/* 共通のPCダイヤルにある背景色の !important を一覧ページで上書きする。 */
+body.fashion-page.fashion-hero-passed #site-shell .site-header .theme-toggle {
+    box-sizing: border-box;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border-radius: 50%;
+    background: var(--page-bg) !important;
+}
+
+body.fashion-page.fashion-hero-passed #site-shell .site-header .theme-toggle:hover {
+    background: var(--surface-hover) !important;
+}
+
 .fashion-page.fashion-hero-passed .site-header .notice-toggle:hover {
     background: var(--surface-hover);
+}
+
+@media (width > 1100px) {
+    body.fashion-page.fashion-hero-passed #site-shell .site-header .theme-toggle {
+        width: 104px;
+        padding: 0 4px;
+        border-radius: 999px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    body.fashion-page #site-shell .site-header .theme-toggle {
+        transition: none;
+    }
 }
 
 /* お知らせを開いている間は色を反転 */
@@ -842,4 +883,26 @@ fashion-collection {
 /* Home、Profile、POCO DI TINI などのナビリンクはクリックできるようにする */
 .fashion-page .site-header #main-menu.is-pinned a {
     pointer-events: auto;
+}
+
+/* PCのFashion一覧：ヒーロー通過後はリンクをひとつの丸い背景で囲む */
+@media (width > 1100px) {
+    body.fashion-page.fashion-hero-passed #site-shell #main-menu.is-pinned {
+        top: 6px;
+        width: max-content;
+        min-height: 44px;
+        box-sizing: border-box;
+        margin-inline: auto;
+        padding: 0 20px;
+        border: 1px solid var(--border);
+        border-radius: 999px;
+        background: var(--page-bg);
+        color: var(--text);
+        text-shadow: none;
+        box-shadow: 0 2px 8px rgb(0 0 0 / 12%);
+    }
+
+    html[data-theme="light"] body.fashion-page.fashion-hero-passed #site-shell #main-menu.is-pinned {
+        color: #000;
+    }
 }
