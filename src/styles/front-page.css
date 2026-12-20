@@ -689,7 +689,7 @@ body:has(.press) .site-header .notice-unread-bubble {
     }
 
     .press-profile>.press-portrait img {
-        transform: scale(1.4);
+        transform: scale(1.5);
         translate: 0 -8px;
     }
 
