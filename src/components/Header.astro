@@ -87,11 +87,12 @@ const floatingHeader = ["/", "/about/", "/blog/", "/music/"].includes(
                 (!!anchor && anchor.getBoundingClientRect().top <= 0));
         header?.toggleAttribute(
             "data-floating-active",
-            desktop.matches &&
-                pinned &&
-                window.scrollY > 0 &&
-                (header.hasAttribute("data-floating-header") ||
-                    document.querySelector(".not-found-hero") !== null),
+            pinned &&
+                (isDetailPage ||
+                    (window.scrollY > 0 &&
+                        (header.hasAttribute("data-floating-header") ||
+                            document.querySelector(".not-found-hero") !==
+                                null))),
         );
         if (navigation?.classList.contains("is-pinned") !== pinned) {
             navigation?.classList.toggle("is-pinned", pinned);

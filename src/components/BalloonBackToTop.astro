@@ -5,39 +5,24 @@
     aria-label="ページの先頭へ戻る"
 >
     BACK TO TOP
-    <svg
-        class="balloon"
-        width="24"
-        height="30"
-        viewBox="0 0 80 120"
-        aria-hidden="true"
-        focusable="false"
-    >
-        <path
-            d="M40 63c-13 16 13 21 1 37-4 6-4 12-1 17"
-            fill="none"
-            stroke="var(--balloon-string, currentColor)"
-            stroke-width="0.6"
-            stroke-linecap="round"
-        />
-        <path
-            d="M40 61C27 61 9 43 9 28 9 12 22 3 40 3s31 10 31 25c0 16-18 33-31 33Z"
-            fill="currentColor"
-        />
-        <path d="m40 59-3.6 6.6q3.6 1.5 7.2 0Z" fill="currentColor" />
-        <path
-            d="M40 61C28 60 18 50 14 42c10 12 26 17 42 3-4 8-10 14-16 16Z"
-            fill="#000"
-            opacity=".1"
-        />
-        <path
-            d="M19 25q1-10 11-14"
-            fill="none"
-            stroke="#fff"
-            opacity=".72"
-            stroke-width="4"
-            stroke-linecap="round"
-        />
+    <svg class="balloon" width="24" height="30" viewBox="0 0 100 128"
+        aria-hidden="true" focusable="false">
+        <g stroke="currentColor" stroke-width="2" stroke-linejoin="round">
+            <path fill="var(--canopy, var(--page-bg))"
+                d="M50 4C24 4 6 21 6 46c0 21 21 43 34 54h20c13-11 34-33 34-54C94 21 76 4 50 4Z"/>
+            <path fill="currentColor" stroke="none"
+                d="M50 5C22 19 21 58 42 99h6C36 62 35 26 50 5Zm0 0c28 14 29 53 8 94h-6C64 62 65 26 50 5Z"/>
+            <path data-burner-glow="" opacity="0" stroke="none" fill="#ffba58"
+                d="M32 92q18 7 36 0l-9 7H41Z" />
+            <g data-basket="">
+                <path d="m40 100 4 13m16-13-4 13" fill="none"/>
+                <g data-burner="" opacity="0" stroke="none">
+                    <path fill="#ff8e30" d="M50 111q-7-3-3-9 1 3 2 2 0-5 3-9-1 5 2 8 4 6-4 8Z"/>
+                    <path fill="#ffe88a" d="M50 110q-3-2 0-7 0 2 2 4 1 2-2 3Z"/>
+                </g>
+                <path d="M38 113h24l-3 11H41Z" fill="var(--basket, currentColor)"/>
+            </g>
+        </g>
     </svg>
 </button>
 
@@ -108,69 +93,31 @@
                 pointerEvents: "none",
                 zIndex: "2147483646",
             });
-            layer.style.setProperty("--balloon-string", "var(--text)");
+            const balloon = icon.cloneNode(true) as SVGSVGElement;
+            balloon.removeAttribute("class");
+            Object.assign(balloon.style, {
+                position: "absolute",
+                left: "50%",
+                top: "100%",
+                width: "min(clamp(150px, 36vw, 320px), 46vh)",
+                height: "auto",
+                color: document.documentElement.dataset.theme === "dark" ? "#ffffff" : "#000000",
+                transform: "translateX(-50%)",
+                willChange: "transform",
+            });
+            balloon.style.setProperty("--canopy", "#4c86c5");
+            balloon.style.setProperty("--basket", "#c88c56");
+            layer.append(balloon);
             document.body.append(layer);
 
-            const colors = [
-                "#4c86c5",
-                "#A0D8EF",
-                "#6495ED",
-                "#4169E1",
-                "#EAF4FC",
-                "#F7FCFE",
-                "#CCCCFF",
-                "#4D5AAF",
-            ];
-            const count = Math.min(
-                16,
-                Math.max(7, Math.ceil(innerWidth / 110)),
-            );
-            const paletteStart = Math.floor(Math.random() * colors.length);
-            const balloons = Array.from({ length: count }, (_, index) => {
-                const node = icon.cloneNode(true) as SVGSVGElement;
-                const mobileScale = window.matchMedia("(max-width: 1100px)")
-                    .matches
-                    ? 1.5
-                    : 1;
-                const width =
-                    Math.min(185, Math.max(98, innerWidth * 0.13)) *
-                    (0.84 + Math.random() * 0.48) *
-                    mobileScale;
-                const height = width * 1.5;
-                Object.assign(node.style, {
-                    position: "absolute",
-                    left:
-                        ((index + 0.25 + Math.random() * 0.5) / count) * 100 +
-                        "%",
-                    top: "100%",
-                    right: "auto",
-                    width: width + "px",
-                    height: height + "px",
-                    transform: "translateX(-50%)",
-                    color: colors[(index + paletteStart) % colors.length],
-                    willChange: "transform",
-                });
-                layer.append(node);
-                const delay =
-                    index === 0
-                        ? 0
-                        : index === count - 1
-                          ? 0.5
-                          : Math.random() * 0.5;
-
-                return {
-                    node,
-                    height,
-                    delay,
-                    end: delay + 0.5,
-                    phase: Math.random() * 2 * Math.PI,
-                };
-            });
-            // 短いページでも風船を見せるための最短時間（ミリ秒）
             const duration = Math.max(
                 1700,
                 Math.min(2600, 1500 + startY * 0.18),
             );
+            const basket = balloon.querySelector("[data-basket]")!;
+            const flame = balloon.querySelector("[data-burner]")!;
+            const glow = balloon.querySelector("[data-burner-glow]")!;
+            let visibleSince: number | undefined;
             const started = performance.now();
             let frame = 0;
             const controller = new AbortController();
@@ -206,15 +153,23 @@
                     top: startY * (1 - progress),
                     behavior: "instant",
                 });
-                const viewportHeight = layer.clientHeight;
-                for (const { node, height, delay, end, phase } of balloons) {
-                    const flight = Math.max(
-                        0,
-                        Math.min(1, (time - delay) / (end - delay)),
-                    );
-                    const wave = Math.sin(phase + flight * Math.PI * 2);
-                    const rise = (viewportHeight + height + 48) * flight;
-                    node.style.transform = `translate(calc(-50% + ${wave * 13}px), ${16 - rise}px) rotate(${wave * 5}deg)`;
+                const rise = (layer.clientHeight + balloon.clientHeight + 2) * progress;
+                balloon.style.transform = `translate(-50%, ${-rise}px)`;
+                // かごまで画面に入った瞬間を基準に、一度だけ点火して揺らす。
+                if (visibleSince === undefined && rise >= balloon.clientHeight) {
+                    visibleSince = now;
+                }
+                if (visibleSince !== undefined) {
+                    const elapsed = now - visibleSince;
+                    const pulse = Math.min(1, elapsed / 500);
+                    const light = Math.sin(Math.PI * pulse) ** 2;
+                    flame.setAttribute("opacity", String(light));
+                    glow.setAttribute("opacity", String(0.65 * light));
+
+                    const swing = Math.min(1, Math.max(0, (elapsed - 90) / 650));
+                    const angle = 3 * Math.sin(2 * Math.PI * swing)
+                        * Math.sin(Math.PI * swing) * (1 - 0.35 * swing);
+                    basket.setAttribute("transform", `rotate(${angle} 50 100)`);
                 }
                 if (time < 1) frame = requestAnimationFrame(tick);
                 else {
