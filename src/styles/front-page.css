@@ -217,12 +217,13 @@ body:has(.press) .site-header #main-menu {
     margin-top: 12px
 }
 
-.press-music,
 .press-blog,
+.press-music,
+.press-fashion,
 .press-bottom {
     border-top: 3px double var(--ink);
     padding-top: 22px;
-    margin-top: 14px
+    margin-top: 14px;
 }
 
 .press-window {
@@ -571,7 +572,7 @@ body:has(.press) .site-header .notice-unread-bubble {
     row-gap: 0px;
     /* PC：紹介文と View All の間隔 */
     /* .press-profile 内 */
-    padding: clamp(12px, 1.5vw, 24px) 0 clamp(8px, 1vw, 16px);
+    padding: clamp(12px, 1.5vw, 24px) 0 0;
 }
 
 .press-portrait {
@@ -764,3 +765,6 @@ body:has(.press) .site-header .notice-unread-bubble {
         /* 文字と下の二重線の間 */
     }
 }
+.press-fashion + .press-bottom {
+        margin-top: 7px;
+    }
