@@ -649,17 +649,47 @@ body:has(.press) .site-header .notice-unread-bubble {
 
 @media(max-width: 1100px) {
     .press-profile {
-        align-items: start;
-        row-gap: 0px;
-        /* スマホ：紹介文と View All の間隔 */
-        column-gap: 6px;
-        /* フグと紹介文の横の間隔 */
+        grid-template-columns: minmax(0, max-content) minmax(clamp(44px, 13vw, 64px), 1fr);
+        grid-template-areas:
+            "label label"
+            "title portrait"
+            "bio   bio"
+            "more  more";
+        column-gap: 0;
+        align-items: center;
+        gap: 0 8px;
     }
 
-    .press-portrait {
+    .press-profile>.press-bio {
+        display: contents;
+    }
+
+    .press-bio>.press-kicker {
+        grid-area: label;
+    }
+
+    .press-bio>h2 {
+        grid-area: title;
+    }
+
+    .press-bio>.press-bio-link {
+        grid-area: bio;
+    }
+
+    .press-profile>.press-all {
+        grid-area: more;
+        justify-self: end;
+    }
+
+    .press-profile>.press-portrait {
+        grid-area: portrait;
+        justify-self: center;
+        width: clamp(44px, 13vw, 64px);
         aspect-ratio: 1;
-        grid-row: 1 / span 2;
-        align-self: center;
+    }
+
+    .press-profile>.press-portrait img {
+        transform: scale(1.4);
     }
 
     .press-profile h2 {
@@ -724,9 +754,12 @@ body:has(.press) .site-header .notice-unread-bubble {
         transition: none;
     }
 }
+
 @media (max-width: 1100px) {
     .press-mast h1 {
-        padding-top: 6px;                  /* 日付の下の線と文字の間 */
-        padding-bottom: calc(.12em + 6px); /* 文字と下の二重線の間 */
+        padding-top: 6px;
+        /* 日付の下の線と文字の間 */
+        padding-bottom: calc(.12em + 6px);
+        /* 文字と下の二重線の間 */
     }
 }

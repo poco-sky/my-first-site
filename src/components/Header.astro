@@ -253,6 +253,7 @@ import Notifications from "./Notifications.astro";
                 :has(nav.is-pinned)
             )::before {
             visibility: visible;
+            pointer-events: auto;
             -webkit-backdrop-filter: blur(5px);
             backdrop-filter: blur(5px);
             transition-delay: 0s;
