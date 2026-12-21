@@ -78,8 +78,20 @@ const excerpts = profile.introduction.split("\n");
                 </a>
             </h2>
             <a class="press-bio-link" href="/about/">
-                <p>{excerpts[0]}</p>
-                <p>{excerpts[3]}</p>
+                <p>
+                    {excerpts[0]}
+                    {excerpts[3]}
+                </p>
+                <p>
+                    <span lang="en">
+                        Hello. I'm a college student majoring in information
+                        theory.{" "}
+                    </span>
+                    <span lang="en">
+                        I love fishing, thrifting, and using AI to make music
+                        and design clothes. Check out my creations here!
+                    </span>
+                </p>
             </a>
         </div>
         <a class="press-all" href="/about/" aria-label="プロフィールを見る">
@@ -117,6 +129,28 @@ const excerpts = profile.introduction.split("\n");
                 On the <em>record</em>
             </a>
         </h2>
+        <div class="press-column-copy copy-desktop" lang="en">
+            <p>
+                Sora makes pop songs and instrumentals with Suno AI. His pop
+                tracks draw on the boy bands of the 2010s, especially One
+                Direction. There is nostalgia in hearing those records again,
+                but it is the youthful lift of a chorus that keeps him coming
+                back. His instrumentals owe more to his junior high school wind
+                ensemble. He still remembers a melody passing from section to
+                section, then taking on a different weight when the whole band
+                joined in. Pick a sleeve below and listen in order, or let
+                shuffle choose the next track. Both make good company for an
+                afternoon at the desk. Sora supplies the soundtrack; getting the
+                work done is, regrettably, still up to the listener.
+            </p>
+        </div>
+        <div class="press-column-copy copy-mobile" lang="en">
+            <p>
+                Pick a sleeve from Sora’s record shelf and give it a spin. The
+                music follows you as you browse, so you can take a favourite
+                track along to the next page.
+            </p>
+        </div>
         {records.length > 0 && (
             <div class="press-window" aria-label="ジャケットを選んで再生">
                 <div class="press-belt">
@@ -161,7 +195,29 @@ const excerpts = profile.introduction.split("\n");
                 </div>
             </div>
         )}
-
+        <div class="press-column-copy copy-desktop" lang="en">
+            <p>
+                A little further along Sora’s personal record shelf sits Fall
+                Out Boy. The appeal here is the weight of the rhythm and the
+                bite of the melodies. There are more elaborate ways to describe
+                what happens when the band gets going, but Sora is rather
+                attached to the simplest one: it sounds cool. Then there is 5
+                Seconds of Summer, a band he likes for almost the opposite
+                reason. One song gives him a fairly confident idea of what he
+                likes about them; the next changes the mood entirely and makes
+                just as good a case for itself. For readers inclined to follow a
+                listening session down a music-video rabbit hole, one of the
+                band’s videos is set in Japan. It is well worth a look.
+            </p>
+        </div>
+        <div class="press-column-copy copy-mobile" lang="en">
+            <p>
+                The collection runs in sequence if you prefer to hear things in
+                order, or on shuffle if you would rather leave the next
+                selection to chance. Both make good company for an afternoon at
+                the desk.
+            </p>
+        </div>
         <a class="press-all" href="/music/" aria-label="すべての曲を見る">
             View All →
         </a>
@@ -173,6 +229,31 @@ const excerpts = profile.introduction.split("\n");
                 On the <em>rack</em>
             </a>
         </h2>
+        <div class="press-column-copy copy-desktop" lang="en">
+            <p>
+                This project began, as some fashion labels probably ought to,
+                with two friends talking and a name that sounded good out loud.
+                Sora liked the rhythm of it. It had a vaguely Italian air, which
+                he thought might lend the whole affair a little style. That was
+                enough to settle the matter. Readers looking for a family
+                history, a founding philosophy or a small town in Italy after
+                which the label was named now have the complete account. Sora
+                describes the fashion page as the part of the site where he gets
+                to fool around. He also takes enormous pleasure in making the
+                clothes that appear here. The two things sit quite comfortably
+                together. Every one of them was generated by ChatGPT, and every
+                one has turned up so extraordinarily good-looking that Sora
+                occasionally feels he owes them an apology for the clothes he
+                has asked them to wear.
+            </p>
+        </div>
+        <div class="press-column-copy copy-mobile" lang="en">
+            <p>
+                This brand name got its name during a chat between friends. Sora
+                liked its rhythm and thought it sounded rather stylishly
+                Italian.
+            </p>
+        </div>
         <div class="press-looks">
             {looks.map((look, i) => (
                 <a class="press-look" href={`/fashion/${look.id}/`}>
@@ -187,6 +268,26 @@ const excerpts = profile.introduction.split("\n");
                     <span>{look.data.title}</span>
                 </a>
             ))}
+        </div>
+        <div class="press-column-copy copy-desktop" lang="en">
+            <p>
+                A note for anyone awaiting the next collection: it may be a
+                while. A new design generally asks more of Sora’s time than a
+                blog post or a track, and AI can take on only so much of the
+                work. There is also the occasional difficulty of having to think
+                of something to put on the next shirt. In the interests of
+                honest fashion reporting, a long interval between releases
+                should therefore be understood to mean one of two things. Either
+                Sora is still working on an idea, or he would very much like to
+                have one.
+            </p>
+        </div>
+        <div class="press-column-copy copy-mobile" lang="en">
+            <p>
+                All of them were generated by ChatGPT and turned out so stunning
+                that Sora sometimes feels guilty about the outfits he makes them
+                wear.
+            </p>
         </div>
         <a class="press-all" href="/fashion/" aria-label="ファッション一覧">
             View All →
@@ -216,3 +317,45 @@ const excerpts = profile.introduction.split("\n");
 <script>
     import "../scripts/front-page.js";
 </script>
+
+<style>
+    .copy-mobile {
+        display: none;
+    }
+    .press-column-copy {
+        margin-block: 10px 18px;
+        column-count: 3;
+        column-gap: clamp(16px, 2vw, 32px);
+        column-fill: balance;
+        font:
+            400 clamp(15px, 1.1vw, 18px)/1.45 Georgia,
+            "Times New Roman",
+            serif;
+        text-align: justify;
+        hyphens: auto;
+        overflow-wrap: break-word;
+    }
+    .press-column-copy p {
+        margin: 0;
+        break-inside: auto;
+        orphans: 1;
+        widows: 1;
+    }
+    .press-column-copy p + p {
+        text-indent: 1em;
+    }
+    @media (max-width: 1100px) {
+        .copy-desktop {
+            display: none;
+        }
+        .copy-mobile {
+            display: block;
+        }
+        .press-column-copy {
+            column-count: 2;
+            column-gap: 16px;
+            text-align: start;
+            line-height: 1.5;
+        }
+    }
+</style>

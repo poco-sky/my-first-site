@@ -112,7 +112,13 @@ body:has(.press) .site-header #main-menu {
     font: bold clamp(40px, 12vw, 210px) / .96 "Noto Serif JP", serif;
     text-align: center;
     letter-spacing: -.083em;
-    padding: 0 0 .12em
+    padding: 0 0 .12em;
+}
+
+@media (width > 1100px) {
+    .press-mast h1 {
+        font-size: clamp(40px, 11vw, 192px);
+    }
 }
 
 .press-mast h1 span,
@@ -765,6 +771,7 @@ body:has(.press) .site-header .notice-unread-bubble {
         /* 文字と下の二重線の間 */
     }
 }
-.press-fashion + .press-bottom {
-        margin-top: 7px;
-    }
+
+.press-fashion+.press-bottom {
+    margin-top: 7px;
+}
