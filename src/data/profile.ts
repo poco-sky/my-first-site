@@ -19,6 +19,10 @@ export const skills = [
         icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon@v2.17.0/icons/astro/astro-original.svg',
     },
     {
+        name: 'Cloudflare',
+        icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon@v2.17.0/icons/cloudflare/cloudflare-original.svg',
+    },
+    {
         name: 'C言語',
         icon: 'https://cdn.jsdelivr.net/gh/devicons/devicon@v2.17.0/icons/c/c-original.svg',
     },
@@ -29,6 +33,10 @@ export const skills = [
     {
         name: 'ChatGPT',
         icon: 'https://upload.wikimedia.org/wikipedia/commons/0/04/ChatGPT_logo.svg',
+    },
+    {
+        name: 'Gemini',
+        icon: 'https://uxwing.com/wp-content/themes/uxwing/download/brands-and-social-media/google-gemini-icon.png',
     },
     {
         name: 'HTML',
