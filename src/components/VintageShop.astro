@@ -1,10 +1,17 @@
+---
+interface Props { lang?: "ja" | "en"; }
+const { lang = "ja" } = Astro.props;
+const garment = `vintage-garment-${lang}`;
+const hanger = `vintage-hanger-${lang}`;
+const plaid = `vintage-plaid-${lang}`;
+---
 <vintage-shop>
     <button
         type="button"
         class="vintage-trigger"
-        aria-label="古着屋巡り：小さな古着屋をのぞく"
+        aria-label={lang === "en" ? "Vintage shopping: peek inside the shop" : "古着屋巡り：小さな古着屋をのぞく"}
     >
-        古着屋巡り
+        {lang === "en" ? "vintage shopping" : "古着屋巡り"}
     </button>
 
     <span class="shop-scene" aria-hidden="true">
@@ -12,7 +19,7 @@
             <defs>
                 <!-- 前を向いた古着のシルエット -->
                 <path
-                    id="vintage-garment"
+                    id={garment}
                     d="m-9 0-9 4-10 19 8 4 6-10-1 30
                        q14 4 30 0l-1-30 6 10 8-4-10-19-9-4
                        q-8 6-18 0Z"
@@ -20,7 +27,7 @@
 
                 <!-- ハンガーのフックと肩 -->
                 <g
-                    id="vintage-hanger"
+                    id={hanger}
                     stroke="#cfb491"
                     stroke-width="1.5"
                     stroke-linecap="round"
@@ -31,7 +38,7 @@
                 </g>
 
                 <pattern
-                    id="vintage-plaid"
+                    id={plaid}
                     width="10"
                     height="10"
                     patternUnits="userSpaceOnUse"
@@ -70,11 +77,11 @@
             <!-- 奥の一着。柄だけを抽選で切り替える -->
             <g transform="translate(100 44)">
                 <g class="featured">
-                    <use href="#vintage-hanger" />
+                    <use href={`#${hanger}`} />
 
                     <g class="look look-denim">
                         <use
-                            href="#vintage-garment"
+                            href={`#${garment}`}
                             fill="#768e99"
                             stroke="#425866"
                         />
@@ -87,8 +94,8 @@
 
                     <g class="look look-plaid">
                         <use
-                            href="#vintage-garment"
-                            fill="url(#vintage-plaid)"
+                            href={`#${garment}`}
+                            fill={`url(#${plaid})`}
                             stroke="#503934"
                         />
                         <path
@@ -101,7 +108,7 @@
 
                     <g class="look look-knit">
                         <use
-                            href="#vintage-garment"
+                            href={`#${garment}`}
                             fill="#dfd4b8"
                             stroke="#9a896d"
                         />
@@ -128,9 +135,9 @@
             <g transform="translate(85 44)">
                 <g class="rail rail-left">
                     <g class="coat coat-left">
-                        <use href="#vintage-hanger" />
+                        <use href={`#${hanger}`} />
                         <use
-                            href="#vintage-garment"
+                            href={`#${garment}`}
                             fill="#777953"
                             stroke="#444832"
                         />
@@ -146,9 +153,9 @@
             <g transform="translate(115 44)">
                 <g class="rail rail-right">
                     <g class="coat coat-right">
-                        <use href="#vintage-hanger" />
+                        <use href={`#${hanger}`} />
                         <use
-                            href="#vintage-garment"
+                            href={`#${garment}`}
                             fill="#a4775a"
                             stroke="#624a3e"
                         />

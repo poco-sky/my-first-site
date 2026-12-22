@@ -1,6 +1,8 @@
 ---
 import { getCollection } from "astro:content";
 
+interface Props { lang?: "ja" | "en"; }
+const { lang = "ja" } = Astro.props;
 const tracks = await getCollection("music");
 const covers = [
     ...new Set(tracks.map((track) => track.data.cover).filter(Boolean)),
@@ -8,8 +10,8 @@ const covers = [
 ---
 
 <music-vinyl data-covers={JSON.stringify(covers)}>
-    <button type="button" aria-label="音楽：波形からレコードを作る">
-        音楽
+    <button type="button" aria-label={lang === "en" ? "Music: turn a waveform into a record" : "音楽：波形からレコードを作る"}>
+        {lang === "en" ? "music" : "音楽"}
     </button>
     <canvas aria-hidden="true"></canvas>
 </music-vinyl>

@@ -1,0 +1,131 @@
+---
+interface Props {
+    id: string;
+    align?: "left" | "right";
+    heading?: string;
+}
+const { id, align = "left", heading } = Astro.props;
+---
+
+<intro-translation
+    data-align={align}
+    data-heading={heading ? "true" : undefined}
+>
+    {heading && <p class="translation-heading">{heading}</p>}
+
+    <div id={id} class="translation-copy">
+        <div lang="ja">
+            <slot name="ja" />
+        </div>
+        <div lang="en" hidden>
+            <slot name="en" />
+        </div>
+    </div>
+
+    <button type="button" aria-controls={id} lang="en" hidden>
+        English
+    </button>
+</intro-translation>
+
+<script>
+    class IntroTranslation extends HTMLElement {
+        connectedCallback() {
+            const button =
+                this.querySelector<HTMLButtonElement>(":scope > button");
+            const japanese = this.querySelector<HTMLElement>(
+                ":scope > div > [lang='ja']",
+            );
+            const english = this.querySelector<HTMLElement>(
+                ":scope > div > [lang='en']",
+            );
+            if (!button || !japanese || !english) return;
+            button.hidden = false;
+            button.onclick = () => {
+                const showEnglish = english.hidden;
+
+                const intro = this.closest<HTMLElement>(".profile-intro");
+                const portrait =
+                    intro?.querySelector<HTMLElement>(":scope > .portrait");
+
+                if (intro && portrait) {
+                    if (
+                        showEnglish &&
+                        window.matchMedia("(width > 1100px)").matches
+                    ) {
+                        const offset =
+                            portrait.getBoundingClientRect().top -
+                            intro.getBoundingClientRect().top;
+
+                        portrait.style.setProperty(
+                            "--portrait-offset",
+                            `${offset}px`,
+                        );
+                        portrait.setAttribute("data-hold-position", "");
+                    } else {
+                        portrait.style.removeProperty("--portrait-offset");
+                        portrait.removeAttribute("data-hold-position");
+                    }
+                }
+
+                japanese.hidden = showEnglish;
+                english.hidden = !showEnglish;
+                button.textContent = showEnglish ? "日本語" : "English";
+                button.lang = showEnglish ? "ja" : "en";
+            };
+        }
+    }
+    if (!customElements.get("intro-translation")) {
+        customElements.define("intro-translation", IntroTranslation);
+    }
+</script>
+
+<style>
+    intro-translation {
+        display: block;
+    }
+    [hidden] {
+        display: none !important;
+    }
+    button {
+        display: block;
+        min-height: 32px;
+        margin-top: 0.25rem;
+        padding: 0.2em 0.85em;
+        border: 1px solid var(--border, currentColor);
+        border-radius: 999px;
+        background: transparent;
+        color: var(--text, inherit);
+        font: inherit;
+        font-size: 0.82rem;
+        cursor: pointer;
+    }
+    [data-align="right"] > button {
+        margin-inline-start: auto;
+    }
+    button:is(:hover, :focus-visible) {
+        border-color: currentColor;
+    }
+    intro-translation[data-heading="true"] {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        grid-template-areas:
+            "heading toggle"
+            "copy    copy";
+        align-items: center;
+        column-gap: 1rem;
+    }
+
+    .translation-heading {
+        grid-area: heading;
+        margin: 0;
+    }
+
+    [data-heading="true"] > button {
+        grid-area: toggle;
+        margin: 0;
+    }
+
+    [data-heading="true"] > .translation-copy {
+        grid-area: copy;
+    }
+</style>

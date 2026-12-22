@@ -1,6 +1,8 @@
 ---
 import { getCollection, render } from "astro:content";
 import type { CollectionEntry } from "astro:content";
+import IntroTranslation from "../../components/IntroTranslation.astro";
+import { fashionIntroEnglish } from "../../data/introEnglish";
 import ContentShare from "../../components/ContentShare.astro";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import { fashionBrand } from "../../data/fashion";
@@ -15,6 +17,7 @@ interface Props {
     item: CollectionEntry<"fashion">;
 }
 const { item } = Astro.props;
+const english = fashionIntroEnglish[item.id];
 const { Content } = await render(item);
 ---
 
@@ -114,9 +117,26 @@ const { Content } = await render(item);
                 </a>
                 <p class="fashion-kicker">{item.data.category}</p>
                 <h1>{item.data.title}</h1>
-                <p>{item.data.description}</p>
+                {!english?.length && <p>{item.data.description}</p>}
+
                 <div class="fashion-description">
-                    <Content />
+                    {english?.length ? (
+                        <IntroTranslation
+                            id="fashion-introduction"
+                            heading={item.data.description}
+                        >
+                            <div slot="ja">
+                                <Content />
+                            </div>
+                            <div slot="en">
+                                {english.map((paragraph) => (
+                                    <p>{paragraph}</p>
+                                ))}
+                            </div>
+                        </IntroTranslation>
+                    ) : (
+                        <Content />
+                    )}
                 </div>
                 <ContentShare
                     title={item.data.title}

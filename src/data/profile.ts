@@ -1,6 +1,6 @@
 // プロフィールの文章・画像・資格・SNSはここで編集します。
 export const profile = {
-    name: 'Sora', birthYear: '2004', pronoun: 'He, Him', origin: 'Osaka', mbti: 'INTJ-A (建築家)',
+    name: 'Sora', birthYear: '2004', pronoun: 'He, Him', origin: 'Osaka', mbti: 'INTJ-A',
     introduction: 'こんにちは．大学で情報理論を専攻している学生です．\n何かを好きになると、その魅力を誰かに話したくなるタイプです．「ここが良いんだよ」と1つだけ伝えるつもりが，気づけば2つも3つも語っています．\n現在は来年度からの新社会人生活に向けて，NISAやふるさと納税などをPOP系の洋楽を聞きながら勉強しています．\n趣味は魚釣りと古着屋巡りに加え，AIを用いて音楽を作ったり服をデザインすることです．作成した曲や服はこのサイトで閲覧できるのでぜひご覧下さい！\nこのページには、自分らしいものや好きなものを集めています．',
     image: '/images/pro.png', imageAlt: 'フグ',
 };

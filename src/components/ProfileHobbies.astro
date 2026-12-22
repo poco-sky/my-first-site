@@ -1,39 +1,45 @@
 ---
 import { profile } from "../data/profile";
+import { profileIntroEnglish } from "../data/introEnglish";
 import VintageShop from "./VintageShop.astro";
 import MusicVinyl from "./MusicVinyl.astro";
 
-const words = profile.introduction.split(
-    /(魚釣り|古着屋巡り|音楽(?=を作(?:る|ったり))|好きなもの)/u,
-);
+interface Props {
+    lang?: "ja" | "en";
+}
+const { lang = "ja" } = Astro.props;
+const english = lang === "en";
+const words = english
+    ? profileIntroEnglish.split(/(\[fishing\]|\[vintage shopping\]|\[music\]|\[my favorite things\])/u)
+    : profile.introduction.split(/(魚釣り|古着屋巡り|音楽(?=を作)|好きなもの)/u);
 ---
 
 <profile-hobbies>
     {words.map((word) => {
-        if (word === "魚釣り")
+        if (word === "魚釣り" || word === "[fishing]")
             return (
                 <button
                     type="button"
                     data-hobby="fish"
-                    aria-label="魚釣り：糸を垂らす"
+                    aria-label={english ? "Fishing: cast a line" : "魚釣り：糸を垂らす"}
                 >
-                    {word}
+                    {english ? "fishing" : word}
                     <span class="rig" aria-hidden="true">
                         <span class="catch">🐟</span>
                         <img class="puffer" src={profile.image} alt="" />
                     </span>
                 </button>
             );
-        if (word === "古着屋巡り") {
-            return <VintageShop />;
+        if (word === "古着屋巡り" || word === "[vintage shopping]") {
+            return <VintageShop lang={lang} />;
         }
-        if (word === "音楽") {
-            return <MusicVinyl />;
+        if (word === "音楽" || word === "[music]") {
+            return <MusicVinyl lang={lang} />;
         }
-        if (word === "好きなもの") {
+        if (word === "好きなもの" || word === "[my favorite things]") {
             return (
                 <a class="favorites-heart-link" href="#favorites">
-                    {word}
+                    {english ? "my favorite things" : word}
                     <svg
                         class="floating-heart"
                         viewBox="0 0 24 24"
@@ -216,7 +222,6 @@ const words = profile.introduction.split(
                     if (button.dataset.hobby === "fish") {
                         button.removeAttribute("data-cast");
                         button.removeAttribute("data-puffer");
-                        button.setAttribute("aria-label", "魚釣り：糸を垂らす");
                     }
                 }
             };
