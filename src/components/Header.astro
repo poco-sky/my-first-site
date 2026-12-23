@@ -163,21 +163,20 @@ const floatingHeader = ["/", "/about/", "/blog/", "/music/"].includes(
         }
 
         /* スクロール後 */
-        body.fashion-page
-            .site-header[data-mobile-scrolled]
-            #main-menu:not(.is-pinned) {
+        /* Fashionのスマホメニューは、どのスクロール位置でもテーマ色で表示 */
+        body.fashion-page #site-shell .site-header #main-menu:not(.is-pinned) {
             background: var(--page-bg);
             color: var(--text);
             text-shadow: none;
             box-shadow: 0 8px 12px #142a3010;
         }
 
-        /* ページの一番上 */
-        body.fashion-page .site-header:not([data-mobile-scrolled]) #main-menu {
-            background: transparent;
-            color: #fff;
-            text-shadow: 0 1px 4px rgba(0, 0, 0, 0.9);
-            box-shadow: none;
+        body.fashion-page
+            #site-shell
+            .site-header
+            #main-menu:not(.is-pinned)
+            a {
+            color: inherit;
         }
 
         /* テーマ切り替え・お知らせボタンの枠線と影を常に非表示 */
@@ -190,21 +189,10 @@ const floatingHeader = ["/", "/about/", "/blog/", "/music/"].includes(
         }
 
         /* ヒーロー画像を通過するまではヘッダーを完全な黒背景にする */
-        html[data-theme="light"]
-            body.fashion-page:not(.fashion-hero-passed)
+        body.fashion-page:not(.fashion-hero-passed)
             #site-shell
             .site-header[data-mobile-scrolled] {
             background: #000;
-        }
-
-        /* ハンバーガーメニューも黒背景・白文字 */
-        html[data-theme="light"]
-            body.fashion-page:not(.fashion-hero-passed)
-            #site-shell
-            .site-header[data-mobile-scrolled]
-            #main-menu {
-            background: #000;
-            color: #f0efec;
         }
 
         /* ロゴ・テーマ切り替え・ハンバーガー・お知らせベル */
