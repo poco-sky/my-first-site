@@ -141,7 +141,7 @@ const shareImageUrl = new URL("/images/ogp.jpg", Astro.site!);
         )}
         <slot />
 
-        {!isPostPage && !home && <CloudHome />}
+        {!isPostPage && !home && !fashionDetail && <CloudHome />}
         <SocialLinks />
       </main>
       <Footer />
