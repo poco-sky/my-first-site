@@ -496,4 +496,43 @@ function getThumbnail(post: (typeof posts)[number]) {
     .post-list > li[hidden] {
         display: none;
     }
+
+    #blog-results {
+        display: grid;
+        gap: 12px;
+    }
+
+    #blog-results > li {
+        border-top: 0;
+    }
+
+    #blog-results .post-row {
+        padding-inline-start: 16px;
+        border-radius: 10px;
+        background-color: var(--surface);
+    }
+
+    #blog-results .post-row:not(.has-thumbnail) {
+        padding-inline-end: 16px;
+    }
+
+    #blog-results .post-row.has-thumbnail {
+        min-height: 135px;
+        box-sizing: border-box;
+    }
+
+    #blog-results .post-thumbnail {
+        right: 12px;
+    }
+
+    @media (max-width: 1100px) {
+        #blog-results .post-row.has-thumbnail {
+            min-height: 92px;
+            padding-inline-end: 126px;
+        }
+
+        #blog-results .post-thumbnail {
+            right: 8px;
+        }
+    }
 </style>
