@@ -111,7 +111,7 @@ body:has(.press) .site-header #main-menu {
 .press-mast h1 {
     font: bold clamp(40px, 12vw, 210px) / .96 "Noto Serif JP", serif;
     text-align: center;
-    letter-spacing: -.083em;
+    letter-spacing: -.02em;
     padding: 0 0 .12em;
 }
 
@@ -151,6 +151,7 @@ body:has(.press) .site-header #main-menu {
 .press :is(.press-profile, .press-fashion, .press-music, .press-blog) h2 {
     font-family: Arial, Helvetica, sans-serif;
     font-weight: 900;
+    letter-spacing: -0.04em;
 }
 
 .press-kicker {
@@ -572,7 +573,7 @@ body:has(.press) .site-header .notice-unread-bubble {
 
 .press-profile {
     display: grid;
-    grid-template-columns: clamp(76px, 22vw, 290px) minmax(0, 1fr);
+    grid-template-columns: max-content minmax(0, 1fr);
     align-items: center;
     column-gap: clamp(14px, 3vw, 56px);
     row-gap: 0px;
@@ -743,14 +744,14 @@ body:has(.press) .site-header .notice-unread-bubble {
         -webkit-text-stroke: clamp(1.2px, 0.030em, 2.5px) var(--ink);
         -webkit-text-fill-color: transparent;
 
-        background: linear-gradient(var(--ink), var(--ink)) left center / 0% 100% no-repeat;
+        background: linear-gradient(var(--ink), var(--ink)) right center / 100% 100% no-repeat;
         -webkit-background-clip: text;
         background-clip: text;
         transition: background-size 420ms cubic-bezier(.22, .68, .25, 1);
     }
 
     .press .press-heading-link:is(:hover, :focus-visible, :active) {
-        background-size: 100% 100%;
+        background-size: 0% 100%;
     }
 
     /* Sora. のピリオドは常に青く表示 */
@@ -821,4 +822,19 @@ body:has(.press) .site-header .notice-unread-bubble {
     .press-fashion .fashion-notes p+p {
         margin-top: 0.85em;
     }
+}
+
+.press-profile .press-bio>h2 {
+    white-space: nowrap;
+}
+
+.press-profile>.press-portrait {
+    min-width: 0;
+    max-width: 100%;
+    justify-self: center;
+}
+
+.press-profile>.press-portrait img {
+    max-width: 100%;
+    object-fit: contain;
 }
