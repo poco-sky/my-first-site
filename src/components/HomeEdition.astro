@@ -21,6 +21,14 @@ const records = music
 const posts = blog
     .sort((a, b) => +b.data.pubDate - +a.data.pubDate)
     .slice(0, 3);
+function getHomePostThumbnail(post: (typeof posts)[number]) {
+    return (
+        post.data.image?.url ||
+        post.body?.match(
+            /!\[[^\]]*\]\(\s*<?([^\s)>]+)>?(?:\s+"[^"]*")?\s*\)/,
+        )?.[1]
+    );
+}
 const iso = (date: Date) => date.toISOString().slice(0, 10);
 const dates = {
     Favorites: notifications
@@ -107,17 +115,58 @@ const excerpts = profile.introduction.split("\n");
             </a>
         </h2>
         <div class="press-stories">
-            {posts.map((post) => (
-                <article>
-                    <a href={`/posts/${post.id}/`}>
-                        <small>
-                            {iso(post.data.pubDate)}　 /　 {post.data.tags[0]}
-                        </small>
-                        <h3>{post.data.title}</h3>
-                        <p>{post.data.description}</p>
-                    </a>
-                </article>
-            ))}
+            {posts.map((post) => {
+                const thumbnail = getHomePostThumbnail(post);
+                const genre = post.data.tags[0] || "Blog";
+
+                return (
+                    <article>
+                        <a
+                            class:list={[
+                                "home-story",
+                                { "no-thumbnail": !thumbnail },
+                            ]}
+                            href={`/posts/${post.id}/`}
+                        >
+                            <div class="home-story-copy">
+                                <small>
+                                    <time
+                                        datetime={post.data.pubDate.toISOString()}
+                                    >
+                                        {iso(post.data.pubDate).replaceAll(
+                                            "-",
+                                            ".",
+                                        )}
+                                    </time>
+                                    {post.data.tags.map((tag) => (
+                                        <span class="home-story-tag">
+                                            #{tag}
+                                        </span>
+                                    ))}
+                                </small>
+                                <h3>{post.data.title}</h3>
+                                <p>{post.data.description}</p>
+                            </div>
+
+                            <div class="home-story-visual" aria-hidden="true">
+                                {thumbnail ? (
+                                    <img
+                                        src={thumbnail}
+                                        alt=""
+                                        loading="lazy"
+                                    />
+                                ) : (
+                                    <div class="home-story-placeholder">
+                                        <span class="placeholder-tape">
+                                            #{genre}
+                                        </span>
+                                    </div>
+                                )}
+                            </div>
+                        </a>
+                    </article>
+                );
+            })}
         </div>
         <a class="press-all" href="/blog/" aria-label="ブログ一覧">
             View All →
@@ -395,6 +444,163 @@ const excerpts = profile.introduction.split("\n");
 
         .heading-mobile {
             display: inline;
+        }
+    }
+    /* PC：記事の下段に画像を配置し、3枚の画像の下端を揃える */
+    .press-stories > article > .home-story {
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+        height: 100%;
+        box-sizing: border-box;
+    }
+
+    .home-story-copy {
+        min-width: 0;
+    }
+
+    .home-story-tag {
+        margin-inline-start: 0.8em;
+        color: #4c86c5;
+    }
+
+    .home-story-visual {
+        box-sizing: border-box;
+        width: 70%;
+        aspect-ratio: 5 / 3;
+        margin: auto auto 12px;
+        overflow: hidden;
+        border: 1px solid var(--text);
+        border-radius: 10px;
+        container-type: inline-size;
+    }
+
+    .home-story-visual img {
+        display: block;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    /* 画像がない記事に表示する、ホーム専用のジャンルカード */
+    .home-story-placeholder {
+        display: grid;
+        place-items: center;
+        width: 100%;
+        height: 100%;
+        background: #fff;
+    }
+
+    .placeholder-tape {
+        position: relative;
+        isolation: isolate;
+        display: block;
+        max-width: 92%;
+        box-sizing: border-box;
+        padding: 0.3em 0.55em 0.34em;
+
+        color: #fff;
+        font:
+            800 clamp(18px, 13cqi, 54px) / 1.05 Arial,
+            Helvetica,
+            sans-serif;
+        letter-spacing: -0.035em;
+        text-align: center;
+        text-transform: lowercase;
+        overflow-wrap: anywhere;
+
+        transform: rotate(-2deg);
+        filter: drop-shadow(0 1px 1px rgb(0 0 0 / 16%));
+    }
+
+    .placeholder-tape::before {
+        content: "";
+        position: absolute;
+        z-index: -1;
+        inset: 0;
+        background-color: #4c86c5;
+        background-image:
+            linear-gradient(
+                29deg,
+                transparent 72%,
+                rgb(20 53 88 / 20%) 73%,
+                rgb(255 255 255 / 23%) 74%,
+                transparent 76%
+            ),
+            linear-gradient(
+                78deg,
+                transparent 10%,
+                rgb(255 255 255 / 16%) 10.6%,
+                rgb(25 57 92 / 13%) 11.2%,
+                transparent 12.5%
+            ),
+            linear-gradient(
+                151deg,
+                transparent 83%,
+                rgb(28 59 94 / 16%) 84%,
+                rgb(255 255 255 / 17%) 84.8%,
+                transparent 86%
+            );
+
+        /* 上下はわずかに波打たせ、左右は手でちぎった形にする */
+        clip-path: polygon(
+            1% 4%,
+            23% 2%,
+            47% 4%,
+            72% 1%,
+            99% 3%,
+            98.4% 17%,
+            100% 31%,
+            99% 46%,
+            99.8% 60%,
+            98.7% 74%,
+            99.6% 96%,
+            76% 98%,
+            52% 96%,
+            27% 99%,
+            0.5% 97%,
+            1.3% 82%,
+            0% 67%,
+            1% 51%,
+            0.2% 36%,
+            1.5% 21%
+        );
+    }
+
+    /* スマホ：ブログ一覧と同じく、文章を左・画像を右に置く */
+    @media (max-width: 1100px) {
+        .press-stories > article > .home-story {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) min(32%, 106px);
+            align-items: center;
+            gap: 12px;
+        }
+
+        .press-stories .home-story-visual {
+            width: 100%;
+            aspect-ratio: 106 / 76;
+            margin: 0;
+            border-radius: 8px;
+        }
+
+        .press-stories .home-story-copy h3 {
+            margin: 0;
+            font-size: 14px;
+            font-weight: 600;
+            line-height: 1.4;
+        }
+
+        .press-stories .home-story-copy p {
+            margin: 4px 0 0;
+            font-size: 12px;
+        }
+        /* 画像のない記事は文章をカード幅いっぱいに表示 */
+        .press-stories > article > .home-story.no-thumbnail {
+            grid-template-columns: minmax(0, 1fr);
+        }
+
+        .home-story.no-thumbnail > .home-story-visual {
+            display: none;
         }
     }
 </style>
