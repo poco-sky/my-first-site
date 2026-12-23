@@ -12,8 +12,7 @@ const [fashion, music, blog] = await Promise.all([
 const looks = fashion
     .sort((a, b) => a.data.order - b.data.order || a.id.localeCompare(b.id))
     .slice(0, 5);
-const records = music
-    .filter((x) => x.data.genre === "Western music")
+const records = [...music]
     .sort(
         (a, b) => +b.data.addedAt - +a.data.addedAt || a.id.localeCompare(b.id),
     )
@@ -173,7 +172,7 @@ const excerpts = profile.introduction.split("\n");
         </a>
     </section>
     <section class="press-music" id="listening">
-        <div class="press-kicker">MUSIC / WESTERN MUSIC</div>
+        <div class="press-kicker">MUSIC</div>
         <h2>
             <a class="press-heading-link" href="/music/">
                 <span class="heading-pc">Sound On, Meet My Tracks.</span>
