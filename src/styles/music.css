@@ -468,7 +468,6 @@ sora-music-player[data-playing="true"] .icon-pause {
     display: flex;
     flex-wrap: wrap;
     gap: 8px;
-    border-bottom: 1px solid var(--border);
     padding-bottom: 20px;
 }
 
@@ -477,12 +476,18 @@ sora-music-player[data-playing="true"] .icon-pause {
 }
 
 .lyric-content {
+    box-sizing: border-box;
+    width: 100%;
+    padding: 10px 12px;
+    border-radius: 10px;
+    background-color: var(--surface);
+
     white-space: pre-wrap;
     overflow-wrap: anywhere;
     line-height: 2;
     font-size: 16px;
-    padding-top: 10px;
     font-weight: 600;
+
 }
 
 @container site (max-width: 1000px) {
@@ -519,12 +524,14 @@ sora-music-player[data-playing="true"] .icon-pause {
         gap: 28px;
     }
 
-    .site-header nav.is-pinned {
-        gap: clamp(10px, 3vw, 24px);
-    }
+    @media (max-width: 1100px) {
+        .site-header nav.is-pinned {
+            gap: clamp(10px, 3vw, 24px);
+        }
 
-    .site-header nav.is-pinned a {
-        font-size: 10px;
+        .site-header nav.is-pinned a {
+            font-size: 10px;
+        }
     }
 
     .paired-panels {
@@ -1445,9 +1452,12 @@ sora-music-player[data-playing="true"] .icon-pause {
 .music-filters .music-shuffle[aria-pressed="true"] {
     background-color: var(--surface-hover);
 }
+
 @media (max-width: 1100px) {
     .music-grid.is-compact .record-action {
-        right: 2px;  /* 小さいほど右へ */
-        bottom: 2px; /* 小さいほど下へ */
+        right: 2px;
+        /* 小さいほど右へ */
+        bottom: 2px;
+        /* 小さいほど下へ */
     }
 }

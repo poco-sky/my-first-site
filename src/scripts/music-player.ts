@@ -321,6 +321,49 @@ class SoraMusicPlayer extends HTMLElement {
         const previousTop = scroll.scrollTop;
         const changingLanguage = this.language !== language;
 
+        // 歌詞は textContent で表示しているので、文字列内の [] の位置を直接測れる。
+        function getMarkers(element: HTMLElement) {
+            const node = element.firstChild;
+            if (!(node instanceof Text)) return [];
+
+            const markers: { label: string; occurrence: number; range: Range }[] = [];
+            const counts = new Map<string, number>();
+
+            for (const match of node.data.matchAll(/\[[^\[\]\r\n]+\]/g)) {
+                const label = match[0];
+                const occurrence = (counts.get(label) ?? 0) + 1;
+                counts.set(label, occurrence);
+
+                const range = document.createRange();
+                range.setStart(node, match.index!);
+                range.setEnd(node, match.index! + label.length);
+                markers.push({ label, occurrence, range });
+            }
+
+            return markers;
+        }
+
+        const scrollRect = scroll.getBoundingClientRect();
+        const visibleTop = Math.max(scrollRect.top, tabs.getBoundingClientRect().bottom, 0);
+        const visibleBottom = Math.min(scrollRect.bottom, window.innerHeight);
+
+        let anchor: { label: string; occurrence: number; top: number } | undefined;
+
+        if (changingLanguage) {
+            for (const marker of getMarkers(content)) {
+                const rect = marker.range.getBoundingClientRect();
+                if (rect.bottom <= visibleTop) continue;
+                if (rect.top >= visibleBottom) break;
+
+                anchor = {
+                    label: marker.label,
+                    occurrence: marker.occurrence,
+                    top: rect.top,
+                };
+                break;
+            }
+        }
+
         // 歌詞の先頭が、固定された切り替えボタンの下に来る位置
         const getLyricsStart = () => {
             const contentTop =
@@ -386,9 +429,21 @@ class SoraMusicPlayer extends HTMLElement {
         );
         const newStart = Math.min(getLyricsStart(), newMax);
 
-        const nextTop = preserveProgress
+        let nextTop = preserveProgress
             ? newStart + progress * (newMax - newStart)
             : previousTop;
+
+        if (anchor) {
+            const { label, occurrence, top } = anchor;
+            const counterpart = getMarkers(content).find(
+                (marker) => marker.label === label && marker.occurrence === occurrence,
+            );
+
+            if (counterpart) {
+                const newTop = counterpart.range.getBoundingClientRect().top;
+                nextTop = scroll.scrollTop + (newTop - top);
+            }
+        }
 
         scroll.scrollTo({
             top: Math.max(0, Math.min(nextTop, newMax)),
