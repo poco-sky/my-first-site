@@ -480,10 +480,79 @@ body:has(.press) .site-header #main-menu {
     justify-content: flex-start;
 }
 
+.press-fact-head {
+    position: relative;
+    display: flex;
+    align-items: center;
+    /* ボタンが「DID YOU KNOW?」の文字に被らないよう右側に余白を確保 */
+    padding-right: 48px;
+}
+
+.press-fact-shuffle {
+    /* 縦のレイアウトから外し、ボタンを大きくしても行の高さが広がらないようにする */
+    position: absolute;
+    top: 50%;
+    right: 0;
+    /* 左右の位置：値を増やすと左へ、マイナスにすると右へ移動 */
+    transform: translateY(-50%);
+
+    display: grid;
+    place-items: center;
+    width: 45px;
+    /* ボタンの外枠の大きさ */
+    height: 45px;
+    /* ボタンの外枠の大きさ */
+    padding: 0;
+    border-radius: 50%;
+    border: 1px solid var(--rule);
+    background: var(--paper);
+    color: var(--ink);
+    cursor: pointer;
+    transition: background-color 180ms ease, border-color 180ms ease;
+}
+
+.press-fact-shuffle svg {
+    display: block;
+    width: 20px;
+    /* 中の矢印アイコンの大きさ */
+    height: 20px;
+    /* 中の矢印アイコンの大きさ */
+}
+
+/* スマホ版（1100px以下）：矢印ボタンを非表示にし、右側の余白も解除 */
+@media (max-width: 1100px) {
+    .press-fact-head {
+        padding-right: 0;
+    }
+
+    .press-fact-shuffle {
+        display: none;
+    }
+}
+
+.press-fact-shuffle:hover {
+    background: var(--surface-hover);
+    border-color: var(--ink);
+}
+
+.press-fact-shuffle:focus-visible {
+    outline: 2px solid #4c86c5;
+    outline-offset: 2px;
+}
+
+
+
 .press-fact p {
     font: italic clamp(21px, 3.2vw, 61px) / 1.25 "Noto Serif JP", serif;
     letter-spacing: -.045em;
     margin-top: 20px;
+}
+
+/* PC版（1101px以上）：DID YOU KNOW? の本文サイズを小さめに調整 */
+@media (width > 1100px) {
+    .press-fact p {
+        font-size: clamp(28px, 2.7vw, 45px);
+    }
 }
 
 @keyframes press-rise {

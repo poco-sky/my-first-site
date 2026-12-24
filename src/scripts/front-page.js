@@ -91,12 +91,34 @@ function mount() {
 
     observer.observe(page.querySelector(".press-ledger dl"));
     const facts = JSON.parse(page.dataset.facts);
-    let previous;
-    try { previous = sessionStorage.getItem("sora-home-fact"); } catch { }
-    const choices = facts.filter(fact => fact !== previous);
-    const fact = choices[Math.floor(Math.random() * choices.length)] ?? facts[0];
-    page.querySelector("[data-fact]").textContent = fact;
-    try { sessionStorage.setItem("sora-home-fact", fact); } catch { }
+    const factEl = page.querySelector("[data-fact]");
+    const factButton = page.querySelector("[data-fact-next]");
+    let currentFact;
+    try { currentFact = sessionStorage.getItem("sora-home-fact"); } catch { }
+
+    function showNextFact(animate = false) {
+        if (!factEl || facts.length === 0) return;
+        const choices = facts.filter(fact => fact !== currentFact);
+        currentFact = choices[Math.floor(Math.random() * choices.length)] ?? facts[0];
+        factEl.textContent = currentFact;
+        try { sessionStorage.setItem("sora-home-fact", currentFact); } catch { }
+
+        if (animate && !reduce.matches) {
+            factButton?.querySelector("svg")?.animate(
+                [
+                    { transform: "rotate(0deg)" },
+                    { transform: "rotate(-360deg)" },
+                ],
+                {
+                    duration: 460,
+                    easing: "ease-out",
+                }
+            );
+        }
+    }
+
+    showNextFact(false);
+    factButton?.addEventListener("click", () => showNextFact(true), options);
 
     const recordWindow = page.querySelector(".press-window");
 
