@@ -602,4 +602,38 @@ const excerpts = profile.introduction.split("\n");
             display: none;
         }
     }
+    @media (width > 1100px) {
+        /* 画像のない記事だけ、台紙と外枠を外す */
+        .home-story.no-thumbnail .home-story-visual {
+            width: 100%;
+            border: 0;
+            border-radius: 0;
+            background: transparent;
+            overflow: visible;
+            aspect-ratio: 2.2 / 1;
+        }
+
+        .home-story.no-thumbnail .home-story-placeholder {
+            display: grid;
+            place-items: center;
+            padding: 0;
+            background: transparent;
+        }
+
+        /* カードの中央に、大きな青いテープを貼る */
+        .home-story.no-thumbnail .placeholder-tape {
+            box-sizing: border-box;
+            width: 78%;
+            max-width: none;
+            padding: 0.24em 0.35em;
+            transform: rotate(-7deg);
+
+            color: #fff;
+            -webkit-text-fill-color: #fff;
+            font-size: 11cqi;
+            font-weight: 800;
+            line-height: 1.1;
+            text-align: center;
+        }
+    }
 </style>
