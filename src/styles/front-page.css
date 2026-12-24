@@ -492,23 +492,26 @@ body:has(.press) .site-header #main-menu {
     /* 縦のレイアウトから外し、ボタンを大きくしても行の高さが広がらないようにする */
     position: absolute;
     top: 50%;
-    right: 0;
-    /* 左右の位置：値を増やすと左へ、マイナスにすると右へ移動 */
+    right: 0; /* 左右の位置：値を増やすと左へ、マイナスにすると右へ移動 */
     transform: translateY(-50%);
 
     display: grid;
     place-items: center;
-    width: 45px;
-    /* ボタンの外枠の大きさ */
-    height: 45px;
-    /* ボタンの外枠の大きさ */
+    width: 40px;  /* ボタンの外枠の大きさ */
+    height: 40px; /* ボタンの外枠の大きさ */
     padding: 0;
     border-radius: 50%;
-    border: 1px solid var(--rule);
+    border: 0;
     background: var(--paper);
     color: var(--ink);
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.14);
     cursor: pointer;
-    transition: background-color 180ms ease, border-color 180ms ease;
+    transition: background-color 180ms ease, box-shadow 180ms ease;
+}
+
+.press-fact-shuffle:hover {
+    background: var(--surface-hover);
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.18);
 }
 
 .press-fact-shuffle svg {
@@ -530,10 +533,6 @@ body:has(.press) .site-header #main-menu {
     }
 }
 
-.press-fact-shuffle:hover {
-    background: var(--surface-hover);
-    border-color: var(--ink);
-}
 
 .press-fact-shuffle:focus-visible {
     outline: 2px solid #4c86c5;
