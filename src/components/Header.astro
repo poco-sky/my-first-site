@@ -224,9 +224,12 @@ const floatingHeader = ["/", "/about/", "/blog/", "/music/"].includes(
             font-family: "Noto Serif JP", serif;
         }
 
+        /* 吹き出しの表示中はロゴを非表示 */
         body:has(.press)
-            .site-header[data-mobile-scrolled]
-            .notice-unread-bubble {
+            .site-header[data-mobile-scrolled]:has(
+                .notice-unread-bubble:not([hidden])
+            )
+            .wordmark {
             display: none;
         }
 
