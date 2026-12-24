@@ -280,15 +280,51 @@ body:has(.press) .site-header #main-menu {
     animation: press-spin 22s linear infinite paused
 }
 
-/* 再生中のみジャケットを回転させる */
-.press-group button[aria-pressed=true] img {
-    animation-play-state: running;
+/* 最新曲のボタンをシールの配置基準にする */
+.press-group>button:first-child {
+    position: relative;
+}
+
+/* ジャケット右上の「New」シール */
+.press-group>button:first-child::after {
+    content: "New";
+    position: absolute;
+    top: 7%;
+    right: 9%;
+    z-index: 1;
+
+    display: grid;
+    place-items: center;
+    width: clamp(46px, 5vw, 72px);
+    aspect-ratio: 120 / 82;
+
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 82'%3E%3Cpath d='M3 43 Q16 34 5 25 Q25 28 19 10 Q38 20 42 3 Q57 17 61 12 L74 3 Q78 19 85 16 L102 10 Q95 26 115 25 Q103 37 117 44 Q100 48 110 63 L93 61 Q85 60 86 76 L70 69 Q65 66 60 78 L51 69 Q47 63 31 74 Q34 58 23 60 L8 63 Q18 48 3 43Z' fill='%23ed202b' stroke='%23141414' stroke-width='2.6' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
+    filter: drop-shadow(2px 3px 0 #141414);
+
+    color: #fff;
+    font: italic 800 clamp(13px, 1.5vw, 21px) / 1 Arial, sans-serif;
+    transform: rotate(-10deg);
+    pointer-events: none;
+}
+
+@media (width > 1100px) {
+    .press-group>button:first-child::after {
+        width: clamp(80px, 7vw, 110px);
+        font-size: clamp(18px, 1.8vw, 28px);
+    }
 }
 
 /* 再生中・一時停止中のジャケットを青線で囲む */
+/* 選択中のジャケットに青い枠線と回転を設定する */
 .press-group button[data-current] img {
     outline: 2px solid #4c86c5;
     outline-offset: 7px;
+    animation: press-spin 22s linear infinite paused;
+}
+
+/* 再生中だけ回し、一時停止するとその角度で止める */
+.press-group button[data-current][aria-pressed="true"] img {
+    animation-play-state: running;
 }
 
 .press-group .press-track-title {
@@ -375,19 +411,20 @@ body:has(.press) .site-header #main-menu {
     gap: 22px
 }
 
-.press-stories > article {
+.press-stories>article {
     display: grid;
     background-color: var(--wash);
     border-radius: 10px;
 }
 
-.press-stories > article > a {
+.press-stories>article>a {
     display: block;
     padding: 10px 16px;
     border-radius: inherit;
 }
+
 @media (max-width: 1100px) {
-    .press-stories > article > a {
+    .press-stories>article>a {
         padding-top: 8px;
     }
 }
