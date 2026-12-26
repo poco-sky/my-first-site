@@ -1,7 +1,7 @@
 ---
 title: '完璧なブログっスねー 文章力が無いという点に目をつぶればよぉ～【ジョジョ語り】'
 pubDate: 2026-12-19
-description: '螺旋階段 カブト虫 廃墟の街 イチジクのタルト・・・'
+description: 'らせん階段 カブト虫 廃墟の街 イチジクのタルト・・・'
 author: 'Sora'
 
 tags: ["Small talk"]
