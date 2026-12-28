@@ -399,7 +399,9 @@ const timeline = [...qualifications].sort((a, b) =>
         );
         if (track && prev && next && dialog) {
             const sync = () => {
-                prev.disabled = track.scrollLeft <= 2;
+                // 左端は16px以内なら到達済みと判定
+                prev.disabled = track.scrollLeft <= 16;
+
                 next.disabled =
                     track.scrollLeft + track.clientWidth >=
                     track.scrollWidth - 2;
