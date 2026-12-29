@@ -416,11 +416,21 @@ const adCopy = {
         border-top: 0;
     }
 
+    /* Profile・Blog・MusicのみSNSを下へ配置 */
+    :global(body.profile-page) .home-social-ads,
+    :global(body.blog-page) .home-social-ads,
+    :global(body.music-page-body) .home-social-ads,
+    :global(body.profile-page) .compact-socials,
+    :global(body.blog-page) .compact-socials,
+    :global(body.music-page-body) .compact-socials {
+        margin-top: clamp(50px, 5vw, 96px);
+    }
+
     /* Profile・Music・Blog・FashionのSNSリンクを画面幅いっぱいに */
     :global(.page-content) .home-social-ads {
         box-sizing: border-box;
-        width: 99vw;
-        margin-left: calc(50% - 49vw);
+        width: 98vw;
+        margin-left: calc(50% - 48.5vw);
         margin-right: 0;
         padding-left: clamp(15px, 3vw, 62px);
         padding-right: clamp(15px, 3vw, 62px);
@@ -575,9 +585,22 @@ const adCopy = {
         }
         .compact-socials {
             display: block;
-            margin: 0 15px;
-            padding: 12px 0 0;
+            margin: 0;
             border-top: 1px solid var(--border);
+            width: 100%;
+            box-sizing: border-box;
+        }
+        /* Home・Fashion */
+        :global(body.home-page) .compact-socials,
+        :global(body.fashion-page) .compact-socials {
+            padding: 12px 15px 0;
+        }
+
+        /* Profile・Blog・Music */
+        :global(body.profile-page) .compact-socials,
+        :global(body.blog-page) .compact-socials,
+        :global(body.music-page-body) .compact-socials {
+            padding: 0px 0px 0; /* 好きな値 */
         }
 
         .compact-social-grid {
