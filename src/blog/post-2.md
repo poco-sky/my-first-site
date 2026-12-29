@@ -1,7 +1,7 @@
 ---
 title: 'サイトがひとまず形になりました'
 pubDate: 2026-10-24
-description: 'これからどんどん改良を重ねていきます'
+description: 'これからどんどん改良していきます'
 author: 'Sora'
 image:
     url: '/images/home.png'
