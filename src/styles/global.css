@@ -328,6 +328,11 @@ button:focus-visible {
     line-height: 1.9
 }
 
+/* Profile・Blog・Music（PC版）：SNSリンク下からフッターまでの余白を狭くする */
+body:is(.profile-page, .blog-page, .music-page-body) .page-content {
+    padding-bottom: 0px;
+}
+
 .page-content>h1 {
     font-family: Georgia, "Noto Sans JP", serif;
     font-size: clamp(28px, 3.5vw, 44px);
@@ -611,6 +616,11 @@ button:focus-visible {
 
     .page-content {
         padding: 28px 24px 60px;
+    }
+
+    /* Profile・Blog・Music（スマホ版）：SNSリンク下からフッターまでの余白を狭くする */
+    body:is(.profile-page, .blog-page, .music-page-body) .page-content {
+        padding-bottom: 2px;
     }
 
     .page-content>h1 {
