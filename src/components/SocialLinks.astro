@@ -2,9 +2,17 @@
 import { socials } from "../data/profile";
 const { home = false } = Astro.props;
 const adCopy = {
-    Instagram: { index: "01", category: "PHOTOGRAPHY / DAILY LIFE", headline: "A VISUAL DIARY", copy: "Moments, places and little things worth remembering.", action: "FOLLOW THE JOURNAL", mark: "Instagram" },
-    GitHub: { index: "02", category: "DIGITAL WORKS / DEVELOPMENT", headline: "CODE. CREATE. EXPLORE.", copy: "A collection of experiments, ideas and things built on the web.", action: "EXPLORE THE CODE", mark: "GitHub" },
-    Suno: { index: "03", category: "MUSIC / CREATIVE STUDIO", headline: "SOUND & SOUL", copy: "Original songs and sounds made from imagination.", action: "LISTEN TO THE MUSIC", mark: "SUNO" },
+    Instagram: {
+        index: "01",
+        category: "PHOTOGRAPHY / DAILY LIFE",
+        mark: "Instagram",
+    },
+    GitHub: {
+        index: "02",
+        category: "DIGITAL WORKS / DEVELOPMENT",
+        mark: "GitHub",
+    },
+    Suno: { index: "03", category: "MUSIC / CREATIVE STUDIO", mark: "SUNO" },
 };
 ---
 
@@ -16,41 +24,126 @@ const adCopy = {
                 return (
                     <a
                         href={social.url || undefined}
-                        class:list={["home-social-ad", `ad-${social.name.toLowerCase()}`]}
+                        class:list={[
+                            "home-social-ad",
+                            `ad-${social.name.toLowerCase()}`,
+                        ]}
                         aria-label={`${social.name}を開く`}
                         aria-disabled={!social.url ? "true" : undefined}
                         target="_blank"
                         rel="noopener noreferrer"
                     >
-                        <span class="ad-kicker">{ad.index} / {ad.category}</span>
+                        <span class="ad-kicker">
+                            {ad.index} / {ad.category}
+                        </span>
                         <span class="ad-brand-row">
-                            {social.name === "Instagram" && <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>}
-                            {social.name === "GitHub" && <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .75a11.25 11.25 0 0 0-3.558 21.923c.563.104.768-.244.768-.542 0-.267-.01-.975-.015-1.914-3.13.68-3.791-1.508-3.791-1.508-.512-1.3-1.25-1.646-1.25-1.646-1.022-.699.078-.685.078-.685 1.13.08 1.725 1.16 1.725 1.16 1.005 1.722 2.637 1.225 3.28.937.102-.728.393-1.225.715-1.507-2.499-.284-5.126-1.25-5.126-5.566 0-1.23.44-2.233 1.16-3.02-.117-.285-.503-1.43.11-2.98 0 0 .945-.302 3.094 1.154a10.79 10.79 0 0 1 5.625 0c2.148-1.456 3.091-1.154 3.091-1.154.615 1.55.229 2.695.112 2.98.722.787 1.158 1.79 1.158 3.02 0 4.327-2.631 5.279-5.138 5.558.404.35.766 1.043.766 2.1 0 1.517-.014 2.741-.014 3.113 0 .3.203.65.774.54A11.25 11.25 0 0 0 12 .75Z"/></svg>}
-                            {social.name === "Suno" && <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l12-2v13"/><path d="M9 9l12-2"/><ellipse cx="6" cy="18" rx="3" ry="3"/><ellipse cx="18" cy="16" rx="3" ry="3"/></svg>}
+                            {social.name === "Instagram" && (
+                                <svg
+                                    viewBox="0 0 24 24"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    stroke-width="1.7"
+                                    aria-hidden="true"
+                                >
+                                    <rect
+                                        x="3"
+                                        y="3"
+                                        width="18"
+                                        height="18"
+                                        rx="5"
+                                    />
+                                    <circle cx="12" cy="12" r="4" />
+                                    <circle
+                                        cx="17.5"
+                                        cy="6.5"
+                                        r="1"
+                                        fill="currentColor"
+                                        stroke="none"
+                                    />
+                                </svg>
+                            )}
+                            {social.name === "GitHub" && (
+                                <svg
+                                    viewBox="0 0 24 24"
+                                    fill="currentColor"
+                                    aria-hidden="true"
+                                >
+                                    <path d="M12 .75a11.25 11.25 0 0 0-3.558 21.923c.563.104.768-.244.768-.542 0-.267-.01-.975-.015-1.914-3.13.68-3.791-1.508-3.791-1.508-.512-1.3-1.25-1.646-1.25-1.646-1.022-.699.078-.685.078-.685 1.13.08 1.725 1.16 1.725 1.16 1.005 1.722 2.637 1.225 3.28.937.102-.728.393-1.225.715-1.507-2.499-.284-5.126-1.25-5.126-5.566 0-1.23.44-2.233 1.16-3.02-.117-.285-.503-1.43.11-2.98 0 0 .945-.302 3.094 1.154a10.79 10.79 0 0 1 5.625 0c2.148-1.456 3.091-1.154 3.091-1.154.615 1.55.229 2.695.112 2.98.722.787 1.158 1.79 1.158 3.02 0 4.327-2.631 5.279-5.138 5.558.404.35.766 1.043.766 2.1 0 1.517-.014 2.741-.014 3.113 0 .3.203.65.774.54A11.25 11.25 0 0 0 12 .75Z" />
+                                </svg>
+                            )}
+                            {social.name === "Suno" && (
+                                <svg
+                                    viewBox="0 0 24 24"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    stroke-width="1.7"
+                                    stroke-linecap="round"
+                                    stroke-linejoin="round"
+                                    aria-hidden="true"
+                                >
+                                    <path d="M9 18V5l12-2v13" />
+                                    <path d="M9 9l12-2" />
+                                    <ellipse cx="6" cy="18" rx="3" ry="3" />
+                                    <ellipse cx="18" cy="16" rx="3" ry="3" />
+                                </svg>
+                            )}
                             <span class="ad-brand">{ad.mark}</span>
                         </span>
                         <span class="ad-rule"></span>
-                        <strong class="ad-headline">{ad.headline}</strong>
-                        <span class="ad-copy">{ad.copy}</span>
-                        <span class="ad-action">{ad.action} <span aria-hidden="true">↗</span></span>
+                        <strong class="ad-headline">
+                            {social.name === "Instagram"
+                                ? "A VISUAL DIARY"
+                                : social.name === "GitHub"
+                                  ? "CODE. CREATE. EXPLORE."
+                                  : "SOUND & SOUL"}
+                        </strong>
+                        <span class="ad-copy">
+                            {social.name === "Instagram"
+                                ? "Moments, places and little things worth remembering."
+                                : social.name === "GitHub"
+                                  ? "A collection of experiments, ideas and things built on the web."
+                                  : "Original songs and sounds made from imagination."}
+                        </span>
+                        <span class="ad-action">
+                            {social.name === "Instagram"
+                                ? "FOLLOW THE JOURNAL"
+                                : social.name === "GitHub"
+                                  ? "EXPLORE THE CODE"
+                                  : "LISTEN TO THE MUSIC"}{" "}
+                            <span aria-hidden="true">↗</span>
+                        </span>
                     </a>
                 );
             })}
         </div>
     </section>
 )}
-<section class="shared-socials" aria-label="SNS・サイトの共有">
-    <div class="social-links">
-        {
-            socials.map((social) => (
-                <a
-                    href={social.url || undefined}
-                    class="social-icon-link"
-                    aria-label={social.name}
-                    aria-disabled={!social.url ? "true" : undefined}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                >
+
+{/* スマートフォン・狭い画面用のコンパクトなSNSリンク */}
+<section class="compact-socials" aria-label="SNS・サイトの共有">
+    <div class="compact-social-grid">
+        {socials.map((social) => (
+            <a
+                href={social.url || undefined}
+                class:list={[
+                    "compact-social-card",
+                    social.name === "Instagram"
+                        ? "compact-light"
+                        : "compact-dark",
+                ]}
+                aria-label={`${social.name}を開く`}
+                aria-disabled={!social.url ? "true" : undefined}
+                target="_blank"
+                rel="noopener noreferrer"
+            >
+                <span class="compact-kicker">
+                    {social.name === "Instagram"
+                        ? "01 / PHOTOGRAPHY"
+                        : social.name === "GitHub"
+                          ? "02 / DEVELOPMENT"
+                          : "03 / MUSIC"}
+                </span>
+                <span class="compact-brand-row">
                     {social.name === "Instagram" && (
                         <svg
                             viewBox="0 0 24 24"
@@ -70,7 +163,6 @@ const adCopy = {
                             />
                         </svg>
                     )}
-
                     {social.name === "GitHub" && (
                         <svg
                             viewBox="0 0 24 24"
@@ -96,9 +188,99 @@ const adCopy = {
                             <ellipse cx="18" cy="16" rx="3" ry="3" />
                         </svg>
                     )}
-                </a>
-            ))
-        }
+                    <span>{social.name === "Suno" ? "SUNO" : social.name}</span>
+                </span>
+            </a>
+        ))}
+        <button
+            type="button"
+            class="compact-social-card compact-light compact-share"
+            data-site-share
+            aria-label="このサイトを共有"
+            title="このサイトを共有"
+        >
+            <span class="compact-kicker">04 / SHARE</span>
+            <span class="compact-brand-row">
+                <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.7"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                >
+                    <path d="M12 15V3m-4 4 4-4 4 4" />
+                    <path d="M5 11v9a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-9" />
+                </svg>
+                <span>SHARE</span>
+            </span>
+        </button>
+    </div>
+    <p
+        class="site-share-status compact-share-status"
+        data-share-status
+        role="status"
+    ></p>
+</section>
+
+<section class="shared-socials" aria-label="SNS・サイトの共有">
+    <div class="social-links">
+        {socials.map((social) => (
+            <a
+                href={social.url || undefined}
+                class="social-icon-link"
+                aria-label={social.name}
+                aria-disabled={!social.url ? "true" : undefined}
+                target="_blank"
+                rel="noopener noreferrer"
+            >
+                {social.name === "Instagram" && (
+                    <svg
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="1.7"
+                        aria-hidden="true"
+                    >
+                        <rect x="3" y="3" width="18" height="18" rx="5" />
+                        <circle cx="12" cy="12" r="4" />
+                        <circle
+                            cx="17.5"
+                            cy="6.5"
+                            r="1"
+                            fill="currentColor"
+                            stroke="none"
+                        />
+                    </svg>
+                )}
+                {social.name === "GitHub" && (
+                    <svg
+                        viewBox="0 0 24 24"
+                        fill="currentColor"
+                        aria-hidden="true"
+                    >
+                        <path d="M12 .75a11.25 11.25 0 0 0-3.558 21.923c.563.104.768-.244.768-.542 0-.267-.01-.975-.015-1.914-3.13.68-3.791-1.508-3.791-1.508-.512-1.3-1.25-1.646-1.25-1.646-1.022-.699.078-.685.078-.685 1.13.08 1.725 1.16 1.725 1.16 1.005 1.722 2.637 1.225 3.28.937.102-.728.393-1.225.715-1.507-2.499-.284-5.126-1.25-5.126-5.566 0-1.23.44-2.233 1.16-3.02-.117-.285-.503-1.43.11-2.98 0 0 .945-.302 3.094 1.154a10.79 10.79 0 0 1 5.625 0c2.148-1.456 3.091-1.154 3.091-1.154.615 1.55.229 2.695.112 2.98.722.787 1.158 1.79 1.158 3.02 0 4.327-2.631 5.279-5.138 5.558.404.35.766 1.043.766 2.1 0 1.517-.014 2.741-.014 3.113 0 .3.203.65.774.54A11.25 11.25 0 0 0 12 .75Z" />
+                    </svg>
+                )}
+                {social.name === "Suno" && (
+                    <svg
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="1.7"
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        aria-hidden="true"
+                    >
+                        <path d="M9 18V5l12-2v13" />
+                        <path d="M9 9l12-2" />
+                        <ellipse cx="6" cy="18" rx="3" ry="3" />
+                        <ellipse cx="18" cy="16" rx="3" ry="3" />
+                    </svg>
+                )}
+            </a>
+        ))}
         <button
             type="button"
             class="social-icon-link site-share-button"
@@ -115,62 +297,48 @@ const adCopy = {
                 stroke-linejoin="round"
                 aria-hidden="true"
             >
-                <path d="M12 15V3m-4 4 4-4 4 4"></path>
-                <path d="M5 11v9a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-9"></path>
+                <path d="M12 15V3m-4 4 4-4 4 4" />
+                <path d="M5 11v9a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-9" />
             </svg>
         </button>
     </div>
     <p class="site-share-status" data-share-status role="status"></p>
 </section>
+
 <script>
     document.addEventListener("click", async (event) => {
         if (!(event.target instanceof Element)) return;
-
         const button =
             event.target.closest<HTMLButtonElement>("[data-site-share]");
-
         if (!button || button.disabled) return;
-
-        const status = document.querySelector<HTMLElement>(
+        const section = button.closest<HTMLElement>(
+            ".compact-socials, .shared-socials",
+        );
+        const status = section?.querySelector<HTMLElement>(
             "[data-share-status]",
         );
-
-        // 今開いているサイトのホームURLを共有。
         const url = window.location.origin;
-
-        const shareData = {
-            title: "IN THE SKY",
-            url,
-        };
-
+        const shareData = { title: "IN THE SKY", url };
         if (status) status.textContent = "";
         button.disabled = true;
-
         try {
             if (typeof navigator.share === "function") {
                 try {
                     await navigator.share(shareData);
                     return;
                 } catch (error) {
-                    // 共有画面をキャンセルした場合は何もしない。
                     if (
                         error instanceof DOMException &&
                         error.name === "AbortError"
-                    ) {
+                    )
                         return;
-                    }
                 }
             }
-
-            // 共有画面を使えない場合はURLをコピー。
             try {
                 await navigator.clipboard.writeText(url);
-
-                if (status) {
+                if (status)
                     status.textContent = "サイトのURLをコピーしました。";
-                }
             } catch {
-                // コピーが許可されない場合は手動コピー用に表示。
                 window.prompt("このURLをコピーして共有してください。", url);
             }
         } finally {
@@ -178,11 +346,11 @@ const adCopy = {
         }
     });
 </script>
+
 <style>
     .shared-socials {
         padding: 65px 0 12px;
     }
-
     .social-links {
         display: flex;
         align-items: center;
@@ -190,7 +358,6 @@ const adCopy = {
         flex-wrap: wrap;
         gap: 20px;
     }
-
     .social-links .social-icon-link {
         display: inline-flex;
         align-items: center;
@@ -205,56 +372,64 @@ const adCopy = {
         text-decoration: none;
         cursor: pointer;
     }
-
-    .social-icon-link svg {
-        width: 28px;
-        height: 28px;
-    }
-
+    .social-icon-link svg,
     .social-icon-link img {
         width: 28px;
         height: 28px;
         object-fit: contain;
     }
-
     .social-links .social-icon-link:hover {
         background: var(--surface-hover);
     }
-
     .social-icon-link[aria-disabled="true"] {
         opacity: 0.35;
         pointer-events: none;
     }
-
-    .site-share-button:disabled {
+    .site-share-button:disabled,
+    .compact-share:disabled {
         opacity: 0.5;
         cursor: wait;
     }
-
     .site-share-status {
         margin: 8px 0 0;
         text-align: center;
         font-size: 11px;
         color: var(--muted);
     }
-
     .site-share-status:empty {
         display: none;
     }
 
-    /* ホーム画面：新聞に掲載された企業広告のようなSNSリンク */
     .home-social-ads {
         margin: 0 clamp(15px, 3vw, 62px);
         padding: 22px 0 0;
         border-top: 1px solid var(--border);
     }
+    :global(body.fashion-page) .home-social-ads,
+    :global(body.blog-page) .home-social-ads,
+    :global(body.music-page-body) .home-social-ads,
+    :global(body.profile-page) .home-social-ads,
+    :global(body.fashion-page) .compact-socials,
+    :global(body.blog-page) .compact-socials,
+    :global(body.music-page-body) .compact-socials,
+    :global(body.profile-page) .compact-socials {
+        border-top: 0;
+    }
 
+    /* Profile・Music・Blog・FashionのSNSリンクを画面幅いっぱいに */
+    :global(.page-content) .home-social-ads {
+        box-sizing: border-box;
+        width: 99vw;
+        margin-left: calc(50% - 49vw);
+        margin-right: 0;
+        padding-left: clamp(15px, 3vw, 62px);
+        padding-right: clamp(15px, 3vw, 62px);
+    }
     .home-social-ad-grid {
         display: grid;
         grid-template-columns: repeat(3, minmax(0, 1fr));
         gap: 14px;
     }
-
     .home-social-ad {
         position: relative;
         display: flex;
@@ -266,26 +441,26 @@ const adCopy = {
         border: 1px solid var(--border);
         color: var(--text);
         text-decoration: none;
-        transition: transform .2s ease, background-color .2s ease;
+        transition:
+            transform 0.2s ease,
+            background-color 0.2s ease;
     }
-
     .home-social-ad:hover,
     .home-social-ad:focus-visible {
         transform: translateY(-3px);
         background: var(--surface-hover);
     }
-
     .home-social-ad[aria-disabled="true"] {
-        opacity: .4;
+        opacity: 0.4;
         pointer-events: none;
     }
-
     .ad-kicker {
         color: var(--muted);
-        font: 600 8px/1.5 "Noto Sans", sans-serif;
-        letter-spacing: .12em;
+        font:
+            600 8px/1.5 "Noto Sans",
+            sans-serif;
+        letter-spacing: 0.12em;
     }
-
     .ad-brand-row {
         display: flex;
         align-items: center;
@@ -293,108 +468,225 @@ const adCopy = {
         min-height: 58px;
         margin: 7px 0 8px;
     }
-
     .ad-brand-row svg {
         width: 30px;
         height: 30px;
         flex: 0 0 auto;
     }
-
     .ad-brand {
-        font: 700 clamp(25px, 2.7vw, 42px)/1 "Noto Sans", Arial, sans-serif;
-        letter-spacing: -.065em;
+        font:
+            700 clamp(25px, 2.7vw, 42px)/1 "Noto Sans",
+            Arial,
+            sans-serif;
+        letter-spacing: -0.065em;
     }
-
     .ad-rule {
         width: 100%;
         height: 1px;
         margin-bottom: 10px;
         background: var(--border);
     }
-
     .ad-headline {
-        font: 700 clamp(11px, 1.05vw, 15px)/1.35 "Noto Sans", "Noto Sans JP", sans-serif;
-        letter-spacing: .035em;
+        font:
+            700 clamp(11px, 1.05vw, 15px)/1.35 "Noto Sans",
+            "Noto Sans JP",
+            sans-serif;
+        letter-spacing: 0.035em;
     }
-
     .ad-copy {
         margin-top: 5px;
         color: var(--muted);
-        font: 400 10px/1.6 "Noto Sans", "Noto Sans JP", sans-serif;
+        font:
+            400 10px/1.6 "Noto Sans",
+            "Noto Sans JP",
+            sans-serif;
     }
-
     .ad-action {
         display: flex;
         justify-content: space-between;
         align-items: center;
         margin-top: auto;
         padding-top: 12px;
-        font: 700 8px/1.4 "Noto Sans", sans-serif;
-        letter-spacing: .1em;
+        font:
+            700 8px/1.4 "Noto Sans",
+            sans-serif;
+        letter-spacing: 0.1em;
     }
-
     .ad-action span {
         color: #171717;
         font-size: 14px;
     }
-
     .ad-github {
         border-color: #171717;
         background: #171717;
         color: #fff;
     }
-
-    /* GitHub広告はホバー時も白く反転させず、黒を少しだけ明るくする。 */
     .ad-github:hover,
     .ad-github:focus-visible {
         background: #303030;
     }
-
     .ad-github .ad-kicker,
     .ad-github .ad-copy {
         color: #c5c5c5;
     }
-
     .ad-github .ad-rule {
         background: #666;
     }
-
     .ad-github .ad-action span {
         color: #fff;
     }
-
     :global(html[data-theme="dark"]) .ad-github {
         border-color: #f0efec;
         background: #f0efec;
         color: #171717;
     }
-
     :global(html[data-theme="dark"]) .ad-github .ad-kicker,
     :global(html[data-theme="dark"]) .ad-github .ad-copy {
         color: #555;
     }
-
     :global(html[data-theme="dark"]) .ad-github .ad-rule {
         background: #999;
     }
-
     :global(html[data-theme="dark"]) .ad-github .ad-action span {
         color: #171717;
     }
-
     :global(html[data-theme="dark"]) .ad-github:hover,
     :global(html[data-theme="dark"]) .ad-github:focus-visible {
         background: #d9d9d9;
     }
 
+    .compact-socials {
+        display: none;
+    }
     @media (width > 1100px) {
-        :global(body.home-page:not(.archive-home-page)) .shared-socials { display: none; }
+        :global(body.home-page:not(.archive-home-page)) .shared-socials {
+            display: none;
+        }
         :global(body.home-page:not(.archive-home-page)) .site-footer {
             padding-top: 18px;
         }
     }
-
     @media (max-width: 1100px) {
-        .home-social-ads { display: none; }
+        .home-social-ads {
+            display: none;
+        }
+        .shared-socials {
+            display: none;
+        }
+        .compact-socials {
+            display: block;
+            margin: 0 15px;
+            padding: 12px 0 0;
+            border-top: 1px solid var(--border);
+        }
+
+        .compact-social-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 6px;
+        }
+
+        .compact-social-card {
+            box-sizing: border-box;
+            display: flex;
+            min-width: 0;
+            min-height: 40px;
+            flex-direction: column;
+            justify-content: flex-start;
+            padding: 8px 10px;
+            border: 1px solid #d9d9d9;
+            border-radius: 0;
+            text-align: left;
+            text-decoration: none;
+            cursor: pointer;
+            transition:
+                background-color 0.18s ease,
+                transform 0.18s ease;
+        }
+        .compact-social-card:hover,
+        .compact-social-card:focus-visible {
+            transform: translateY(-2px);
+        }
+        .compact-light {
+            background: #fff;
+            color: #171717;
+            border-color: #dedede;
+        }
+        .compact-dark {
+            background: #171717;
+            color: #fff;
+            border-color: #171717;
+        }
+        :global(html[data-theme="dark"]) .compact-light {
+            background: #171717;
+            color: #f5f5f3;
+            border-color: #444;
+        }
+        :global(html[data-theme="dark"]) .compact-dark {
+            background: #f0efec;
+            color: #171717;
+            border-color: #f0efec;
+        }
+        .compact-social-card[aria-disabled="true"] {
+            opacity: 0.4;
+            pointer-events: none;
+        }
+        .compact-kicker {
+            display: block;
+            font:
+                600 7px/1.4 "Noto Sans",
+                "Noto Sans JP",
+                sans-serif;
+            letter-spacing: 0.11em;
+            opacity: 0.68;
+        }
+        .compact-brand-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            min-width: 0;
+            margin-top: 6px;
+            font:
+                700 clamp(19px, 5.6vw, 31px)/1 "Noto Sans",
+                Arial,
+                sans-serif;
+            letter-spacing: -0.055em;
+        }
+        .compact-brand-row svg {
+            width: 27px;
+            height: 27px;
+            flex: 0 0 auto;
+        }
+        .compact-brand-row span {
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .compact-share {
+            width: 100%;
+            font-family: inherit;
+        }
+        .compact-share-status {
+            padding: 0 4px;
+        }
+        :global(body:has(.compact-socials) .site-footer) {
+            padding-top: 18px;
+        }
+    }
+    @media (max-width: 360px) {
+        .compact-social-card {
+            min-height: 100px;
+            padding: 10px;
+        }
+        .compact-brand-row {
+            gap: 6px;
+            font-size: 19px;
+        }
+        .compact-brand-row svg {
+            width: 23px;
+            height: 23px;
+        }
+    }
+    .home-social-ads ~ .shared-socials {
+        display: none;
     }
 </style>

@@ -17,6 +17,7 @@ const {
   fashion = false,
   fashionDetail = false,
   shareBrand = "",
+  hideSocialLinks = false,
 } = Astro.props;
 
 let shareTitle = "IN THE SKY";
@@ -108,6 +109,9 @@ const shareImageUrl = new URL("/images/ogp.jpg", Astro.site!);
       "archive-home-page": Astro.url.pathname.startsWith("/archive/home-v1/"),
       "fashion-page": fashion,
       "fashion-detail-page": fashionDetail,
+      "blog-page": Astro.url.pathname.replace(/\/+$/, "") === "/blog",
+      "music-page-body": music,
+      "profile-page": Astro.url.pathname.replace(/\/+$/, "") === "/about",
     }}
   >
     <div id="site-shell">
@@ -142,8 +146,18 @@ const shareImageUrl = new URL("/images/ogp.jpg", Astro.site!);
         )}
         <slot />
 
-        {!isPostPage && !home && !fashionDetail && <CloudHome />}
-        <SocialLinks home={home && !Astro.url.pathname.startsWith("/archive/home-v1/")} />
+        {!isPostPage && (!home || fashion) && !fashionDetail && <CloudHome />}
+        {!hideSocialLinks && !isPostPage && !fashionDetail && (
+          <SocialLinks
+            home={
+              (home ||
+                ["/about/", "/music/", "/blog/", "/fashion/"].includes(
+                  Astro.url.pathname,
+                )) &&
+              !Astro.url.pathname.startsWith("/archive/home-v1/")
+            }
+          />
+        )}
       </main>
       <Footer />
     </div>

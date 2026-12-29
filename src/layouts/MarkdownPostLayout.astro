@@ -23,7 +23,10 @@ if (frontmatter.relatedLinks?.length > 0) {
 }
 ---
 
-<BaseLayout pageTitle={frontmatter.title}>
+<BaseLayout
+  pageTitle={frontmatter.title}
+  hideSocialLinks={postId === "post-16"}
+>
   <div slot="before-title" class="article-back">
     <a class="text-link" href="/blog/" data-back-to-blog>
       <span class="article-back-arrow" aria-hidden="true">
