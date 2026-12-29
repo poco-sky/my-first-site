@@ -1,5 +1,6 @@
 <a href="/" class="cloud-home" aria-label="ホームに戻る">
-    <span class="word">BACK TO HOME</span><span class="dot">.</span>
+    <span class="word">BACK TO HOME</span>
+    <span class="dot">.</span>
 </a>
 
 <style>
@@ -23,7 +24,21 @@
     }
     :global(.fashion-page) .cloud-home,
     :global(.fashion-detail-page) .cloud-home {
-        margin-bottom: 80px;
+        margin-bottom: 60px;
+    }
+
+    /* PC版の /fashion/ のみ「BACK TO HOME.」の上の余白を狭める */
+    @media (width > 1100px) {
+        :global(.fashion-page) .cloud-home {
+            margin-top: 16px;
+        }
+    }
+    /* スマホ版：Profile・Blog・Music の「BACK TO HOME.」の上下の余白をまとめて調整 */
+    @media (max-width: 1100px) {
+        :global(body:is(.profile-page, .blog-page, .music-page-body)) .cloud-home {
+            margin-top: 60px;    /* 上の余白（お好みで調整） */
+            margin-bottom: 60px; /* 下の余白（お好みで調整） */
+        }
     }
 
     .dot {

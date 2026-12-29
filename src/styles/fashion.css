@@ -905,4 +905,18 @@ body.fashion-page.fashion-hero-passed #site-shell .site-header .theme-toggle:hov
     html[data-theme="light"] body.fashion-page.fashion-hero-passed #site-shell #main-menu.is-pinned {
         color: #000;
     }
+
+}
+
+/* PC版の /fashion/：最後のセクション下余白と「BACK TO HOME.」の上余白を確実に狭める */
+@media (width > 1100px) {
+    .fashion-page .fashion-section {
+        margin-bottom: 24px;
+    }
+
+    .fashion-page .cloud-home {
+        margin-top: 6px;
+        margin-bottom: 84px;
+        padding-top: 60px;
+    }
 }
