@@ -11,7 +11,7 @@ import CloudHome from "../components/CloudHome.astro";
 const isPostPage = Astro.url.pathname.startsWith("/posts/");
 const {
   pageTitle = "IN THE SKY",
-  description = "IN THE SKYはSoraの個人サイトです．オリジナルの洋楽やInstrumental，オリジナルブランド「POCO DI TINI」の服，日々のブログを公開しています．",
+  description = "IN THE SKYはSoraの個人サイトです．日々のブログやオリジナルの洋楽やInstrumental，POCO DI TINIの服を公開しています．",
   home = false,
   music = false,
   fashion = false,
@@ -21,7 +21,7 @@ const {
 } = Astro.props;
 
 let shareTitle = "IN THE SKY";
-let shareDescription = "Sora's collection of POCO DI TINI, music and blog.";
+let shareDescription = "Sora's Blog, Music and Collection of POCO DI TINI.";
 
 if (isPostPage) {
   shareTitle = "Blog | IN THE SKY";
@@ -32,7 +32,7 @@ if (isPostPage) {
 }
 
 const canonicalUrl = new URL(Astro.url.pathname, Astro.site!);
-const shareImageUrl = new URL("/images/ogp.jpg", Astro.site!);
+const shareImageUrl = new URL("/images/ogp.jpeg", Astro.site!);
 ---
 
 <!doctype html>
