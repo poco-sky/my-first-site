@@ -120,6 +120,16 @@ body:has(.press) .site-header #main-menu {
     .press-mast h1 {
         font-size: clamp(40px, 11vw, 192px);
     }
+
+    /* 曲の詳細パネル（歌詞など）を開いているときは「IN THE SKY.」を少し小さくする */
+    html[data-music-panel="true"] .press-mast h1 {
+        font-size: clamp(36px, 8.5vw, 148px);
+    }
+
+    /* 同じく、各エリアの見出し（Profile / Blog / Music / Fashion）も少し小さくする */
+    html[data-music-panel="true"] .press :is(.press-profile, .press-fashion, .press-music, .press-blog) h2 {
+        font-size: clamp(28px, 3.2vw, 60px);
+    }
 }
 
 .press-mast h1 span,
