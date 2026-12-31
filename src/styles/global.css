@@ -623,6 +623,12 @@ body:is(.profile-page, .blog-page, .music-page-body) .page-content {
         padding-bottom: 2px;
     }
 
+    /* Profile（スマホ版）：タイトル上の余白を縮める */
+    body.profile-page .page-content {
+        padding-top: 10px;
+        /* お好みで 0px〜20px などに調整 */
+    }
+
     .page-content>h1 {
         margin-bottom: 20px;
     }
@@ -1436,7 +1442,7 @@ html[data-theme="dark"] .post-page .article-body {
 }
 
 @media (max-width: 1100px) {
-    .post-page .article-body > h2 {
+    .post-page .article-body>h2 {
         font-size: 1.4em;
     }
 }
@@ -1767,7 +1773,40 @@ html[data-theme="dark"] #site-shell #main>h1.arial-page-title {
         /* スマホ用の太さ */
     }
 }
-.post-page .article-body ol > li > strong:first-child,
-.post-page .article-body ol > li > p:first-child > strong:first-child {
+
+.post-page .article-body ol>li>strong:first-child,
+.post-page .article-body ol>li>p:first-child>strong:first-child {
     font-size: 1.15em;
+}
+/* スマホ版のアーカイブページ：白・黒テーマともに常駐ヘッダー背景を透明にする */
+@media (max-width: 1100px) {
+    body.archive-home-page #site-shell .site-header,
+    body.archive-home-page #site-shell .site-header nav.is-pinned,
+    body.archive-home-page #site-shell .site-header .navigation-anchor {
+        background: transparent !important;
+        box-shadow: none !important;
+    }
+
+    /* スクロール後も「IN THE SKY」を白に固定（.wordmark-dot の青は維持） */
+    body.archive-home-page #site-shell .site-header .wordmark {
+        color: #fff !important;
+        text-shadow: 0 1px 6px rgba(0, 0, 0, 0.45);
+    }
+
+    body.archive-home-page #site-shell .site-header .wordmark-dot {
+        color: #4c86c5 !important;
+    }
+}
+
+/* PC版のアーカイブページ：テーマ切り替えボタンを白色にする */
+@media (width > 1100px) {
+    body.archive-home-page #site-shell .site-header .theme-toggle {
+        color: #fff !important;
+        border-color: rgba(255, 255, 255, 0.35) !important;
+        background: transparent !important;
+    }
+
+    body.archive-home-page #site-shell .site-header .theme-toggle:hover {
+        background: rgba(255, 255, 255, 0.16) !important;
+    }
 }

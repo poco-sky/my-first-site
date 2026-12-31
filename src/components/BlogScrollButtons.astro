@@ -59,14 +59,17 @@
                 const controller = new AbortController();
                 const { signal } = controller;
 
-                // 固定ヘッダーの下に確保する余白
-                const topSpace = 200;
+                // 固定ヘッダーの下に確保する余白（スマホ版はヘッダー縮小分の26pxを詰める）
+                const getTopSpace = () =>
+                    window.matchMedia("(max-width: 1100px)").matches
+                        ? 174
+                        : 200;
 
                 const getPositions = () => {
+                    const topSpace = getTopSpace();
                     const visiblePosts = Array.from(posts).filter(
                         (post) => !post.closest("[hidden]"),
                     );
-
                     const first = visiblePosts[0];
                     const last = visiblePosts[visiblePosts.length - 1];
 
