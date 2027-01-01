@@ -685,11 +685,11 @@ body.fashion-page.fashion-hero-passed #site-shell .site-header .theme-toggle:hov
     }
 }
 
-/* お知らせを開いている間は色を反転 */
+/* お知らせを開いている間は #4c86c5 にする（白・黒テーマ共通） */
 .fashion-page.fashion-hero-passed .site-header .notice-toggle[aria-expanded="true"] {
-    background: var(--text);
-    color: var(--page-bg);
-    border-color: var(--text);
+    background: #4c86c5;
+    color: #fff;
+    border-color: #4c86c5;
 }
 
 @media (width > 1100px) {
