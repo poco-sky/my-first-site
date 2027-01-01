@@ -27,10 +27,12 @@ const categories = [...new Set(items.map((item) => item.data.category))];
                 style={{ objectPosition: brand.heroPosition }}
             />
         </picture>
-        <span class="fashion-hero-caption">POCO DI TINI © 2026 Sora</span>
-        <a class="fashion-scroll" href="#fashion-brand"
-            >DISCOVER <span aria-hidden="true">↓</span></a
-        >
+        <span class="fashion-hero-caption">
+            POCO DI TINI © {new Date().getFullYear()} Sora
+        </span>
+        <a class="fashion-scroll" href="#fashion-brand">
+            DISCOVER <span aria-hidden="true">↓</span>
+        </a>
     </section>
     <section id="fashion-brand" class="fashion-brand">
         <h1>{brand.name}</h1>
@@ -38,28 +40,27 @@ const categories = [...new Set(items.map((item) => item.data.category))];
     </section>
     <section class="fashion-section" aria-labelledby="pickup-title">
         <div class="fashion-heading">
-            <h2 id="pickup-title">PICK UP</h2><span>SELECTED LOOKS</span>
+            <h2 id="pickup-title">PICK UP</h2>
+            <span>SELECTED LOOKS</span>
         </div>
         <div class="fashion-pickups">
-            {
-                pickups.map((item) => (
-                    <a class="fashion-pickup" href={`/fashion/${item.id}/`}>
-                        <img
-                            src={item.data.pickup!.image}
-                            alt={item.data.pickup!.alt}
-                            width="750"
-                            height="1000"
-                            loading="lazy"
-                        />
-                        <div class="fashion-pickup-copy">
-                            <>
-                                <h3>{item.data.pickup!.title}</h3>
-                                <span>VIEW ITEM</span>
-                            </>
-                        </div>
-                    </a>
-                ))
-            }
+            {pickups.map((item) => (
+                <a class="fashion-pickup" href={`/fashion/${item.id}/`}>
+                    <img
+                        src={item.data.pickup!.image}
+                        alt={item.data.pickup!.alt}
+                        width="750"
+                        height="1000"
+                        loading="lazy"
+                    />
+                    <div class="fashion-pickup-copy">
+                        <>
+                            <h3>{item.data.pickup!.title}</h3>
+                            <span>VIEW ITEM</span>
+                        </>
+                    </div>
+                </a>
+            ))}
         </div>
     </section>
     <section
@@ -68,7 +69,8 @@ const categories = [...new Set(items.map((item) => item.data.category))];
         aria-labelledby="items-title"
     >
         <div class="fashion-heading">
-            <h2 id="items-title">ITEM</h2><span>THE COLLECTION</span>
+            <h2 id="items-title">ITEM</h2>
+            <span>THE COLLECTION</span>
         </div>
         <fashion-collection>
             <div
@@ -77,46 +79,42 @@ const categories = [...new Set(items.map((item) => item.data.category))];
                 aria-label="アイテムの種類"
             >
                 <button
-    type="button"
-    data-fashion-filter="*"
-    aria-pressed="true"
->
-    <span class="filter-label">All</span>
-</button>
-                {
-                    categories.map((category) => (
-    <button
-        type="button"
-        data-fashion-filter={category}
-        aria-pressed="false"
-    >
-        <span class="filter-label">{category}</span>
-    </button>
-))
-                }
+                    type="button"
+                    data-fashion-filter="*"
+                    aria-pressed="true"
+                >
+                    <span class="filter-label">All</span>
+                </button>
+                {categories.map((category) => (
+                    <button
+                        type="button"
+                        data-fashion-filter={category}
+                        aria-pressed="false"
+                    >
+                        <span class="filter-label">{category}</span>
+                    </button>
+                ))}
             </div>
             <ul class="fashion-grid">
-                {
-                    items.map((item) => (
-                        <li data-fashion-category={item.data.category}>
-                            <a href={`/fashion/${item.id}/`}>
-                                <div class="fashion-item-image">
-                                    <img
-                                        src={item.data.cover}
-                                        alt={item.data.coverAlt}
-                                        width="750"
-                                        height="1000"
-                                        loading="lazy"
-                                    />
-                                </div>
-                                <>
-                                    <h3>{item.data.title}</h3>
-                                    <p>{item.data.category}</p>
-                                </>
-                            </a>
-                        </li>
-                    ))
-                }
+                {items.map((item) => (
+                    <li data-fashion-category={item.data.category}>
+                        <a href={`/fashion/${item.id}/`}>
+                            <div class="fashion-item-image">
+                                <img
+                                    src={item.data.cover}
+                                    alt={item.data.coverAlt}
+                                    width="750"
+                                    height="1000"
+                                    loading="lazy"
+                                />
+                            </div>
+                            <>
+                                <h3>{item.data.title}</h3>
+                                <p>{item.data.category}</p>
+                            </>
+                        </a>
+                    </li>
+                ))}
             </ul>
             <p class="fashion-count" aria-live="polite" data-fashion-count>
                 {items.length} ITEMS
