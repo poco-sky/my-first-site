@@ -1810,3 +1810,8 @@ html[data-theme="dark"] #site-shell #main>h1.arial-page-title {
         background: rgba(255, 255, 255, 0.16) !important;
     }
 }
+/* 文字選択時の背景色と文字色 */
+::selection {
+    background: #4c86c5;
+    color: #fff;
+}
