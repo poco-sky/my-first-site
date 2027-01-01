@@ -6,6 +6,7 @@ export interface Track {
     title: string;
     artist: string;
     genre: MusicGenre;
+    year: number;
     audio: string;
     cover: string;
     lyrics: string;
@@ -25,6 +26,7 @@ export const tracks: Track[] = entries
             title: entry.data.title,
             artist: entry.data.artist,
             genre: entry.data.genre,
+            year: entry.data.addedAt.getFullYear(),
             audio: entry.data.audio,
             cover: entry.data.cover,
             lyrics: sections[0].trim(),

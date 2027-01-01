@@ -301,7 +301,7 @@ class SoraMusicPlayer extends HTMLElement {
         this.text('.bar-title', this.active.title);
         this.text('.bar-artist', this.active.artist);
         this.text('#detail-title', this.active.title);
-        this.text('.detail-genre', this.active.genre); this.setLanguage(this.language);
+        this.text('.detail-genre', `${this.active.genre} / ${this.active.year}`); this.setLanguage(this.language);
         this.querySelector('.detail-scroll')!.scrollTop = 0;
         this.querySelector('.detail-copy')!.animate([{ opacity: 0.4 }, { opacity: 1 }], { duration: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 220 });
     }
