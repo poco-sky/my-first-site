@@ -50,8 +50,8 @@ const year = String(profile.birthYear);
                 const gap = 10;
                 const spaceRight = viewport - gap - (name.right + gap);
                 const mobile = matchMedia("(max-width: 1100px)").matches;
-                // 極端に狭い場合も名前を覆わず、必要なら上側を使う。
-                const beside = spaceRight >= 84 && (mobile || name.top < 128);
+                // 右側に十分な余白があれば（PC版・スマホ版ともに）「Sora.」の右に表示し、狭い場合のみ上側を使う。
+                const beside = spaceRight >= 84;
                 const baseWidth = beside
                     ? Math.min(206, spaceRight)
                     : Math.min(258, viewport - 2 * gap);
