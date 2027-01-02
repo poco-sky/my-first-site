@@ -56,8 +56,7 @@ export const GET: APIRoute = async ({ props }) => {
 
   // タイトルの長さに応じて文字サイズを自動調整
   const titleFontSize =
-    title.length > 36 ? 44 : title.length > 26 ? 52 : 60;
-
+    title.length > 36 ? 52 : title.length > 26 ? 60 : 68;
   const svg = await satori(
     {
       type: "div",
