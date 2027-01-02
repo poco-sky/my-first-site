@@ -7,11 +7,12 @@ export function getStaticPaths() {
         props: {
             title: track.title,
             genre: track.genre,
+            cover: track.cover,
         },
     }));
 }
 
-const { title, genre } = Astro.props;
+const { title, genre, cover } = Astro.props;
 const id = Astro.params.id!;
 
 const shareTitle = "Music | IN THE SKY";
@@ -21,7 +22,7 @@ const shareDescription =
         ? title
         : `${title} (${genre})`;
 
-const shareImageUrl = new URL("/images/ogp.jpg", Astro.site!);
+const shareImageUrl = new URL(cover, Astro.site!);
 const canonicalUrl = new URL(Astro.url.pathname, Astro.site!);
 
 const destination = `/music/?${new URLSearchParams({
