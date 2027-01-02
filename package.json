@@ -15,8 +15,10 @@
     "@astrojs/preact": "^6.1.6",
     "@astrojs/rss": "^4.0.20",
     "@astrojs/sitemap": "^3.7.7",
+    "@resvg/resvg-js": "^2.6.2",
     "astro": "^7.4.14",
-    "preact": "^11.0.1"
+    "preact": "^11.0.1",
+    "satori": "^0.67.3"
   },
   "devDependencies": {
     "wrangler": "^4.156.0"

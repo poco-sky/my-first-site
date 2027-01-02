@@ -25,6 +25,7 @@ if (frontmatter.relatedLinks?.length > 0) {
 
 <BaseLayout
   pageTitle={frontmatter.title}
+  ogImage={`/og/posts/${postId}.png`}
   hideSocialLinks={postId === "post-16"}
 >
   <div slot="before-title" class="article-back">

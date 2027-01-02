@@ -32,7 +32,8 @@ if (isPostPage) {
 }
 
 const canonicalUrl = new URL(Astro.url.pathname, Astro.site!);
-const shareImageUrl = new URL("/images/ogp.jpg", Astro.site!);
+const { ogImage } = Astro.props;
+const shareImageUrl = new URL(ogImage ?? "/images/ogp.jpg", Astro.site!);
 ---
 
 <!doctype html>
