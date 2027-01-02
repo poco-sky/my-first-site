@@ -1,7 +1,7 @@
 // The four bracketed terms use the same interactive controls as the Japanese bio.
 export const profileIntroEnglish = [
     "Hi! I’m a university student majoring in information theory.",
-    "When I love something, I mean to share one reason and usually end up giving three.",
+    "When I love something, I mean to share 1 reason and usually end up giving 3.",
     "I’m getting ready to start working next year, so I’ve been reading up on Japan’s NISA investment accounts and hometown tax donation system.",
     "I enjoy [fishing] and [vintage shopping]. I also use AI to make [music] and design clothes. Here you can hear my tracks, see my designs!",
     "This page brings together the things that feel most like me and a few of [my favorite things].",
